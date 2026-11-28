@@ -257,6 +257,15 @@ public class ReaderActivity extends Activity {
         String curPath = "";
         try { curPath = new URL(cur).getPath().replaceAll("/+$", ""); } catch (Exception ignored) { }
         if (!curPath.equals(seriesPath)) return; // kullanıcı başka sayfaya geçti
+        if (SiteApi.supports(seriesUrl)) {
+            // Bu site bölümleri sayfaya değil API'sine koyuyor: sayfa açılınca (oturum çerezleriyle) API'den al
+            if (web.getProgress() < 100 && attempt < 20) {
+                handler.postAtTime(() -> harvest(attempt + 1), harvestToken, android.os.SystemClock.uptimeMillis() + 1000);
+                return;
+            }
+            harvestNow("");
+            return;
+        }
         web.evaluateJavascript("document.documentElement?document.documentElement.outerHTML:''", v -> {
             String html;
             try { html = new JSONArray("[" + v + "]").getString(0); } catch (Exception e) { html = ""; }
@@ -281,11 +290,14 @@ public class ReaderActivity extends Activity {
             new Thread(() -> {
                 int n;
                 String err = null;
-                try { n = new Checker(ctx).saveFromPage(seriesUrl, page); }
-                catch (Exception e) { n = -1; err = e.getMessage(); }
+                Parser.Series got = new Parser.Series();
+                try {
+                    got = SiteApi.supports(seriesUrl) ? SiteApi.series(ctx, seriesUrl) : Parser.parseSeriesPage(page, seriesUrl);
+                    n = new Checker(ctx).saveSeries(seriesUrl, got);
+                } catch (Exception e) { n = -1; err = e.getMessage(); }
                 final int count = n;
                 final String error = err;
-                Parser.Series ps = Parser.parseSeriesPage(page, seriesUrl);
+                final Parser.Series ps = got;
                 runOnUiThread(() -> {
                     if (count > 0) {
                         nums.clear();

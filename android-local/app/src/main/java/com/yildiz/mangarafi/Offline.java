@@ -411,6 +411,9 @@ final class Offline {
      * Sonuç şüpheliyse (çok az resim, çok hata) false döner, sayfa olarak kaydedilir.
      */
     private static boolean saveImages(Context ctx, String series, double num, String url, File tmp, JSONObject idx) throws Exception {
+        // Resim listesini API'sinden veren siteler
+        List<String> api = SiteApi.pages(ctx, url);
+        if (api.size() >= 3 && fetchImages(ctx, series, num, url, api, tmp, idx)) return true;
         // Önce hafif yol: sayfayı düz indirip resim adreslerini oradan bul
         ImagePick.Result fast = grabFastResult(ctx, url);
         if (fast.urls.size() >= 3 && fetchImages(ctx, series, num, url, fast.urls, tmp, idx)) return true;

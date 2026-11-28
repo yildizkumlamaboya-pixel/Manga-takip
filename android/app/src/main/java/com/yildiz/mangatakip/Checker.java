@@ -217,6 +217,12 @@ public final class Checker {
     }
 
     private Parser.Series fetchSeries(String url) throws Exception {
+        // Bölümleri kendi API'sinden veren siteler (ör. mangaportali)
+        if (SiteApi.supports(url)) {
+            Parser.Series api = SiteApi.series(ctx, url);
+            if (api.chapters.isEmpty()) throw new IOException("bölüm bulunamadı");
+            return api;
+        }
         String html;
         String pageUrl = url;
         try {
@@ -401,7 +407,11 @@ public final class Checker {
 
     /** Okuyucuda açılan seri sayfasından bölümleri alıp kaydeder. Bulunan bölüm sayısını döndürür. */
     public int saveFromPage(String url, String html) throws Exception {
-        Parser.Series s = Parser.parseSeriesPage(html, url);
+        return saveSeries(url, SiteApi.supports(url) ? SiteApi.series(ctx, url) : Parser.parseSeriesPage(html, url));
+    }
+
+    /** Hazır bölüm listesini kaydeder (sayfadan ya da sitenin API'sinden). Bulunan bölüm sayısını döndürür. */
+    public int saveSeries(String url, Parser.Series s) throws Exception {
         if (s.chapters.isEmpty()) return 0;
         synchronized (LOCK) {
             String token = prefs.getString("token", "");
