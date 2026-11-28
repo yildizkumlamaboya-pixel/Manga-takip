@@ -227,6 +227,7 @@ public class ReaderActivity extends Activity {
         applyLook();
 
         pageMode = in.getBooleanExtra(EXTRA_PAGE, false);
+        if (pageMode && web != null) SiteData.installCapture(web);
         if (pageMode) openSeriesPage();
         else open(in.getDoubleExtra(EXTRA_NUM, -1));
     }
@@ -272,7 +273,13 @@ public class ReaderActivity extends Activity {
             int count = html.isEmpty() ? 0 : Parser.parseSeriesPage(html, seriesUrl).chapters.size();
             boolean stable = count > 0 && count == harvestLast && web.getProgress() == 100;
             harvestLast = count;
+            if (!stable && count == 0 && attempt >= 8 && web.getProgress() == 100) {
+                harvestLast = -2;
+                harvestNow(html); // bağlantı yok: sitenin verisinden bulmayı dene
+                return;
+            }
             if (!stable) {
+                web.evaluateJavascript(SiteData.MORE_JS, null);
                 if (attempt < 30) handler.postAtTime(() -> harvest(attempt + 1), harvestToken, android.os.SystemClock.uptimeMillis() + 1500);
                 else if (count > 0) { harvestLast = -2; harvestNow(html); }
                 else Toast.makeText(this, "Bu sayfada bölüm listesi bulunamadı", Toast.LENGTH_LONG).show();
@@ -283,8 +290,12 @@ public class ReaderActivity extends Activity {
     }
 
     private void harvestNow(String html) {
+        harvested = true;
+        web.evaluateJavascript(SiteData.COLLECT_JS, v -> harvestWith(html, SiteData.parseCollected(v)));
+    }
+
+    private void harvestWith(String html, SiteData.Collected col) {
         {
-            harvested = true;
             final String page = html;
             final Context ctx = getApplicationContext();
             new Thread(() -> {
@@ -293,6 +304,10 @@ public class ReaderActivity extends Activity {
                 Parser.Series got = new Parser.Series();
                 try {
                     got = SiteApi.supports(seriesUrl) ? SiteApi.series(ctx, seriesUrl) : Parser.parseSeriesPage(page, seriesUrl);
+                    // Sayfadaki bağlantılar eksik olabilir (sayfalı liste, sonradan yüklenen bölümler): veriden tamamla
+                    try {
+                        got.chapters = SiteData.fromCollected(ctx, seriesUrl, col, got.chapters);
+                    } catch (Exception ignored) { }
                     n = new Checker(ctx).saveSeries(seriesUrl, got);
                 } catch (Exception e) { n = -1; err = e.getMessage(); }
                 final int count = n;
@@ -377,6 +392,11 @@ public class ReaderActivity extends Activity {
                 }
                 if (adsBlocked() && isAdHost(req.getUrl().getHost())) return adStub(req.getUrl());
                 return null;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                if (pageMode && view == web) view.evaluateJavascript(SiteData.CAPTURE_JS, null);
             }
 
             @Override

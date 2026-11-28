@@ -238,14 +238,26 @@ public final class Checker {
             // Bot koruması (403/503/doğrulama): sayfayı görünmez tarayıcıda aç
             String m = String.valueOf(e.getMessage());
             if (!(m.contains("403") || m.contains("503") || m.contains("429") || m.contains("doğrulama"))) throw e;
-            html = WebFetcher.fetch(ctx, pageUrl, 25000);
+            html = null;
         }
-        Parser.Series s = Parser.parseSeriesPage(html, url);
+        Parser.Series s = html == null ? new Parser.Series() : Parser.parseSeriesPage(html, url);
         URL u = new URL(url);
         List<String> paths = Parser.sitemapPaths(u.getHost());
         if (s.chapters.isEmpty() || !paths.isEmpty()) {
             List<Parser.Chapter> fromSitemap = sitemapChapters(url, paths);
             if (!fromSitemap.isEmpty()) s.chapters = fromSitemap;
+        }
+        if (s.chapters.isEmpty()) {
+            // Site tanınmıyor ya da bölümleri sonradan yüklüyor: önce öğrenilmiş yol, sonra gizli tarayıcı
+            List<Parser.Chapter> viaRecipe = SiteData.viaRecipe(ctx, url);
+            if (viaRecipe != null && !viaRecipe.isEmpty()) {
+                s.chapters = viaRecipe;
+            } else {
+                Parser.Series d = SiteData.discover(ctx, pageUrl);
+                s.chapters = d.chapters;
+                if (s.title == null) s.title = d.title;
+                if (s.cover == null) s.cover = d.cover;
+            }
         }
         if (s.chapters.isEmpty()) throw new IOException("bölüm bulunamadı");
         return s;

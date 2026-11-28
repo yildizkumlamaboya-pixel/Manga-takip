@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {"name": "seri altında (eski kural)", "page": "https://a.com/manga/solo-leveling/", "href": "https://a.com/manga/solo-leveling/bolum-5/", "text": "Bölüm 5", "num": 5},
+    {"name": "reader altında (mangaportali tipi)", "page": "https://www.mangaportali.com/series/kotulerin-efendisi", "href": "/reader/kotulerin-efendisi/bolum-41", "text": "Bölüm 41", "num": 41},
+    {"name": "read/seri/sayı", "page": "https://b.com/series/kule-avcisi", "href": "/read/kule-avcisi/33", "text": "", "num": 33},
+    {"name": "kök dizinde seri-adi-bolum-N", "page": "https://c.com/manga/gezgin-sovalye/", "href": "https://c.com/gezgin-sovalye-bolum-12/", "text": "12. Bölüm", "num": 12},
+    {"name": "kök dizinde chapter", "page": "https://c.com/series/tower-of-god", "href": "/tower-of-god-chapter-120-5", "text": "", "num": 120.5},
+    {"name": "başka seri (önek aynı) alınmamalı", "page": "https://c.com/manga/solo-leveling/", "href": "https://c.com/solo-leveling-ragnarok-bolum-5/", "text": "Bölüm 5", "num": null},
+    {"name": "başka serinin reader linki alınmamalı", "page": "https://d.com/series/solo-leveling", "href": "/reader/solo-leveling-ragnarok/bolum-3", "text": "Bölüm 3", "num": null},
+    {"name": "etiket/sayfa linki alınmamalı", "page": "https://d.com/series/kule-avcisi", "href": "/tag/kule-avcisi/page/2", "text": "2", "num": null},
+    {"name": "yorum linki alınmamalı", "page": "https://d.com/series/kule-avcisi", "href": "/user/kule-avcisi/yorumlar", "text": "Yorumlar", "num": null},
+    {"name": "başka site alınmamalı", "page": "https://d.com/series/kule-avcisi", "href": "https://x.com/reader/kule-avcisi/bolum-1", "text": "Bölüm 1", "num": null},
+    {"name": "seri adı geçen ama bölüm olmayan", "page": "https://d.com/series/kule-avcisi", "href": "/forum/kule-avcisi/tartisma", "text": "Tartışma", "num": null},
+    {"name": "metinde bölüm no", "page": "https://e.com/series/barbar", "href": "/oku/barbar/x7k2p9", "text": "Bölüm 76", "num": 76}
+  ]
+}

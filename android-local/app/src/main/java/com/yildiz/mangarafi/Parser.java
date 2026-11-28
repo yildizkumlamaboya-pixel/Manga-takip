@@ -40,6 +40,46 @@ public final class Parser {
     private static final Pattern NUM_PATH = Pattern.compile("(\\d+)(?:[.\\-_](\\d+))?");
     private static final Pattern NUM_TEXT = Pattern.compile("(?:bölüm|bolum|chapter|ch\\.?|ep\\.?)\\s*(\\d+(?:[.,]\\d+)?)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
+    private static final Pattern CHAP_START = Pattern.compile("^(bolum|bölüm|chapter|chap|ch|episode|ep|bl)[-_.]?\\d", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern CHAP_WORD = Pattern.compile("(^|[/_.-])(bolum|bölüm|chapter|chap|ch|episode|ep|bl)[-_.]?\\d", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    /**
+     * Bir bağlantının seriye ait bölüm olup olmadığına bakar; öyleyse seri kısmından sonraki yolu döndürür.
+     * Kabul edilenler (site tanımadan):
+     *   /seri/adi/bolum-5              (seri adresinin altında)
+     *   /reader/adi/bolum-5, /read/adi/5   (yolun bir parçası seri adı, sonrasında bölüm)
+     *   /adi-bolum-5/, /manga/adi-chapter-5  (seri adı + "-bolum-N")
+     */
+    /** Yolun son parçası bölüm numarası değil rastgele kimlik mi (ör. x7k2p9, 3f2a9c1e-...)? */
+    static boolean idLike(String rest) {
+        String last = rest.substring(rest.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
+        if (CHAP_WORD.matcher("/" + last).find()) return false;
+        if (last.matches("[0-9a-f]{8,}(-[0-9a-f]{4,})*") && last.matches(".*[a-f].*")) return true;
+        return last.matches("[a-z0-9]{5,}") && last.matches(".*[a-z].*") && last.matches(".*\\d.*");
+    }
+
+    static String chapterRest(String path, String prefix, String text) {
+        if (path.startsWith(prefix + "/")) return path.substring(prefix.length() + 1);
+        String slug = prefix.substring(prefix.lastIndexOf('/') + 1);
+        if (slug.length() < 3 || slug.matches("\\d+")) return null;
+        String[] seg = path.replaceAll("^/+", "").split("/");
+        for (int i = 0; i < seg.length - 1; i++) {
+            if (!seg[i].equalsIgnoreCase(slug)) continue;
+            StringBuilder rest = new StringBuilder();
+            for (int k = i + 1; k < seg.length; k++) { if (rest.length() > 0) rest.append('/'); rest.append(seg[k]); }
+            String r = rest.toString();
+            boolean chapterish = CHAP_WORD.matcher("/" + r).find() || r.matches("\\d+([.\\-_]\\d+)?")
+                || (text != null && NUM_TEXT.matcher(text).find());
+            return chapterish ? r : null;
+        }
+        String last = seg[seg.length - 1];
+        if (last.toLowerCase(Locale.ROOT).startsWith(slug.toLowerCase(Locale.ROOT) + "-")) {
+            String r = last.substring(slug.length() + 1);
+            if (CHAP_START.matcher(r).find()) return r;
+        }
+        return null;
+    }
+
     /** Siteye özel sitemap yolları (lib/sites.js ile aynı). */
     public static List<String> sitemapPaths(String host) {
         List<String> out = new ArrayList<>();
@@ -166,15 +206,16 @@ public final class Parser {
             if (!abs.getHost().equals(base.getHost())) continue;
             if (abs.getQuery() != null && !abs.getQuery().isEmpty()) continue;
             String path = abs.getPath().replaceAll("/+$", "");
-            if (!path.startsWith(prefix + "/")) continue;
-            String rest = path.substring(prefix.length() + 1);
-            if (rest.isEmpty() || SKIP.matcher(rest).find()) continue;
-
             String text = stripTags(m.group(2));
+            String rest = chapterRest(path, prefix, text);
+            if (rest == null || rest.isEmpty() || SKIP.matcher(rest).find()) continue;
+
             if (LOCKED.matcher(text).find()) continue;
 
-            Double num = numFromPath(rest);
-            if (num == null) num = numFromText(text);
+            // Yol bölüm numarası gibi görünüyorsa yoldan, rastgele kimlikse (ör. x7k2p9) bağlantı metninden al
+            boolean pathNumbered = !idLike(rest);
+            Double num = pathNumbered ? numFromPath(rest) : numFromText(text);
+            if (num == null) num = pathNumbered ? numFromText(text) : numFromPath(rest);
             if (num == null || num.isNaN()) continue;
 
             if (!byNum.containsKey(num)) {
@@ -200,9 +241,8 @@ public final class Parser {
             try { u = new URL(decodeEntities(m.group(1))); } catch (Exception e) { continue; }
             if (!u.getHost().equals(base.getHost())) continue;
             String path = u.getPath().replaceAll("/+$", "");
-            if (!path.startsWith(prefix + "/")) continue;
-            String rest = path.substring(prefix.length() + 1);
-            if (rest.isEmpty() || SKIP.matcher(rest).find()) continue;
+            String rest = chapterRest(path, prefix, null);
+            if (rest == null || rest.isEmpty() || SKIP.matcher(rest).find()) continue;
             Double num = numFromPath(rest);
             if (num == null) continue;
             if (!byNum.containsKey(num)) byNum.put(num, new Chapter(num, u.toString(), "Bölüm " + fmt(num)));

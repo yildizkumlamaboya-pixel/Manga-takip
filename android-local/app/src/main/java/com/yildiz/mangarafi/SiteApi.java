@@ -6,7 +6,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
-import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -118,38 +117,9 @@ final class SiteApi {
 
     /** API'den JSON okur; bot korumasına takılırsa görünmez tarayıcıdan okur. */
     static JSONObject json(Context ctx, String apiUrl, String referer) throws IOException {
-        String body = null;
-        IOException first = null;
-        try {
-            HttpURLConnection c = Net.open(ctx, apiUrl);
-            try {
-                c.setInstanceFollowRedirects(true);
-                c.setConnectTimeout(20000);
-                c.setReadTimeout(30000);
-                c.setRequestProperty("User-Agent", UA);
-                c.setRequestProperty("Accept", "application/json, text/plain, */*");
-                c.setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9,en;q=0.6");
-                c.setRequestProperty("Referer", referer);
-                int code = c.getResponseCode();
-                if (code != 200) throw new IOException("HTTP " + code);
-                body = Net.readAll(c.getInputStream());
-            } finally {
-                c.disconnect();
-            }
-        } catch (IOException e) {
-            first = e;
-        }
-        JSONObject o = body == null ? null : parse(body);
-        if (o != null) return o;
-        // Bot koruması ya da beklenmedik yanıt: sitenin kendi tarayıcı oturumuyla dene
-        try {
-            String html = WebFetcher.fetch(ctx, apiUrl, 25000);
-            o = parse(Parser.decodeEntities(html.replaceAll("(?s)<[^>]+>", "")));
-            if (o != null) return o;
-        } catch (IOException e) {
-            if (first == null) first = e;
-        }
-        throw first != null ? first : new IOException("site verisi okunamadı");
+        JSONObject o = parse(SiteData.json(ctx, apiUrl, referer));
+        if (o == null) throw new IOException("site verisi okunamadı");
+        return o;
     }
 
     private static JSONObject parse(String body) {
