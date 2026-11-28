@@ -110,6 +110,7 @@ public class MainActivity extends Activity {
         else if (path.endsWith(".css")) mime = "text/css";
         else if (path.endsWith(".png")) mime = "image/png";
         else if (path.endsWith(".svg")) mime = "image/svg+xml";
+        else if (path.endsWith(".ttf")) mime = "font/ttf";
         try {
             InputStream in = getAssets().open("web" + path);
             Map<String, String> h = new HashMap<>();

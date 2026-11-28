@@ -1,6 +1,6 @@
 // Service worker: uygulama kabuğunu önbellekler, bildirimleri gösterir.
-const CACHE = 'mt-v29';
-const SHELL = ['./', './index.html', './style.css', './app.js', './config.js', './url.js', './manifest.webmanifest', './icons/icon-192.png'];
+const CACHE = 'mt-v30';
+const SHELL = ['./', './index.html', './style.css', './app.js', './config.js', './url.js', './manifest.webmanifest', './icons/icon-192.png', './bangers.ttf'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));

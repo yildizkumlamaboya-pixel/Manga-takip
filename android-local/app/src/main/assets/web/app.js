@@ -98,6 +98,7 @@ function render() {
   $('#chipInbox').hidden = !nInbox && filter !== 'inbox';
   $('#search').hidden = list.length < 6 && !q;
   renderNews();
+  renderHero(q || filter !== 'all' ? null : rows.find((r) => r.unread > 0 && !shelfOf(r) && !r.pending));
   $('#list').hidden = filter === 'news';
   $('#news').hidden = filter !== 'news';
   $('#list').replaceChildren(
@@ -105,15 +106,17 @@ function render() {
       const li = document.createElement('li');
       li.className = 'card';
       li.innerHTML = `
-        <div class="cover"><span></span><img alt="" loading="lazy" referrerpolicy="no-referrer"></div>
-        <div>
-          <div class="site"></div>
+        <div class="poster">
+          <div class="cover"><span></span><img alt="" loading="lazy" referrerpolicy="no-referrer"></div>
+          <div class="badge"></div>
+          <div class="prog" hidden><i></i></div>
+        </div>
+        <div class="info">
           <h3></h3>
           <div class="meta"></div>
-          <div class="prog" hidden><i></i></div>
+          <div class="site"></div>
           <div class="err-line" hidden></div>
-        </div>
-        <div class="badge"></div>`;
+        </div>`;
       setCover(li.querySelector('.cover'), r.st?.cover, r.title);
       li.querySelector('.site').textContent = host(r.url);
       li.querySelector('h3').textContent = r.title;
@@ -149,6 +152,37 @@ function render() {
     : filter === 'inbox' ? 'Arkadaşından liste eklediğinde seriler burada durur.' : '';
   const total = rows.filter((r) => r.shelf !== 'inbox').reduce((a, r) => a + r.unread, 0);
   document.title = total ? `(${total}) Manga Rafı` : 'Manga Rafı';
+}
+
+/* ---------- Üstteki "kaldığın yerden" afişi ---------- */
+// Son okuduğun ve yeni bölümü olan seri, kapağıyla büyük bir afiş olarak en üstte durur.
+function renderHero(r) {
+  const box = $('#hero');
+  if (!box) return;
+  if (!r) { box.hidden = true; return; }
+  const next = (r.st?.chapters || []).map((c) => c[0]).filter((n) => n > r.base).sort((a, b) => a - b)[0];
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="hero-bg"></div>
+    <div class="cover"><span></span><img alt="" referrerpolicy="no-referrer"></div>
+    <div class="hero-text">
+      <div class="hero-kicker">Kaldığın yerden</div>
+      <h2></h2>
+      <div class="hero-meta"></div>
+      <button type="button" class="primary hero-go"></button>
+    </div>`;
+  setCover(box.querySelector('.cover'), r.st?.cover, r.title);
+  box.querySelector('.hero-bg').style.backgroundImage = r.st?.cover ? `url("${String(r.st.cover).replace(/"/g, '%22')}")` : '';
+  box.querySelector('h2').textContent = r.title;
+  box.querySelector('.hero-meta').textContent = `${r.unread} yeni bölüm · okuduğun ${fmt(r.base)}`;
+  const go = box.querySelector('.hero-go');
+  go.textContent = next != null ? `Devam et: ${fmt(next)}` : 'Seriyi aç';
+  go.onclick = (e) => {
+    e.stopPropagation();
+    if (next != null && NATIVE && NATIVE.openReader) { current = r.url; openChapter({ preventDefault() {} }, next); }
+    else openSeries(r.url);
+  };
+  box.onclick = () => openSeries(r.url);
 }
 
 function load() {

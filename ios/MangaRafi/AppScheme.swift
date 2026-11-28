@@ -21,6 +21,7 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
         case "png": mime = "image/png"
         case "svg": mime = "image/svg+xml"
         case "json": mime = "application/json"
+        case "ttf": mime = "font/ttf"
         default: mime = "application/octet-stream"
         }
         let resp = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
