@@ -1597,7 +1597,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:17Z",
+  "phoneAt": "2026-12-01T17:50:21Z",
   "news": [
    [
     397,
@@ -1911,7 +1911,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:15Z",
+  "phoneAt": "2026-12-01T17:50:19Z",
   "news": [
    [
     70,
@@ -2685,7 +2685,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:17Z",
+  "phoneAt": "2026-12-01T17:50:22Z",
   "news": [
    [
     183,
@@ -3035,7 +3035,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:14Z",
+  "phoneAt": "2026-12-01T17:50:19Z",
   "news": [
    [
     76,
@@ -3357,7 +3357,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:16Z"
+  "phoneAt": "2026-12-01T17:50:21Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -3721,7 +3721,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:14Z",
+  "phoneAt": "2026-12-01T17:50:19Z",
   "news": [
    [
     88,
@@ -4059,7 +4059,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:18Z"
+  "phoneAt": "2026-12-01T17:50:22Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -5463,7 +5463,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:15Z",
+  "phoneAt": "2026-12-01T17:50:20Z",
   "news": [
    [
     348,
@@ -5486,9 +5486,13 @@
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
   "cover": "https:\/\/uzaymanga.com\/upload\/thumbnail\/1772098468672___99\/thumbnail.avif?w=512",
-  "latest": 129,
+  "latest": 130,
   "first": 122,
   "chapters": [
+   [
+    130,
+    "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen\/130-bolum-oku"
+   ],
    [
     129,
     "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen\/129-bolum-oku"
@@ -6029,8 +6033,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:18Z",
+  "phoneAt": "2026-12-01T17:50:23Z",
   "news": [
+   [
+    130,
+    "2026-12-01T17:50:23Z"
+   ],
    [
     129,
     "2026-11-24T10:14:11Z"
@@ -6959,7 +6967,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:17Z"
+  "phoneAt": "2026-12-01T17:50:22Z"
  },
  "https:\/\/merlintoon.com\/seri\/reenkarne-olcunu": {
   "title": "Reenkarne Ölçünü - Standard of Reincarnation",
@@ -9401,7 +9409,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:30Z",
+  "phoneAt": "2026-12-01T17:50:34Z",
   "news": [
    [
     250,
@@ -10019,7 +10027,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:34Z",
+  "phoneAt": "2026-12-01T17:50:37Z",
   "news": [
    [
     148,
@@ -10321,7 +10329,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:36Z",
+  "phoneAt": "2026-12-01T17:50:40Z",
   "news": [
    [
     69,
@@ -11263,7 +11271,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:29Z",
+  "phoneAt": "2026-12-01T17:50:33Z",
   "news": [
    [
     229,
@@ -11529,7 +11537,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:37Z"
+  "phoneAt": "2026-12-01T17:50:41Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -12265,7 +12273,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:31Z",
+  "phoneAt": "2026-12-01T17:50:35Z",
   "news": [
    [
     181,
@@ -16067,7 +16075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:38Z"
+  "phoneAt": "2026-12-01T17:50:41Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -17099,7 +17107,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T17:34:38Z"
+  "phoneAt": "2026-12-01T17:50:42Z"
  },
  "https:\/\/mangaruhu.com\/manga\/reloaded-into-the-other-world": {
   "title": "Yeniden Başka Bir Dünyada",
