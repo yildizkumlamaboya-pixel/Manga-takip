@@ -1597,7 +1597,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:17Z",
+  "phoneAt": "2026-12-01T08:05:25Z",
   "news": [
    [
     397,
@@ -1911,7 +1911,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:12Z",
+  "phoneAt": "2026-12-01T08:05:22Z",
   "news": [
    [
     70,
@@ -1946,9 +1946,13 @@
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
   "cover": "https:\/\/cdn.toontaku.com\/manga\/68d108a0434e6\/thumbnail\/2025-05-31-03-07-46-1748704066230.jpg",
-  "latest": 87,
+  "latest": 88,
   "first": 80,
   "chapters": [
+   [
+    88,
+    "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi\/bolum\/88"
+   ],
    [
     87,
     "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi\/bolum\/87"
@@ -2301,8 +2305,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:12Z",
+  "phoneAt": "2026-12-01T08:05:23Z",
   "news": [
+   [
+    88,
+    "2026-12-01T08:05:23Z"
+   ],
    [
     87,
     "2026-11-23T15:01:37.743Z"
@@ -2647,7 +2655,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:12Z",
+  "phoneAt": "2026-12-01T08:05:22Z",
   "news": [
    [
     76,
@@ -3409,7 +3417,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:17Z",
+  "phoneAt": "2026-12-01T08:05:25Z",
   "news": [
    [
     183,
@@ -3747,7 +3755,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:14Z"
+  "phoneAt": "2026-12-01T08:05:24Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4051,7 +4059,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:16Z"
+  "phoneAt": "2026-12-01T08:05:26Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -5455,7 +5463,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:13Z",
+  "phoneAt": "2026-12-01T08:05:23Z",
   "news": [
    [
     348,
@@ -6373,7 +6381,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:15Z"
+  "phoneAt": "2026-12-01T08:05:25Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -6921,7 +6929,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:17Z",
+  "phoneAt": "2026-12-01T08:05:26Z",
   "news": [
    [
     129,
@@ -9393,7 +9401,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:18Z",
+  "phoneAt": "2026-12-01T08:05:27Z",
   "news": [
    [
     250,
@@ -10335,7 +10343,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:18Z",
+  "phoneAt": "2026-12-01T08:05:26Z",
   "news": [
    [
     229,
@@ -10649,7 +10657,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:24Z",
+  "phoneAt": "2026-12-01T08:05:30Z",
   "news": [
    [
     69,
@@ -11267,7 +11275,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:23Z",
+  "phoneAt": "2026-12-01T08:05:30Z",
   "news": [
    [
     148,
@@ -12650,7 +12658,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:18Z",
+  "phoneAt": "2026-12-01T08:05:27Z",
   "news": [
    [
     181,
@@ -12912,7 +12920,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:19Z"
+  "phoneAt": "2026-12-01T08:05:28Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -13944,7 +13952,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:22Z"
+  "phoneAt": "2026-12-01T08:05:30Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17724,6 +17732,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-01T07:49:21Z"
+  "phoneAt": "2026-12-01T08:05:29Z"
  }
 }
