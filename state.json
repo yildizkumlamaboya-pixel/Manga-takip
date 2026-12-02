@@ -1597,7 +1597,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T10:57:57Z",
+  "phoneAt": "2026-12-02T10:59:11Z",
   "news": [
    [
     397,
@@ -2363,7 +2363,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T10:57:58Z",
+  "phoneAt": "2026-12-02T10:59:11Z",
   "news": [
    [
     183,
@@ -2713,7 +2713,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T10:57:55Z",
+  "phoneAt": "2026-12-02T10:59:06Z",
   "news": [
    [
     76,
@@ -3095,7 +3095,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T10:57:55Z",
+  "phoneAt": "2026-12-02T10:59:07Z",
   "news": [
    [
     88,
@@ -3421,7 +3421,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T10:57:55Z",
+  "phoneAt": "2026-12-02T10:59:06Z",
   "news": [
    [
     70,
@@ -6049,7 +6049,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T10:57:56Z",
+  "phoneAt": "2026-12-02T10:59:07Z",
   "news": [
    [
     348,
@@ -6678,7 +6678,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "Connection reset"
+  "phoneError": "Unable to resolve host \"merlintoon.com\": No address associated with hostname"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -8389,7 +8389,7 @@
     "2026-10-15T16:37:07Z"
    ]
   ],
-  "phoneError": "Connection reset"
+  "phoneError": "Unable to resolve host \"merlintoon.com\": No address associated with hostname"
  },
  "https:\/\/uzaymanga.com\/manga\/kaderin-zirve-noktasi": {
   "title": "Kaderin Zirve Noktası",
@@ -10346,8 +10346,8 @@
   ]
  },
  "https:\/\/www.mangaportali.com\/series\/kotulerin-efendisi": {
-  "title": "Kötülerin Efendisi",
-  "cover": "https:\/\/cdn.mangaportali.com\/uploads\/series-kotulerin-efendisi-cover-1789321436027-64edf3fc.webp",
+  "title": "Kotulerin Efendisi",
+  "cover": null,
   "latest": 57,
   "first": 57,
   "chapters": [
@@ -10583,7 +10583,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T10:58:01Z"
+  "phoneAt": "2026-12-02T10:59:39Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
@@ -12928,7 +12928,7 @@
   "errorSince": "2026-11-11T18:46:22.756Z",
   "via": "phone",
   "phoneAt": "2026-11-11T15:43:53Z",
-  "phoneError": "Connection reset"
+  "phoneError": "Unable to resolve host \"mangaruhu.com\": No address associated with hostname"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
