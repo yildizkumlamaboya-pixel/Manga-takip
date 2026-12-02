@@ -1597,7 +1597,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:07Z",
+  "phoneAt": "2026-12-02T18:05:32Z",
   "news": [
    [
     397,
@@ -1935,7 +1935,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:05Z",
+  "phoneAt": "2026-12-02T18:05:30Z",
   "news": [
    [
     76,
@@ -2245,7 +2245,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:05Z",
+  "phoneAt": "2026-12-02T18:05:30Z",
   "news": [
    [
     70,
@@ -2639,7 +2639,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:06Z",
+  "phoneAt": "2026-12-02T18:05:30Z",
   "news": [
    [
     88,
@@ -3417,7 +3417,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:08Z",
+  "phoneAt": "2026-12-02T18:05:33Z",
   "news": [
    [
     183,
@@ -3755,7 +3755,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:07Z"
+  "phoneAt": "2026-12-02T18:05:32Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4059,7 +4059,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:08Z"
+  "phoneAt": "2026-12-02T18:05:33Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -5463,7 +5463,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:07Z",
+  "phoneAt": "2026-12-02T18:05:31Z",
   "news": [
    [
     348,
@@ -6033,7 +6033,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:09Z",
+  "phoneAt": "2026-12-02T18:05:33Z",
   "news": [
    [
     130,
@@ -6967,7 +6967,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:08Z"
+  "phoneAt": "2026-12-02T18:05:32Z"
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -9409,7 +9409,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:20Z",
+  "phoneAt": "2026-12-02T18:05:45Z",
   "news": [
    [
     250,
@@ -9428,9 +9428,13 @@
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
   "cover": "https:\/\/c3.skycdn.online\/golge\/series\/gel-beni-al\/cover.webp?w=1024&q=85",
-  "latest": 229,
+  "latest": 230,
   "first": 223,
   "chapters": [
+   [
+    230,
+    "https:\/\/golgebahcesi.com\/manga\/gel-beni-al\/bolum\/chapter-230"
+   ],
    [
     229,
     "https:\/\/golgebahcesi.com\/manga\/gel-beni-al\/bolum\/chapter-229"
@@ -10351,8 +10355,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:19Z",
+  "phoneAt": "2026-12-02T18:05:44Z",
   "news": [
+   [
+    230,
+    "2026-12-02T18:05:44Z"
+   ],
    [
     229,
     "2026-11-25T15:29:04Z"
@@ -11113,7 +11121,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:21Z",
+  "phoneAt": "2026-12-02T18:05:46Z",
   "news": [
    [
     181,
@@ -11423,7 +11431,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:26Z",
+  "phoneAt": "2026-12-02T18:05:51Z",
   "news": [
    [
     69,
@@ -12310,7 +12318,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:28Z"
+  "phoneAt": "2026-12-02T18:05:52Z"
  },
  "https:\/\/mangawt.com\/manga\/yeniden-dogan-murim-lordu": {
   "title": "Yeniden Dogan Murim Lordu",
@@ -12914,7 +12922,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:24Z",
+  "phoneAt": "2026-12-02T18:05:49Z",
   "news": [
    [
     148,
@@ -16708,7 +16716,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:28Z"
+  "phoneAt": "2026-12-02T18:05:53Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -17740,6 +17748,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T17:50:28Z"
+  "phoneAt": "2026-12-02T18:05:53Z"
  }
 }
