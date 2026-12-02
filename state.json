@@ -1597,7 +1597,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:55Z",
+  "phoneAt": "2026-12-02T12:35:30Z",
   "news": [
    [
     397,
@@ -2363,7 +2363,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:56Z",
+  "phoneAt": "2026-12-02T12:35:30Z",
   "news": [
    [
     183,
@@ -2713,7 +2713,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:52Z",
+  "phoneAt": "2026-12-02T12:35:27Z",
   "news": [
    [
     76,
@@ -3095,7 +3095,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:53Z",
+  "phoneAt": "2026-12-02T12:35:28Z",
   "news": [
    [
     88,
@@ -3421,7 +3421,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:53Z",
+  "phoneAt": "2026-12-02T12:35:28Z",
   "news": [
    [
     70,
@@ -3755,7 +3755,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:55Z"
+  "phoneAt": "2026-12-02T12:35:30Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4059,7 +4059,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:56Z"
+  "phoneAt": "2026-12-02T12:35:31Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -4611,7 +4611,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:57Z",
+  "phoneAt": "2026-12-02T12:35:31Z",
   "news": [
    [
     130,
@@ -6049,7 +6049,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:54Z",
+  "phoneAt": "2026-12-02T12:35:29Z",
   "news": [
    [
     348,
@@ -6678,7 +6678,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "Connection reset"
+  "phoneError": "bölüm bulunamadı"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -7578,7 +7578,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:56Z"
+  "phoneAt": "2026-12-02T12:35:30Z"
  },
  "https:\/\/merlintoon.com\/seri\/reenkarne-olcunu": {
   "title": "Reenkarne Ölçünü - Standard of Reincarnation",
@@ -9409,7 +9409,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:35:00Z",
+  "phoneAt": "2026-12-02T12:35:43Z",
   "news": [
    [
     250,
@@ -10027,7 +10027,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:35:04Z",
+  "phoneAt": "2026-12-02T12:35:47Z",
   "news": [
    [
     148,
@@ -10329,7 +10329,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:35:07Z",
+  "phoneAt": "2026-12-02T12:35:50Z",
   "news": [
    [
     69,
@@ -10583,7 +10583,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:35:08Z"
+  "phoneAt": "2026-12-02T12:35:51Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
@@ -11511,7 +11511,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:34:59Z",
+  "phoneAt": "2026-12-02T12:35:42Z",
   "news": [
    [
     229,
@@ -12273,7 +12273,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:35:00Z",
+  "phoneAt": "2026-12-02T12:35:44Z",
   "news": [
    [
     181,
@@ -13960,7 +13960,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:35:09Z"
+  "phoneAt": "2026-12-02T12:35:51Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17740,6 +17740,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-02T12:35:10Z"
+  "phoneAt": "2026-12-02T12:35:52Z"
  }
 }
