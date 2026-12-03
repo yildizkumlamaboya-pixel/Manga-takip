@@ -361,7 +361,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:08:26Z",
+  "phoneAt": "2026-12-03T17:25:14Z",
   "news": [
    [
     88,
@@ -400,9 +400,13 @@
  "https:\/\/golgebahcesi.com\/manga\/barbarin-fantezi-dunyasi": {
   "title": "Barbarın Fantezi Dünyası",
   "cover": "https:\/\/c3.skycdn.online\/golge\/series-thumbnail\/1790829741_0e102b7da6073e224c3359d329b1048d.webp?w=1024&q=85",
-  "latest": 76,
+  "latest": 77,
   "first": 72,
   "chapters": [
+   [
+    77,
+    "https:\/\/golgebahcesi.com\/manga\/barbarin-fantezi-dunyasi\/bolum\/chapter-77"
+   ],
    [
     76,
     "https:\/\/golgebahcesi.com\/manga\/barbarin-fantezi-dunyasi\/bolum\/chapter-76"
@@ -710,8 +714,13 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-03T17:25:15Z",
   "news": [
+   [
+    77,
+    "2026-12-03T17:25:15Z"
+   ],
    [
     76,
     "2026-11-26T02:52:05Z"
@@ -2131,7 +2140,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-03T17:25:18Z",
   "news": [
    [
     348,
@@ -3749,7 +3759,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:08:28Z",
+  "phoneAt": "2026-12-03T17:25:17Z",
   "news": [
    [
     397,
@@ -4836,7 +4846,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:08:31Z",
+  "phoneAt": "2026-12-03T17:25:18Z",
   "news": [
    [
     183,
@@ -5770,7 +5780,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:08:47Z"
+  "phoneAt": "2026-12-03T17:25:19Z"
  },
  "https:\/\/eskimangalar.com\/manga\/gecmise-donen-polisin-ikinci-sansi": {
   "title": "Geçmişe Dönen Polisin İkinci Şansı",
@@ -6074,7 +6084,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:08:46Z"
+  "phoneAt": "2026-12-03T17:25:19Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -6378,7 +6388,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:08:47Z"
+  "phoneAt": "2026-12-03T17:25:19Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -6930,7 +6940,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:08:48Z",
+  "phoneAt": "2026-12-03T17:25:22Z",
   "news": [
    [
     130,
@@ -7895,7 +7905,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-03T17:25:35Z",
   "news": [
    [
     230,
@@ -8949,7 +8960,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:09:07Z",
+  "phoneAt": "2026-12-03T17:25:36Z",
   "news": [
    [
     251,
@@ -11757,7 +11768,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-03T17:25:37Z",
   "news": [
    [
     181,
@@ -12383,7 +12395,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:09:17Z",
+  "phoneAt": "2026-12-03T17:25:39Z",
   "news": [
    [
     148,
@@ -12637,7 +12649,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:09:19Z"
+  "phoneAt": "2026-12-03T17:25:41Z"
  },
  "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi": {
   "title": "Gezgin Sovalyenin Hayatta Kalma Hikayesi",
@@ -12925,7 +12937,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:09:20Z",
+  "phoneAt": "2026-12-03T17:25:42Z",
   "news": [
    [
     69,
@@ -16718,7 +16730,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct"
+  "via": "phone",
+  "phoneAt": "2026-12-03T17:25:42Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -17750,6 +17763,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T17:09:21Z"
+  "phoneAt": "2026-12-03T17:25:43Z"
  }
 }
