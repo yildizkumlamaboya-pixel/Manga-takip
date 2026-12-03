@@ -361,7 +361,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:29Z",
+  "phoneAt": "2026-12-03T21:53:38Z",
   "news": [
    [
     88,
@@ -715,7 +715,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:28Z",
+  "phoneAt": "2026-12-03T21:53:37Z",
   "news": [
    [
     77,
@@ -2141,7 +2141,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:29Z",
+  "phoneAt": "2026-12-03T21:53:39Z",
   "news": [
    [
     348,
@@ -3759,7 +3759,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:30Z",
+  "phoneAt": "2026-12-03T21:53:40Z",
   "news": [
    [
     397,
@@ -4073,7 +4073,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:28Z",
+  "phoneAt": "2026-12-03T21:53:37Z",
   "news": [
    [
     70,
@@ -4847,7 +4847,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:31Z",
+  "phoneAt": "2026-12-03T21:53:41Z",
   "news": [
    [
     183,
@@ -5781,7 +5781,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:31Z"
+  "phoneAt": "2026-12-03T21:53:40Z"
  },
  "https:\/\/eskimangalar.com\/manga\/gecmise-donen-polisin-ikinci-sansi": {
   "title": "Geçmişe Dönen Polisin İkinci Şansı",
@@ -6085,7 +6085,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:30Z"
+  "phoneAt": "2026-12-03T21:53:39Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -6389,7 +6389,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:31Z"
+  "phoneAt": "2026-12-03T21:53:41Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -6941,7 +6941,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:32Z",
+  "phoneAt": "2026-12-03T21:53:41Z",
   "news": [
    [
     130,
@@ -7907,7 +7907,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:31Z",
+  "phoneAt": "2026-12-03T21:53:51Z",
   "news": [
    [
     230,
@@ -8961,7 +8961,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:32Z",
+  "phoneAt": "2026-12-03T21:53:52Z",
   "news": [
    [
     251,
@@ -9590,7 +9590,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "Connection reset"
+  "phoneError": "bölüm bulunamadı"
  },
  "https:\/\/merlintoon.com\/seri\/reenkarne-olcunu": {
   "title": "Reenkarne Ölçünü - Standard of Reincarnation",
@@ -10401,7 +10401,7 @@
     "2026-10-15T16:37:07Z"
    ]
   ],
-  "phoneError": "Connection reset"
+  "phoneError": "bölüm bulunamadı"
  },
  "https:\/\/mangaruhu.com\/manga\/reloaded-into-the-other-world": {
   "title": "Yeniden Başka Bir Dünyada",
@@ -11034,7 +11034,7 @@
   "errorSince": "2026-11-11T18:46:22.756Z",
   "via": "phone",
   "phoneAt": "2026-11-11T15:43:53Z",
-  "phoneError": "Connection reset"
+  "phoneError": "bölüm bulunamadı"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -11770,7 +11770,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:32Z",
+  "phoneAt": "2026-12-03T21:53:53Z",
   "news": [
    [
     181,
@@ -12396,7 +12396,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:34Z",
+  "phoneAt": "2026-12-03T21:53:55Z",
   "news": [
    [
     148,
@@ -12650,7 +12650,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:33Z"
+  "phoneAt": "2026-12-03T21:53:59Z"
  },
  "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi": {
   "title": "Gezgin Sovalyenin Hayatta Kalma Hikayesi",
@@ -12938,7 +12938,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:35Z",
+  "phoneAt": "2026-12-03T21:53:58Z",
   "news": [
    [
     69,
@@ -16732,7 +16732,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:34Z"
+  "phoneAt": "2026-12-03T21:54:00Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -17764,6 +17764,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-03T21:49:35Z"
+  "phoneAt": "2026-12-03T21:54:00Z"
  }
 }
