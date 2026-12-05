@@ -2257,7 +2257,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:35Z",
+  "phoneAt": "2026-12-05T09:08:24Z",
   "news": [
    [
     71,
@@ -3433,7 +3433,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:35Z",
+  "phoneAt": "2026-12-05T09:08:24Z",
   "news": [
    [
     88,
@@ -3771,7 +3771,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:37Z"
+  "phoneAt": "2026-12-05T09:08:54Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -5175,7 +5175,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:36Z",
+  "phoneAt": "2026-12-05T09:08:53Z",
   "news": [
    [
     348,
@@ -5497,7 +5497,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:38Z"
+  "phoneAt": "2026-12-05T09:08:55Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -6049,7 +6049,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:38Z",
+  "phoneAt": "2026-12-05T09:08:55Z",
   "news": [
    [
     130,
@@ -6983,7 +6983,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:37Z"
+  "phoneAt": "2026-12-05T09:08:54Z"
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -8526,7 +8526,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:39Z",
+  "phoneAt": "2026-12-05T09:08:55Z",
   "news": [
    [
     230,
@@ -9584,7 +9584,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:39Z",
+  "phoneAt": "2026-12-05T09:08:56Z",
   "news": [
    [
     252,
@@ -11021,7 +11021,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:42Z",
+  "phoneAt": "2026-12-05T09:08:59Z",
   "news": [
    [
     148,
@@ -11040,9 +11040,13 @@
  "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi": {
   "title": "Gezgin Sovalyenin Hayatta Kalma Hikayesi",
   "cover": null,
-  "latest": 69,
+  "latest": 70,
   "first": 66,
   "chapters": [
+   [
+    70,
+    "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi\/chapter\/70"
+   ],
    [
     69,
     "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi\/chapter\/69"
@@ -11323,8 +11327,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:42Z",
+  "phoneAt": "2026-12-05T09:08:59Z",
   "news": [
+   [
+    70,
+    "2026-12-05T09:08:59Z"
+   ],
    [
     69,
     "2026-11-27T09:19:30Z"
@@ -12073,7 +12081,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:39Z",
+  "phoneAt": "2026-12-05T09:08:56Z",
   "news": [
    [
     181,
@@ -12335,7 +12343,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:40Z"
+  "phoneAt": "2026-12-05T09:08:57Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -16123,7 +16131,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:42Z",
+  "phoneAt": "2026-12-05T09:08:58Z",
   "news": [
    [
     944,
@@ -17165,7 +17173,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-05T08:53:42Z"
+  "phoneAt": "2026-12-05T09:08:59Z"
  },
  "https:\/\/mangaruhu.com\/manga\/reloaded-into-the-other-world": {
   "title": "Yeniden Başka Bir Dünyada",
