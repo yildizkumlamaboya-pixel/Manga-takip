@@ -1597,7 +1597,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:25Z",
+  "phoneAt": "2026-12-07T03:34:58Z",
   "news": [
    [
     397,
@@ -1915,7 +1915,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:23Z",
+  "phoneAt": "2026-12-07T03:34:55Z",
   "news": [
    [
     71,
@@ -2269,7 +2269,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:23Z",
+  "phoneAt": "2026-12-07T03:34:55Z",
   "news": [
    [
     77,
@@ -3035,7 +3035,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:26Z",
+  "phoneAt": "2026-12-07T03:34:58Z",
   "news": [
    [
     183,
@@ -3373,7 +3373,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:25Z"
+  "phoneAt": "2026-12-07T03:34:57Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -3737,7 +3737,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:23Z",
+  "phoneAt": "2026-12-07T03:34:55Z",
   "news": [
    [
     88,
@@ -5175,7 +5175,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:24Z",
+  "phoneAt": "2026-12-07T03:34:56Z",
   "news": [
    [
     348,
@@ -5745,7 +5745,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:26Z",
+  "phoneAt": "2026-12-07T03:34:59Z",
   "news": [
    [
     130,
@@ -6083,7 +6083,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:26Z"
+  "phoneAt": "2026-12-07T03:34:59Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -6983,7 +6983,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:25Z"
+  "phoneAt": "2026-12-07T03:34:58Z"
  },
  "https:\/\/merlintoon.com\/seri\/reenkarne-olcunu": {
   "title": "Reenkarne Ölçünü - Standard of Reincarnation",
@@ -7794,7 +7794,7 @@
     "2026-10-15T16:37:07Z"
    ]
   ],
-  "phoneError": "Connection reset"
+  "phoneError": "bölüm bulunamadı"
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -8405,7 +8405,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "Connection reset"
+  "phoneError": "bölüm bulunamadı"
  },
  "https:\/\/uzaymanga.com\/manga\/kaderin-zirve-noktasi": {
   "title": "Kaderin Zirve Noktası",
@@ -9437,7 +9437,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:27Z",
+  "phoneAt": "2026-12-07T03:35:10Z",
   "news": [
    [
     253,
@@ -10395,7 +10395,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:27Z",
+  "phoneAt": "2026-12-07T03:35:09Z",
   "news": [
    [
     230,
@@ -11029,7 +11029,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:29Z",
+  "phoneAt": "2026-12-07T03:35:14Z",
   "news": [
    [
     148,
@@ -11335,7 +11335,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:30Z",
+  "phoneAt": "2026-12-07T03:35:16Z",
   "news": [
    [
     70,
@@ -11593,7 +11593,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:28Z"
+  "phoneAt": "2026-12-07T03:35:18Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -12333,7 +12333,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:27Z",
+  "phoneAt": "2026-12-07T03:35:11Z",
   "news": [
    [
     182,
@@ -12992,7 +12992,7 @@
   "errorSince": "2026-11-11T18:46:22.756Z",
   "via": "phone",
   "phoneAt": "2026-11-11T15:43:53Z",
-  "phoneError": "Connection reset"
+  "phoneError": "bölüm bulunamadı"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -14024,7 +14024,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:30Z"
+  "phoneAt": "2026-12-07T03:35:18Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17816,7 +17816,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-07T02:28:30Z",
+  "phoneAt": "2026-12-07T03:35:18Z",
   "news": [
    [
     945,
