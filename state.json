@@ -1597,7 +1597,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:42Z",
+  "phoneAt": "2026-12-08T16:58:06Z",
   "news": [
    [
     397,
@@ -1939,7 +1939,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:40Z",
+  "phoneAt": "2026-12-08T16:58:04Z",
   "news": [
    [
     77,
@@ -2257,7 +2257,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:40Z",
+  "phoneAt": "2026-12-08T16:58:04Z",
   "news": [
    [
     71,
@@ -2655,7 +2655,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:40Z",
+  "phoneAt": "2026-12-08T16:58:05Z",
   "news": [
    [
     88,
@@ -3437,7 +3437,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:43Z",
+  "phoneAt": "2026-12-08T16:58:07Z",
   "news": [
    [
     184,
@@ -3779,7 +3779,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:42Z"
+  "phoneAt": "2026-12-08T16:58:06Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4083,7 +4083,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:43Z"
+  "phoneAt": "2026-12-08T16:58:07Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -5487,7 +5487,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:41Z",
+  "phoneAt": "2026-12-08T16:58:05Z",
   "news": [
    [
     348,
@@ -6057,7 +6057,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:43Z",
+  "phoneAt": "2026-12-08T16:58:08Z",
   "news": [
    [
     130,
@@ -6991,7 +6991,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:42Z"
+  "phoneAt": "2026-12-08T16:58:07Z"
  },
  "https:\/\/merlintoon.com\/seri\/reenkarne-olcunu": {
   "title": "Reenkarne Ölçünü - Standard of Reincarnation",
@@ -8418,9 +8418,13 @@
  "https:\/\/uzaymanga.com\/manga\/kaderin-zirve-noktasi": {
   "title": "Kaderin Zirve Noktası",
   "cover": "https:\/\/uzaymanga.com\/upload\/thumbnail\/21\/3221f2b4-d542-459a-9c5c-0efab4bee967.avif?w=512",
-  "latest": 253,
+  "latest": 254,
   "first": 247,
   "chapters": [
+   [
+    254,
+    "https:\/\/uzaymanga.com\/manga\/kaderin-zirve-noktasi\/254-bolum-oku"
+   ],
    [
     253,
     "https:\/\/uzaymanga.com\/manga\/kaderin-zirve-noktasi\/253-bolum-oku"
@@ -9445,8 +9449,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:55Z",
+  "phoneAt": "2026-12-08T16:58:20Z",
   "news": [
+   [
+    254,
+    "2026-12-08T16:58:20Z"
+   ],
    [
     253,
     "2026-12-05T11:08:27Z"
@@ -10403,7 +10411,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:54Z",
+  "phoneAt": "2026-12-08T16:58:19Z",
   "news": [
    [
     230,
@@ -11037,7 +11045,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:59Z",
+  "phoneAt": "2026-12-08T16:58:23Z",
   "news": [
    [
     148,
@@ -11343,7 +11351,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:40:01Z",
+  "phoneAt": "2026-12-08T16:58:26Z",
   "news": [
    [
     70,
@@ -11601,7 +11609,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:40:03Z"
+  "phoneAt": "2026-12-08T16:58:27Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -12341,7 +12349,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:39:56Z",
+  "phoneAt": "2026-12-08T16:58:20Z",
   "news": [
    [
     182,
@@ -13399,7 +13407,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:40:03Z"
+  "phoneAt": "2026-12-08T16:58:27Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17191,7 +17199,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-08T16:40:03Z",
+  "phoneAt": "2026-12-08T16:58:27Z",
   "news": [
    [
     945,
