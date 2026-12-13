@@ -2,9 +2,13 @@
  "https:\/\/mangawt.com\/manga\/iskelet-asker": {
   "title": "İskelet Asker",
   "cover": null,
-  "latest": 398,
+  "latest": 399,
   "first": 392,
   "chapters": [
+   [
+    399,
+    "https:\/\/mangawt.com\/manga\/iskelet-asker\/chapter\/399"
+   ],
    [
     398,
     "https:\/\/mangawt.com\/manga\/iskelet-asker\/chapter\/398"
@@ -1601,8 +1605,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:56Z",
+  "phoneAt": "2026-12-13T09:16:06Z",
   "news": [
+   [
+    399,
+    "2026-12-13T09:16:06Z"
+   ],
    [
     398,
     "2026-12-12T09:10:14Z"
@@ -3067,7 +3075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:56Z",
+  "phoneAt": "2026-12-13T09:16:06Z",
   "news": [
    [
     185,
@@ -3473,7 +3481,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:54Z",
+  "phoneAt": "2026-12-13T09:16:04Z",
   "news": [
    [
     88,
@@ -3811,7 +3819,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:55Z"
+  "phoneAt": "2026-12-13T09:16:05Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4115,7 +4123,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:57Z"
+  "phoneAt": "2026-12-13T09:16:06Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -6093,7 +6101,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:57Z",
+  "phoneAt": "2026-12-13T09:16:07Z",
   "news": [
    [
     131,
@@ -10467,7 +10475,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:58Z",
+  "phoneAt": "2026-12-13T09:16:09Z",
   "news": [
    [
     256,
@@ -10508,8 +10516,8 @@
   ]
  },
  "https:\/\/mangawt.com\/manga\/yeniden-dogan-murim-lordu": {
-  "title": "Yeniden Doğan Murim Lordu",
-  "cover": "https:\/\/mangawt.com\/uploads\/69c0a40e7861a8fbc18521ed\/cover-1783039679516.webp",
+  "title": "Yeniden Dogan Murim Lordu",
+  "cover": null,
   "latest": 149,
   "first": 145,
   "chapters": [
@@ -11113,7 +11121,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:46:00Z",
+  "phoneAt": "2026-12-13T09:16:11Z",
   "news": [
    [
     149,
@@ -11423,7 +11431,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:23:39Z",
+  "phoneAt": "2026-12-13T09:16:12Z",
   "news": [
    [
     70,
@@ -11681,7 +11689,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:59Z"
+  "phoneAt": "2026-12-13T09:16:12Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
