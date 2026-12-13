@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:46Z",
+  "phoneAt": "2026-12-13T15:05:05Z",
   "news": [
    [
     399,
@@ -3075,7 +3075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:46Z",
+  "phoneAt": "2026-12-13T15:05:05Z",
   "news": [
    [
     185,
@@ -3481,7 +3481,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:44Z",
+  "phoneAt": "2026-12-13T15:05:02Z",
   "news": [
    [
     88,
@@ -3819,7 +3819,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:44Z"
+  "phoneAt": "2026-12-13T15:05:03Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4123,7 +4123,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:45Z"
+  "phoneAt": "2026-12-13T15:05:04Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -6101,7 +6101,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:46Z",
+  "phoneAt": "2026-12-13T15:05:05Z",
   "news": [
    [
     131,
@@ -8461,7 +8461,7 @@
     "2026-10-15T16:37:07Z"
    ]
   ],
-  "phoneError": "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found."
+  "phoneError": "failed to connect to merlintoon.com\/195.175.254.2 (port 443) from \/192.168.1.4 (port 59372) after 20000ms"
  },
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
@@ -10475,7 +10475,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:47Z",
+  "phoneAt": "2026-12-13T15:05:06Z",
   "news": [
    [
     256,
@@ -11121,7 +11121,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:50Z",
+  "phoneAt": "2026-12-13T15:05:08Z",
   "news": [
    [
     149,
@@ -11431,7 +11431,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:52Z",
+  "phoneAt": "2026-12-13T15:05:09Z",
   "news": [
    [
     70,
@@ -11689,7 +11689,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T14:49:54Z"
+  "phoneAt": "2026-12-13T15:05:09Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
