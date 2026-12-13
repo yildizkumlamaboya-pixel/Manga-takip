@@ -36,7 +36,7 @@ final class Tercume {
 
     /** Okuyucudaki "Çevir" düğmesi: bu bölümü hemen (sıranın başında) çevir. */
     static void enqueueNow(Context c, File dir) {
-        if (dir == null || isDone(dir)) return;
+        if (dir == null || (isDone(dir) && !needsUpgrade(c, dir))) return;
         FORCE.add(dir);
         synchronized (Q) {
             if (dir.equals(current)) return;
@@ -63,13 +63,11 @@ final class Tercume {
     static volatile File current;
     static volatile int imgDone, imgTotal;
 
-    /** Kaç parça bir istekte Gemini'ye gider (kota dostu). */
-    private static final int BATCH = 4;
 
     // ------------------------------------------------------------------ kuyruk
 
     static void enqueue(Context c, File dir, boolean front) {
-        if (dir == null || !TrPrefs.on(c) || isDone(dir)) return;
+        if (dir == null || !TrPrefs.on(c) || (isDone(dir) && !needsUpgrade(c, dir))) return;
         synchronized (Q) {
             if (dir.equals(current)) return;
             Q.remove(dir);
@@ -206,8 +204,14 @@ final class Tercume {
             tr.put("v", 2);
             if (tr.optBoolean("done", false)) { write(trF, tr.toString()); return; } // önceden çevrilmiş yabancı bölüm
         }
+        boolean upgrade = tr.optBoolean("done", false) && needsUpgrade(c, tr);
+        if (upgrade) {
+            tr.put("upgradeTried", System.currentTimeMillis());
+            write(trF, tr.toString());
+            Kayit.add("Bölüm " + dir.getName() + " Gemini ile yeniden çevriliyor (önceki: " + tr.optString("engine") + ")");
+        }
         Set<String> engines = new LinkedHashSet<>();
-        if (tr.optString("engine", "").length() > 0) engines.addAll(Arrays.asList(tr.optString("engine").split(",")));
+        if (!upgrade && tr.optString("engine", "").length() > 0) engines.addAll(Arrays.asList(tr.optString("engine").split(",")));
 
         // resimleri ve parçaları hazırla
         List<Img> imgs = new ArrayList<>();
@@ -215,7 +219,7 @@ final class Tercume {
         for (int i = 0; i < urls.length(); i++) {
             String u = urls.optString(i);
             String name = u.substring(u.lastIndexOf('/') + 1);
-            if (pages.has(name)) continue;
+            if (!upgrade && pages.has(name)) continue;
             File f = new File(dir, name);
             Img im = new Img();
             im.file = f;
@@ -246,50 +250,65 @@ final class Tercume {
             }
             imgs.add(im);
         }
-        imgTotal = urls.length();
-        imgDone = urls.length() - imgs.size();
+        imgTotal = imgs.size() * 2;
+        imgDone = 0;
         if (imgs.isEmpty()) { finishChapter(trF, tr, pages, engines); return; }
-        Kayit.add("Bölüm " + dir.getName() + ": " + imgs.size() + " resim, " + pieces.size() + " parça çevrilecek");
+        Kayit.add("Bölüm " + dir.getName() + ": " + imgs.size() + " resim okunuyor");
 
-        for (int i = 0; i < pieces.size(); i += BATCH) {
+        // 1) yazıları telefonda oku (internet/kota gerekmez)
+        for (Piece p : pieces) {
             if (!dir.isDirectory() || !allowed(c, dir)) return;
-            List<Piece> batch = pieces.subList(i, Math.min(pieces.size(), i + BATCH));
-            List<Ceviri.Window> wins = new ArrayList<>();
+            Img im = imgs.get(p.img);
+            Bitmap bm = region(im, p.wTop, p.wBot, false);
             try {
-                for (Piece p : batch) {
-                    Img im = imgs.get(p.img);
-                    Bitmap bm = region(im, p.wTop, p.wBot, false);
-                    wins.add(new Ceviri.Window(bm, p.wTop));
-                }
-                engines.add(Ceviri.translateWindows(c, wins));
-                for (int k = 0; k < batch.size(); k++) {
-                    Piece p = batch.get(k);
-                    Img im = imgs.get(p.img);
-                    for (Block b : wins.get(k).blocks) {
-                        float cy = b.box.centerY();
-                        if (cy >= p.top && cy < p.bot) im.blocks.add(b);
-                    }
+                for (Block b : Ceviri.readWindow(bm, p.wTop)) {
+                    float cy = b.box.centerY();
+                    if (cy >= p.top && cy < p.bot) im.blocks.add(b);
                 }
             } finally {
-                for (Ceviri.Window w : wins) if (w.bmp != null) w.bmp.recycle();
+                bm.recycle();
             }
-            // parçaları biten resimleri çiz ve kaydet
-            for (Piece p : batch) {
-                Img im = imgs.get(p.img);
-                im.processed++;
-                if (im.processed == im.pieces) {
-                    int saved = render(dir, im);
-                    pages.put(im.name, saved);
-                    tr.put("pages", pages);
-                    tr.put("engine", join(engines));
-                    write(trF, tr.toString());
-                    im.blocks = null;
-                    imgDone++;
-                }
-            }
+            im.processed++;
+            if (im.processed == im.pieces) imgDone++;
+        }
+
+        // 2) bölümün bütün yazılarını tek istekte çevir (bağlamla, tutarlı)
+        List<List<Block>> all = new ArrayList<>();
+        for (Img im : imgs) all.add(im.blocks);
+        engines.add(Ceviri.translateChapterTexts(c, all));
+
+        // 3) Türkçeyi resimlere çiz ve kaydet
+        for (Img im : imgs) {
+            if (!dir.isDirectory()) return;
+            List<Block> keep = new ArrayList<>();
+            for (Block b : im.blocks) if (!b.skip && b.mergeInto == null && b.tr != null && !b.tr.isEmpty()) keep.add(b);
+            im.blocks = keep;
+            int saved = render(dir, im);
+            pages.put(im.name, saved);
+            tr.put("pages", pages);
+            tr.put("engine", join(engines));
+            write(trF, tr.toString());
+            im.blocks = null;
+            imgDone++;
         }
         finishChapter(trF, tr, pages, engines);
         Kayit.add("Bölüm " + dir.getName() + " çevrildi (" + join(engines) + ")");
+    }
+
+    /** Google/çevrimdışı ile çevrilmiş bölüm, Gemini kullanılabilir olunca yeniden (daha iyi) çevrilsin mi? */
+    static boolean needsUpgrade(Context c, JSONObject tr) {
+        return "other".equals(tr.optString("lang"))
+            && !tr.optString("engine", "").contains("gemini")
+            && "gemini".equals(TrPrefs.engine(c)) && !TrPrefs.key(c).isEmpty()
+            && !Ceviri.geminiDown()
+            && System.currentTimeMillis() - tr.optLong("upgradeTried", 0) > 6 * 3600 * 1000L;
+    }
+
+    static boolean needsUpgrade(Context c, File dir) {
+        try {
+            File f = new File(dir, "tr.json");
+            return f.isFile() && needsUpgrade(c, new JSONObject(Offline.readFile(f)));
+        } catch (Exception e) { return false; }
     }
 
     /** Bölümün ilk sayfalarındaki yazıların çoğu Türkçe mi? */

@@ -119,7 +119,7 @@ public class CeviriAyar extends Activity {
         geminiBox.addView(ui.text("Model (boş bırakırsan " + TrPrefs.DEFAULT_MODEL + ")", 13, Ui.SUB, false), ui.top(12));
         modelEt = ui.edit(TrPrefs.DEFAULT_MODEL, false);
         geminiBox.addView(modelEt, ui.top(4));
-        geminiBox.addView(ui.text("Ücretsiz anahtarın günlük sınırı vardır: bir istekte 4 parça gönderilir, sınır dolunca o gün Google Çeviri ile devam eder.", 12, Ui.SUB, false), ui.top(6));
+        geminiBox.addView(ui.text("Yazılar telefonda okunur, bölümün tamamı tek istekte bağlamıyla çevrilir: ücretsiz anahtarla günde yüzlerce bölüm yeter. Google Çeviri ile çevrilen bölümler Gemini çalışınca kendiliğinden yeniden çevrilir.", 12, Ui.SUB, false), ui.top(6));
 
         LinearLayout c4 = ui.card(root, "Çevrimdışı dil paketi");
         modelStatus = ui.text("Kontrol ediliyor…", 14, Ui.SUB, false);

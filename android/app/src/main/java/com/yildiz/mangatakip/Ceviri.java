@@ -839,4 +839,156 @@ final class Ceviri {
             return strong >= 1;
         }
     }
+
+    // ------------------------------------------------------------------ bölüm: önce oku, sonra tek istekte çevir
+
+    /** Bir parçayı okur ve ölçer (çevirmez). Koordinatlar tam resim pikselidir. */
+    static List<Block> readWindow(Bitmap bmp, int offY) throws Exception {
+        List<Block> bs = ocr(bmp, 0, null);
+        for (Block b : bs) {
+            analyze(bmp, b);
+            b.box.offset(0, offY);
+            for (RectF r : b.lines) r.offset(0, offY);
+            if (b.area != null) b.area.offset(0, offY);
+        }
+        return bs;
+    }
+
+    /** Aynı baloncuğun parçasını hedefe ekler (alan yeniden ölçülmeden birleştirilir). */
+    private static void mergeArea(Block t, Block f) {
+        t.box.union(f.box);
+        t.lines.addAll(f.lines);
+        t.upper = t.upper || f.upper;
+        if (t.area == null) t.area = new RectF(t.box);
+        if (f.area != null) t.area.union(f.area);
+        t.bubble = t.bubble || f.bubble;
+        t.lineH = (t.lineH + f.lineH) / 2f;
+    }
+
+    private static final String TEXT_PROMPT =
+        "You are the lead translator of a top Turkish manga/manhwa/manhua scanlation team.\n"
+      + "Below is ALL the text of ONE comic chapter in reading order, extracted by OCR. Each line is: id<TAB>text. "
+      + "'=== PAGE n ===' marks page changes. OCR may contain recognition errors and may split one bubble into several lines: "
+      + "use the story context to understand what is really meant.\n"
+      + "Translate every line into natural, fluent, spoken TURKISH dialogue, the way a skilled Turkish fan translator would write it:\n"
+      + "- Translate the MEANING, never word-for-word. Rewrite clumsy or literal phrasing into what a Turkish speaker would actually say.\n"
+      + "- Keep each character's tone (anger, sarcasm, fear, humour) and the tense/logic of the original (e.g. 'I would have done it already' = 'çoktan yapardım').\n"
+      + "- Keep character names, place names and cultivation/power terms unchanged or translate them consistently across the whole chapter.\n"
+      + "- Keep it about as short as the original so it fits the bubble; drop filler words if needed.\n"
+      + "- If a line is not story text (website watermark, credits, 'read first at ...', URLs, ads, scanlator notes, page numbers): set \"skip\": true.\n"
+      + "- If a line is the continuation of the previous line(s) of the SAME bubble on the SAME page, set \"same_as\" to the id of the first line of that bubble "
+      + "and put the complete translation of the whole bubble only on that first line.\n"
+      + "Answer ONLY with JSON, one item for EVERY id: {\"items\":[{\"id\":0,\"tr\":\"...\",\"skip\":false,\"same_as\":-1}]}\n\n";
+
+    /**
+     * Bölümün tüm yazılarını çevirir: Gemini'ye tek metin isteği (bütün bölümün bağlamıyla, kota dostu).
+     * Gemini olmazsa Google Çeviri / çevrimdışı. Kullanılan motoru döner. Kararlar bloklara yazılır.
+     */
+    static String translateChapterTexts(Context c, List<List<Block>> pages) throws Exception {
+        String eng = TrPrefs.engine(c);
+        boolean gem = "gemini".equals(eng) && !TrPrefs.key(c).isEmpty();
+        boolean off = "offline".equals(eng);
+        Map<String, String> cache = gem ? GEM_CACHE : (off ? OFF_CACHE : FREE_CACHE);
+        Map<Block, Integer> pageOf = new HashMap<>();
+        List<Block> ask = new ArrayList<>();
+        for (int pi = 0; pi < pages.size(); pi++) {
+            List<Block> pg = pages.get(pi);
+            Map<String, Block> byKey = new HashMap<>();
+            for (Block b : pg) { pageOf.put(b, pi); byKey.put(key(b.src), b); }
+            for (Block b : pg) {
+                String v = cacheGet(cache, key(b.src));
+                if (v == null) ask.add(b);
+                else if (v.equals(SKIP)) b.skip = true;
+                else if (v.startsWith(MERGE)) {
+                    Block t = byKey.get(v.substring(1));
+                    if (t != null && t != b) b.mergeInto = t; else ask.add(b);
+                } else b.tr = v;
+            }
+        }
+        String used = gem ? "gemini" : off ? "offline" : "google";
+        if (!ask.isEmpty()) {
+            boolean done = false;
+            if (gem && !geminiDown()) {
+                long t0 = SystemClock.uptimeMillis();
+                try {
+                    for (int i = 0; i < ask.size(); i += 160) geminiText(c, ask.subList(i, Math.min(ask.size(), i + 160)), pageOf);
+                    for (Block b : ask) {
+                        String k = key(b.src);
+                        if (b.mergeInto != null) cachePut(GEM_CACHE, k, MERGE + key(b.mergeInto.src));
+                        else if (b.skip) cachePut(GEM_CACHE, k, SKIP);
+                        else if (!b.tr.isEmpty()) cachePut(GEM_CACHE, k, b.tr);
+                    }
+                    List<Block> miss = new ArrayList<>();
+                    for (Block b : ask) if (!b.skip && b.mergeInto == null && b.tr.isEmpty()) miss.add(b);
+                    if (!miss.isEmpty()) try { translateFree(miss); } catch (Exception ignored) { }
+                    done = true;
+                    Kayit.add("Gemini: bölümün " + ask.size() + " yazısı tek istekte (" + (SystemClock.uptimeMillis() - t0) + " ms)");
+                } catch (Exception e) {
+                    markDown(e);
+                    Kayit.add("Gemini hata: " + e.getMessage() + " → Google Çeviri");
+                    for (Block b : ask) { b.tr = ""; b.skip = false; b.mergeInto = null; }
+                }
+            } else if (gem) {
+                Kayit.add("Gemini dinleniyor → Google Çeviri");
+            }
+            if (!done) {
+                if (off) {
+                    if (!offlineReady()) throw new Exception("çevrimdışı paket inmemiş");
+                    translateOffline(ask, OFF_CACHE);
+                    used = "offline";
+                } else {
+                    translateFree(ask);
+                    used = "google";
+                }
+            }
+        }
+        for (List<Block> pg : pages) for (Block b : pg) {
+            int guard = 0;
+            while (b.mergeInto != null && b.mergeInto.mergeInto != null && guard++ < 10) b.mergeInto = b.mergeInto.mergeInto;
+            if (b.mergeInto == b) b.mergeInto = null;
+            if (b.mergeInto != null) mergeArea(b.mergeInto, b);
+        }
+        return used;
+    }
+
+    private static void geminiText(Context c, List<Block> chunk, Map<Block, Integer> pageOf) throws Exception {
+        StringBuilder sb = new StringBuilder(TEXT_PROMPT);
+        int last = -1;
+        for (int i = 0; i < chunk.size(); i++) {
+            Block b = chunk.get(i);
+            int pg = pageOf.get(b);
+            if (pg != last) { sb.append("=== PAGE ").append(pg + 1).append(" ===\n"); last = pg; }
+            sb.append(i).append('\t').append(b.src.replace('\n', ' ').replace('\t', ' ')).append('\n');
+        }
+        JSONObject body = new JSONObject()
+            .put("contents", new JSONArray().put(new JSONObject().put("role", "user")
+                .put("parts", new JSONArray().put(new JSONObject().put("text", sb.toString())))));
+        String txt;
+        try {
+            txt = callFast(TrPrefs.key(c), TrPrefs.model(c), body, 0.5, 120000);
+        } catch (java.net.SocketTimeoutException e) {
+            throw new Exception("geç cevap verdi");
+        } catch (java.io.IOException e) {
+            throw new Exception("bağlantı yok");
+        }
+        int s = txt.indexOf('{'), e = txt.lastIndexOf('}');
+        if (s < 0 || e <= s) throw new Exception("anlaşılır yanıt gelmedi");
+        JSONArray items = new JSONObject(txt.substring(s, e + 1)).optJSONArray("items");
+        if (items == null) throw new Exception("anlaşılır yanıt gelmedi");
+        int n = chunk.size();
+        for (int k = 0; k < items.length(); k++) {
+            JSONObject it = items.optJSONObject(k);
+            if (it == null) continue;
+            int id = it.optInt("id", -1);
+            if (id < 0 || id >= n) continue;
+            Block b = chunk.get(id);
+            int same = it.optInt("same_as", -1);
+            if (same >= 0 && same < n && same != id && pageOf.get(chunk.get(same)).equals(pageOf.get(b))) {
+                b.mergeInto = chunk.get(same);
+                continue;
+            }
+            if (it.optBoolean("skip", false)) { b.skip = true; continue; }
+            b.tr = it.optString("tr", "").trim();
+        }
+    }
 }
