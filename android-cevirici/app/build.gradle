@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.yildiz.mangacevir'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.yildiz.mangacevir'
+        minSdk 24
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('../cevirici.keystore')
+            storePassword 'mangatakip'
+            keyAlias 'manga'
+            keyPassword 'mangatakip'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Telefonda çalışan yazı okuma (Latin harfleri, model APK'nın içinde)
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    // İnternetsiz İngilizce → Türkçe çeviri
+    implementation 'com.google.mlkit:translate:17.0.3'
+}
