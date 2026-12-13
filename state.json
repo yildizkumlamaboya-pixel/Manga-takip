@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:30Z",
+  "phoneAt": "2026-12-13T17:22:43Z",
   "news": [
    [
     399,
@@ -3075,7 +3075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:30Z",
+  "phoneAt": "2026-12-13T17:22:43Z",
   "news": [
    [
     185,
@@ -3481,7 +3481,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:28Z",
+  "phoneAt": "2026-12-13T17:22:40Z",
   "news": [
    [
     88,
@@ -3819,7 +3819,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:29Z"
+  "phoneAt": "2026-12-13T17:22:41Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4123,7 +4123,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:31Z"
+  "phoneAt": "2026-12-13T17:22:43Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -6101,7 +6101,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:31Z",
+  "phoneAt": "2026-12-13T17:22:45Z",
   "news": [
    [
     131,
@@ -7650,7 +7650,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "failed to connect to merlintoon.com\/195.175.254.2 (port 443) from \/192.168.1.4 (port 38552) after 20000ms"
+  "phoneError": "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found."
  },
  "https:\/\/merlintoon.com\/seri\/reenkarne-olcunu": {
   "title": "Reenkarne Ölçünü - Standard of Reincarnation",
@@ -8461,7 +8461,7 @@
     "2026-10-15T16:37:07Z"
    ]
   ],
-  "phoneError": "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found."
+  "phoneError": "failed to connect to merlintoon.com\/195.175.254.2 (port 443) from \/192.168.1.4 (port 50812) after 20000ms"
  },
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
@@ -10475,7 +10475,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:32Z",
+  "phoneAt": "2026-12-13T17:22:46Z",
   "news": [
    [
     256,
@@ -11121,7 +11121,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:35Z",
+  "phoneAt": "2026-12-13T17:22:48Z",
   "news": [
    [
     149,
@@ -11431,7 +11431,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:35Z",
+  "phoneAt": "2026-12-13T17:22:49Z",
   "news": [
    [
     70,
@@ -11689,7 +11689,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T17:07:36Z"
+  "phoneAt": "2026-12-13T17:22:50Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
