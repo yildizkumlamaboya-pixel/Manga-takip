@@ -73,10 +73,12 @@ final class Prefetcher {
             try {
                 imgs = PageImages.find(c, url, 30000);
             } catch (Exception e) {
+                Kayit.add("Önceden çeviri: sayfa okunamadı (" + e.getMessage() + ")");
                 if (alive()) l.finished(null); // manga sayfası değilse sessizce geç
                 return;
             }
             if (!alive()) return;
+            Kayit.add("Önceden çeviri: " + imgs.size() + " resim bulundu");
             if (imgs.isEmpty()) { l.finished(null); return; }
 
             final int total = imgs.size();
@@ -94,6 +96,7 @@ final class Prefetcher {
                         } catch (InterruptedException ie) {
                             return;
                         } catch (Exception e) {
+                            Kayit.add("Önceden çeviri resim hatası: " + e.getMessage());
                             failed.incrementAndGet();
                             lastErr[0] = e.getMessage();
                         }

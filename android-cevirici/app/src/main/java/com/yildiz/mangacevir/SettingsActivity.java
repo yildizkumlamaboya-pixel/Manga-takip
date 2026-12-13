@@ -109,6 +109,30 @@ public class SettingsActivity extends Activity {
         c4.addView(modelBtn, ui.top(8));
         c4.addView(ui.text("İnternet yokken son çare olarak kullanılır. Wi-Fi'deyken kendiliğinden de iner.", 12, Ui.SUB, false), ui.top(4));
 
+        // son olaylar
+        LinearLayout c6 = ui.card(root, "Son olaylar");
+        TextView log = ui.text(Kayit.all(), 11, Ui.SUB, false);
+        log.setTypeface(android.graphics.Typeface.MONOSPACE);
+        log.setMaxLines(40);
+        log.setTextIsSelectable(true);
+        c6.addView(log);
+        LinearLayout lr = new LinearLayout(this);
+        lr.setOrientation(LinearLayout.HORIZONTAL);
+        Button refresh = ui.button("Yenile", false);
+        refresh.setOnClickListener(v -> log.setText(Kayit.all()));
+        Button copy = ui.button("Kopyala", false);
+        copy.setOnClickListener(v -> {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Manga Çevirici kayıt",
+                "Sürüm " + Updater.installedName(this) + " · motor " + Prefs.engine(this) + "\n" + Kayit.all()));
+            Toast.makeText(this, "Kopyalandı – sohbete yapıştırabilirsin", Toast.LENGTH_SHORT).show();
+        });
+        lr.addView(refresh, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, -2, 1f);
+        cl.leftMargin = ui.px(8);
+        lr.addView(copy, cl);
+        c6.addView(lr, ui.top(8));
+
         // güncelleme
         LinearLayout c5 = ui.card(root, "Uygulama");
         c5.addView(ui.text("Sürüm " + Updater.installedName(this), 14, Ui.SUB, false));

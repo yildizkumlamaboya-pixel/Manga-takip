@@ -64,7 +64,8 @@ public class OverlayService extends Service {
     private static final int ST_IDLE = 0, ST_BUSY = 1, ST_SHOWN = 2;
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private volatile ExecutorService worker = Executors.newSingleThreadExecutor();
+    private volatile long busySince = 0;
     private WindowManager wm;
     private MediaProjection mp;
     private VirtualDisplay vd;
@@ -193,6 +194,7 @@ public class OverlayService extends Service {
 
     private void startPrefetch(String url) {
         if (!auto || url == null || !Prefs.prefetch(this) || bubble == null) return;
+        Kayit.add("Sayfa: " + url);
         Prefetcher.start(this, url, W, new Prefetcher.Listener() {
             @Override public void progress(int done, int total) {
                 main.post(() -> { pfDone = done; pfTotal = total; updateBubbleLook(); });
@@ -305,8 +307,20 @@ public class OverlayService extends Service {
 
     /** bg iş parçacığı: sayfa durduysa ve henüz çevrilmediyse çevir. */
     private void autoTick() {
-        if (!auto || held == null) return;
+        if (!auto) return;
         long now = SystemClock.uptimeMillis();
+        if (state == ST_BUSY && now - busySince > 40000) {
+            // bir şey takıldı: sıfırla, yeni bir işçiyle devam et
+            Kayit.add("Çeviri 40 sn'de bitmedi, sıfırlandı");
+            ExecutorService old = worker;
+            worker = Executors.newSingleThreadExecutor();
+            old.shutdownNow();
+            state = ST_IDLE;
+            translatedSig = null;
+            main.post(this::updateBubbleLook);
+            return;
+        }
+        if (held == null) return;
         if (state == ST_SHOWN) {
             if (refSig == null && now >= ignoreUntil) refSig = lastSig;
             return;
@@ -336,7 +350,9 @@ public class OverlayService extends Service {
             return;
         }
         state = ST_BUSY;
+        busySince = SystemClock.uptimeMillis();
         translatedSig = sig;
+        Kayit.add((autoMode ? "Otomatik" : "Elle") + " çeviri başladı");
         if (autoMode) main.post(this::updateBubbleLook);
         final Bitmap fs = shot;
         final Rect ex = bubbleRect();
@@ -410,7 +426,9 @@ public class OverlayService extends Service {
         try {
             Ceviri.run(this, shot, statusBarHeight(), exclude, new Ceviri.Sink() {
                 @Override public void progress(String msg) {
-                    if (!autoMode) main.post(() -> { if (bubble != null) bubble.setText(msg); });
+                    main.post(() -> {
+                        if (bubble != null && (!autoMode || (state == ST_BUSY && !Prefetcher.running()))) bubble.setText(msg);
+                    });
                 }
 
                 @Override public void show(List<Block> blocks, boolean last, String note) {
@@ -419,6 +437,7 @@ public class OverlayService extends Service {
             });
         } catch (Throwable e) {
             String m = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            Kayit.add("Hata: " + m);
             main.post(() -> {
                 if (autoMode) {
                     // aynı hatayı sürekli gösterme
@@ -450,7 +469,10 @@ public class OverlayService extends Service {
         if (autoMode) {
             if (!auto) return;
             // çeviri gelene kadar sayfa kaydırıldıysa eski sonucu gösterme (hafızaya alındı, durunca anında gelir)
-            if (state != ST_SHOWN && diff(lastSig, sig) > SCROLL_T) return;
+            if (state != ST_SHOWN && diff(lastSig, sig) > SCROLL_T) {
+                Kayit.add("Sayfa kaydırıldı, eski sonuç atlandı (" + blocks.size() + " baloncuk hafızada)");
+                return;
+            }
         } else {
             manualDone(null);
         }
@@ -458,6 +480,7 @@ public class OverlayService extends Service {
             if (!autoMode) Toast.makeText(this, "Çevrilecek yazı bulunamadı.", Toast.LENGTH_SHORT).show();
             return;
         }
+        Kayit.add("Gösterildi: " + blocks.size() + " baloncuk");
         showResult(blocks, autoMode);
     }
 

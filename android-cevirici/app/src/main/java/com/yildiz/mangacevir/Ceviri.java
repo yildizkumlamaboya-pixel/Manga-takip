@@ -157,10 +157,24 @@ final class Ceviri {
 
     // ------------------------------------------------------------------ ana akış
 
+    /** Ekrandaki çeviri sürerken arka plandaki önceden çeviri bekler. */
+    static final java.util.concurrent.atomic.AtomicInteger LIVE = new java.util.concurrent.atomic.AtomicInteger();
+
     static void run(Context c, Bitmap shot, int topSkip, Rect exclude, Sink sink) throws Exception {
+        LIVE.incrementAndGet();
+        try {
+            runLive(c, shot, topSkip, exclude, sink);
+        } finally {
+            LIVE.decrementAndGet();
+        }
+    }
+
+    private static void runLive(Context c, Bitmap shot, int topSkip, Rect exclude, Sink sink) throws Exception {
         sink.progress("OKU");
+        long t0 = SystemClock.uptimeMillis();
         List<Block> ocr = ocr(shot, topSkip, exclude);
         for (Block b : ocr) analyze(shot, b);
+        Kayit.add("Okuma: " + ocr.size() + " yazı (" + (SystemClock.uptimeMillis() - t0) + " ms)");
 
         String eng = Prefs.engine(c);
         boolean gem = "gemini".equals(eng) && !Prefs.key(c).isEmpty();
@@ -186,6 +200,7 @@ final class Ceviri {
             else unknown.add(b);
         }
 
+        Kayit.add("Motor: " + (gem ? "Gemini" : off ? "çevrimdışı" : "Google") + " · hafızadan " + known.size() + ", yeni " + unknown.size());
         if (unknown.isEmpty() && !(gem && ocr.isEmpty())) {
             finish(shot, known);
             sink.show(known, true, null);
@@ -225,8 +240,10 @@ final class Ceviri {
         }
 
         sink.progress("AI");
+        long tg = SystemClock.uptimeMillis();
         try {
-            List<Block> extra = gemini(c, shot, unknown, ocr.isEmpty());
+            List<Block> extra = gemini(c, shot, unknown, ocr.isEmpty(), 12000);
+            Kayit.add("Gemini tamam (" + (SystemClock.uptimeMillis() - tg) + " ms)");
             List<Block> all = new ArrayList<>(known);
             all.addAll(record(unknown));
             all.addAll(extra);
@@ -234,6 +251,7 @@ final class Ceviri {
             sink.show(all, true, null);
         } catch (Exception e) {
             String note = markDown(e);
+            Kayit.add("Gemini hata (" + (SystemClock.uptimeMillis() - tg) + " ms): " + e.getMessage() + " → Google Çeviri");
             if (preview != null) {
                 sink.show(preview, true, note);
             } else if (!unknown.isEmpty()) {
@@ -288,7 +306,24 @@ final class Ceviri {
      * Önceden çeviri: bölüm resminden bir parça. Sadece hafızayı doldurur.
      * Gemini çalışmazsa beklemez, Google Çeviri ile doldurur (sonra Gemini düzelince üstüne yazılır).
      */
+    private static long lastPrefetchCall = 0;
+
+    /** Ücretsiz kotayı ekrandaki çeviriye bırakmak için önceden çeviri en sık 5 sn'de bir Gemini'ye gider. */
+    private static void paceGemini() throws InterruptedException {
+        synchronized (Ceviri.class) {
+            long wait = lastPrefetchCall + 5000 - SystemClock.uptimeMillis();
+            if (wait > 0) Thread.sleep(wait);
+            lastPrefetchCall = SystemClock.uptimeMillis();
+        }
+    }
+
+    private static void waitForLive() throws InterruptedException {
+        long until = SystemClock.uptimeMillis() + 30000;
+        while (LIVE.get() > 0 && SystemClock.uptimeMillis() < until) Thread.sleep(150);
+    }
+
     static void prefetchSlice(Context c, Bitmap slice) throws Exception {
+        waitForLive();
         List<Block> ocr = ocr(slice, 0, null);
         if (ocr.isEmpty()) return;
         String eng = Prefs.engine(c);
@@ -303,12 +338,15 @@ final class Ceviri {
             return;
         }
         if (gem && !geminiDown()) {
+            waitForLive();
+            paceGemini();
             try {
-                gemini(c, slice, ask, false);
+                gemini(c, slice, ask, false, 45000);
                 record(ask);
                 return;
             } catch (Exception e) {
                 markDown(e);
+                Kayit.add("Önceden çeviri Gemini hata: " + e.getMessage() + " → Google");
             }
         }
         List<Block> free = new ArrayList<>();
@@ -346,6 +384,7 @@ final class Ceviri {
             }
         }
         if (!failed.isEmpty()) {
+            Kayit.add("Google Çeviri " + failed.size() + "/" + list.size() + " yazıyı çeviremedi" + (offlineReady() ? " → çevrimdışı paket" : " (çevrimdışı paket yok)"));
             if (offlineReady()) translateOffline(failed, OFF_CACHE);
             else if (failed.size() == list.size()) throw new Exception("Çeviri yapılamadı: internet yok ve çevrimdışı paket inmemiş.");
         }
@@ -363,6 +402,7 @@ final class Ceviri {
             int code = h.getResponseCode();
             if (code != 200) {
                 if (code == 429 || code >= 500) googleDownUntil = SystemClock.uptimeMillis() + 60000;
+                Kayit.add("Google Çeviri hata " + code);
                 throw new Exception("Google Çeviri hatası " + code);
             }
             JSONArray a = new JSONArray(readAll(h.getInputStream()));
@@ -528,7 +568,7 @@ final class Ceviri {
      * Listedeki bloklara karar yazar (tr / skip / mergeInto). Gözden kaçan yazılar için yeni blok listesi döner.
      * @param raw OCR hiçbir şey bulamadıysa (Japonca/Korece ham sayfa) tüm sayfayı ister.
      */
-    private static List<Block> gemini(Context c, Bitmap shot, List<Block> ask, boolean raw) throws Exception {
+    private static List<Block> gemini(Context c, Bitmap shot, List<Block> ask, boolean raw, int timeout) throws Exception {
         int W = shot.getWidth(), H = shot.getHeight();
         // Yazılar zaten okunduysa resim sadece bağlam için: küçük gönder (çok daha hızlı)
         int maxW = raw ? 1080 : 720;
@@ -559,7 +599,14 @@ final class Ceviri {
             .put("contents", new JSONArray().put(new JSONObject().put("role", "user").put("parts", parts)));
 
         String model = Prefs.model(c);
-        String txt = callFast(Prefs.key(c), model, body, 0.4, 60000);
+        String txt;
+        try {
+            txt = callFast(Prefs.key(c), model, body, 0.4, timeout);
+        } catch (java.net.SocketTimeoutException e) {
+            throw new Exception("geç cevap verdi");
+        } catch (java.io.IOException e) {
+            throw new Exception("bağlantı yok");
+        }
         int s = txt.indexOf('{'), e = txt.lastIndexOf('}');
         if (s < 0 || e <= s) throw new Exception("anlaşılır yanıt gelmedi");
         JSONObject out = new JSONObject(txt.substring(s, e + 1));
