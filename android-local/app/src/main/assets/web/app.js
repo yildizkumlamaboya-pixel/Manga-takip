@@ -86,13 +86,17 @@ function render() {
   const rows = list.map(view).sort((a, b) =>
     (recent[b.url] || '').localeCompare(recent[a.url] || '') || b.unread - a.unread || a.title.localeCompare(b.title, 'tr'));
   const q = searchText();
-  const shelfOf = (r) => (r.shelf === 'done' || r.shelf === 'inbox' ? r.shelf : '');
+  const shelfOf = (r) => (r.shelf === 'done' || r.shelf === 'inbox' || r.shelf === 'yabanci' ? r.shelf : '');
   // Arama yazılıysa tüm raflarda arar; değilse seçili rafı gösterir
   const shown = q ? rows.filter((r) => r.title.toLocaleLowerCase('tr').includes(q) || r.url.includes(q))
     : filter === 'done' ? rows.filter((r) => shelfOf(r) === 'done')
     : filter === 'inbox' ? rows.filter((r) => shelfOf(r) === 'inbox')
-    : rows.filter((r) => !shelfOf(r) && (filter !== 'unread' || r.unread > 0));
+    : filter === 'yabanci' ? rows.filter((r) => shelfOf(r) === 'yabanci')
+    // Yeni bölümü olanlar: Okuyorum + Yabancı mangalar
+    : filter === 'unread' ? rows.filter((r) => (!shelfOf(r) || shelfOf(r) === 'yabanci') && r.unread > 0)
+    : rows.filter((r) => !shelfOf(r));
   $('#nDone').textContent = rows.filter((r) => shelfOf(r) === 'done').length || '';
+  $('#nYab').textContent = rows.filter((r) => shelfOf(r) === 'yabanci').length || '';
   const nInbox = rows.filter((r) => shelfOf(r) === 'inbox').length;
   $('#nInbox').textContent = nInbox || '';
   $('#chipInbox').hidden = !nInbox && filter !== 'inbox';
@@ -148,7 +152,7 @@ function render() {
   $('#empty').hidden = list.length > 0 || filter === 'news';
   const none = $('#none');
   none.hidden = !(list.length > 0 && filter !== 'news' && shown.length === 0);
-  none.textContent = q ? 'Aramana uyan seri yok.' : filter === 'done' ? 'Bitirdiğin seriler burada durur. Seri sayfasından "Bitti" seç.' : filter === 'unread' ? 'Yeni bölümü olan seri yok, güncelsin ✓'
+  none.textContent = q ? 'Aramana uyan seri yok.' : filter === 'yabanci' ? 'Yabancı (İngilizce, Japonca, Korece…) mangaların burada durur. Seri sayfasından "🌍 Yabancı" seç.' : filter === 'done' ? 'Bitirdiğin seriler burada durur. Seri sayfasından "Bitti" seç.' : filter === 'unread' ? 'Yeni bölümü olan seri yok, güncelsin ✓'
     : filter === 'inbox' ? 'Arkadaşından liste eklediğinde seriler burada durur.' : '';
   const total = rows.filter((r) => r.shelf !== 'inbox').reduce((a, r) => a + r.unread, 0);
   document.title = total ? `(${total}) Manga Rafı` : 'Manga Rafı';
@@ -296,7 +300,7 @@ function renderDetail(reset = true) {
   $('#dInbox').hidden = !inbox;
   $('#dShelf').hidden = inbox;
   if (inbox) $('#dInboxFrom').textContent = (item.from ? `${item.from} önerdi` : 'Arkadaştan geldi') + ' · bildirim gelmez';
-  document.querySelectorAll('#dShelf button').forEach((b) => b.classList.toggle('active', b.dataset.shelf === (item.shelf === 'done' ? 'done' : '')));
+  document.querySelectorAll('#dShelf button').forEach((b) => b.classList.toggle('active', b.dataset.shelf === (item.shelf === 'done' || item.shelf === 'yabanci' ? item.shelf : '')));
   $('#dStatus').textContent = v.pending
     ? 'Bölümler henüz okunmadı, kontrol bitince gelecek.'
     : `Son bölüm ${fmt(v.st.latest)} · Okuduğun ${fmt(v.base)}` + '';
@@ -638,7 +642,7 @@ function touchRecent(url) {
 function searchText() { return ($('#search').value || '').trim().toLocaleLowerCase('tr'); }
 $('#search').addEventListener('input', () => render());
 
-const SHELF_NAMES = { '': 'Okuyorum', done: 'Bitti' };
+const SHELF_NAMES = { '': 'Okuyorum', done: 'Bitti', yabanci: 'Yabancı mangalar' };
 document.querySelectorAll('#dShelf button').forEach((b) => (b.onclick = async () => {
   const url = current;
   const shelf = b.dataset.shelf || null;
