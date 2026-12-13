@@ -791,6 +791,14 @@ $('#dOffN').onchange = () => {
   };
   $('#offDetails').onclick = () => { renderOffDetails(); $('#dlgOffline').showModal(); };
   $('#btnSettings').addEventListener('click', refresh);
+  const trb = $('#trBox');
+  if (trb && NATIVE.openCeviri) {
+    trb.hidden = false;
+    const trSt = () => { try { $('#trStatus').textContent = NATIVE.ceviriStatus(); } catch (e) {} };
+    $('#trOpen').onclick = () => NATIVE.openCeviri();
+    $('#btnSettings').addEventListener('click', trSt);
+    trSt();
+  }
   refresh();
 })();
 

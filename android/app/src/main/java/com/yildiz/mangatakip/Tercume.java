@@ -1,0 +1,342 @@
+package com.yildiz.mangatakip;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.BitmapRegionDecoder;
+import android.graphics.Canvas;
+import android.graphics.Rect;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * İndirilen bölümleri arka planda Türkçeye çevirir. Her resim parça parça okunur, çevrilir ve
+ * Türkçe yazı resmin üstüne çizilip "t_000_0.jpg" gibi dosyalara kaydedilir. Okuyucu bu dosyaları
+ * gösterir; "tr.json" hangi resmin kaç parçaya çevrildiğini tutar.
+ */
+final class Tercume {
+    private Tercume() { }
+
+    private static final LinkedList<File> Q = new LinkedList<>();
+    private static Thread worker;
+    static volatile File current;
+    static volatile int imgDone, imgTotal;
+
+    /** Kaç parça bir istekte Gemini'ye gider (kota dostu). */
+    private static final int BATCH = 4;
+
+    // ------------------------------------------------------------------ kuyruk
+
+    static void enqueue(Context c, File dir, boolean front) {
+        if (dir == null || !TrPrefs.on(c) || isDone(dir)) return;
+        synchronized (Q) {
+            if (dir.equals(current)) return;
+            Q.remove(dir);
+            if (front) Q.addFirst(dir); else Q.addLast(dir);
+            Q.notifyAll();
+        }
+        ensureWorker(c.getApplicationContext());
+    }
+
+    /** Telefondaki çevrilmemiş tüm bölümleri sıraya koyar. */
+    static void enqueueMissing(Context c) {
+        if (!TrPrefs.on(c)) return;
+        File[] series = Offline.root(c).listFiles();
+        if (series == null) return;
+        for (File s : series) {
+            File[] chs = s.listFiles();
+            if (chs == null) continue;
+            List<File> list = new ArrayList<>();
+            for (File ch : chs) {
+                if (ch.isDirectory() && !ch.getName().endsWith(".tmp") && new File(ch, "index.json").isFile()) list.add(ch);
+            }
+            list.sort((a, b) -> Double.compare(num(a), num(b)));
+            for (File ch : list) enqueue(c, ch, false);
+        }
+    }
+
+    private static double num(File f) {
+        try { return Double.parseDouble(f.getName()); } catch (Exception e) { return 1e9; }
+    }
+
+    static boolean isDone(File dir) {
+        try {
+            File f = new File(dir, "tr.json");
+            return f.isFile() && new JSONObject(Offline.readFile(f)).optBoolean("done", false);
+        } catch (Exception e) { return false; }
+    }
+
+    /** Bu bölümün çevirisini siler ve yeniden sıraya koyar. */
+    static void redo(Context c, File dir) {
+        File[] fs = dir.listFiles();
+        if (fs != null) for (File f : fs) if (f.getName().startsWith("t_") || f.getName().equals("tr.json")) f.delete();
+        enqueue(c, dir, false);
+    }
+
+    /** Tüm çevirileri silip yeniden çevir. */
+    static void redoAll(Context c) {
+        File[] series = Offline.root(c).listFiles();
+        if (series != null) for (File s : series) {
+            File[] chs = s.listFiles();
+            if (chs != null) for (File ch : chs) {
+                File[] fs = ch.listFiles();
+                if (fs != null) for (File f : fs) if (f.getName().startsWith("t_") || f.getName().equals("tr.json")) f.delete();
+            }
+        }
+        enqueueMissing(c);
+    }
+
+    static String status() {
+        File cur = current;
+        int waiting;
+        synchronized (Q) { waiting = Q.size(); }
+        if (cur == null && waiting == 0) return "Bekleyen bölüm yok";
+        StringBuilder b = new StringBuilder();
+        if (cur != null) b.append("Çevriliyor: bölüm ").append(cur.getName()).append(" (").append(imgDone).append("/").append(imgTotal).append(" resim)");
+        if (waiting > 0) b.append(b.length() > 0 ? " · " : "").append(waiting).append(" bölüm sırada");
+        return b.toString();
+    }
+
+    private static synchronized void ensureWorker(Context app) {
+        if (worker != null && worker.isAlive()) return;
+        worker = new Thread(() -> loop(app), "turkce-ceviri");
+        worker.setPriority(Thread.MIN_PRIORITY);
+        worker.start();
+    }
+
+    private static void loop(Context app) {
+        while (true) {
+            File d;
+            synchronized (Q) {
+                if (Q.isEmpty()) {
+                    try { Q.wait(60000); } catch (InterruptedException e) { return; }
+                    if (Q.isEmpty()) { synchronized (Tercume.class) { worker = null; } return; }
+                }
+                d = Q.removeFirst();
+            }
+            current = d;
+            try {
+                if (TrPrefs.on(app)) translateChapter(app, d);
+            } catch (Throwable e) {
+                Kayit.add("Bölüm " + d.getName() + " çevrilemedi: " + e.getMessage());
+            } finally {
+                current = null;
+                imgDone = imgTotal = 0;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ bölüm
+
+    /** Bir parça: hangi resmin, hangi aralığı (ölçekli piksel). */
+    private static final class Piece {
+        int img, idx, top, bot, wTop, wBot;
+    }
+
+    private static final class Img {
+        File file;
+        String name;
+        int scale = 1, W, H, pieces, pieceH;
+        int processed;
+        List<Block> blocks = new ArrayList<>();
+    }
+
+    private static void translateChapter(Context c, File dir) throws Exception {
+        File idxF = new File(dir, "index.json");
+        if (!idxF.isFile()) return;
+        JSONArray urls = new JSONObject(Offline.readFile(idxF)).optJSONArray("images");
+        if (urls == null || urls.length() == 0) return; // sayfa olarak kaydedilmiş bölüm
+        File trF = new File(dir, "tr.json");
+        JSONObject tr = trF.isFile() ? new JSONObject(Offline.readFile(trF)) : new JSONObject();
+        JSONObject pages = tr.optJSONObject("pages");
+        if (pages == null) pages = new JSONObject();
+        Set<String> engines = new LinkedHashSet<>();
+        if (tr.optString("engine", "").length() > 0) engines.addAll(Arrays.asList(tr.optString("engine").split(",")));
+
+        // resimleri ve parçaları hazırla
+        List<Img> imgs = new ArrayList<>();
+        List<Piece> pieces = new ArrayList<>();
+        for (int i = 0; i < urls.length(); i++) {
+            String u = urls.optString(i);
+            String name = u.substring(u.lastIndexOf('/') + 1);
+            if (pages.has(name)) continue;
+            File f = new File(dir, name);
+            Img im = new Img();
+            im.file = f;
+            im.name = name;
+            BitmapFactory.Options bo = new BitmapFactory.Options();
+            bo.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getPath(), bo);
+            if (!f.isFile() || bo.outWidth < 100 || bo.outHeight < 100) { pages.put(name, 0); continue; }
+            im.scale = bo.outWidth > 1600 ? 2 : 1;
+            im.W = bo.outWidth / im.scale;
+            im.H = bo.outHeight / im.scale;
+            int pieceH = Math.max(Math.round(im.W * 2.5f), 1800);
+            if (im.H <= pieceH * 1.3f) pieceH = im.H;
+            int n = (im.H + pieceH - 1) / pieceH;
+            pieceH = (im.H + n - 1) / n; // eşit parçalar: sonda küçük kırıntı kalmasın
+            int m = Math.min(pieceH / 4, 600);
+            im.pieces = n;
+            im.pieceH = pieceH;
+            for (int j = 0; j < n; j++) {
+                Piece p = new Piece();
+                p.img = imgs.size();
+                p.idx = j;
+                p.top = j * pieceH;
+                p.bot = Math.min(im.H, p.top + pieceH);
+                p.wTop = Math.max(0, p.top - m);
+                p.wBot = Math.min(im.H, p.bot + m);
+                pieces.add(p);
+            }
+            imgs.add(im);
+        }
+        imgTotal = urls.length();
+        imgDone = urls.length() - imgs.size();
+        if (imgs.isEmpty()) { finishChapter(trF, tr, pages, engines); return; }
+        Kayit.add("Bölüm " + dir.getName() + ": " + imgs.size() + " resim, " + pieces.size() + " parça çevrilecek");
+
+        for (int i = 0; i < pieces.size(); i += BATCH) {
+            if (!dir.isDirectory() || !TrPrefs.on(c)) return;
+            List<Piece> batch = pieces.subList(i, Math.min(pieces.size(), i + BATCH));
+            List<Ceviri.Window> wins = new ArrayList<>();
+            try {
+                for (Piece p : batch) {
+                    Img im = imgs.get(p.img);
+                    Bitmap bm = region(im, p.wTop, p.wBot, false);
+                    wins.add(new Ceviri.Window(bm, p.wTop));
+                }
+                engines.add(Ceviri.translateWindows(c, wins));
+                for (int k = 0; k < batch.size(); k++) {
+                    Piece p = batch.get(k);
+                    Img im = imgs.get(p.img);
+                    for (Block b : wins.get(k).blocks) {
+                        float cy = b.box.centerY();
+                        if (cy >= p.top && cy < p.bot) im.blocks.add(b);
+                    }
+                }
+            } finally {
+                for (Ceviri.Window w : wins) if (w.bmp != null) w.bmp.recycle();
+            }
+            // parçaları biten resimleri çiz ve kaydet
+            for (Piece p : batch) {
+                Img im = imgs.get(p.img);
+                im.processed++;
+                if (im.processed == im.pieces) {
+                    int saved = render(dir, im);
+                    pages.put(im.name, saved);
+                    tr.put("pages", pages);
+                    tr.put("engine", join(engines));
+                    write(trF, tr.toString());
+                    im.blocks = null;
+                    imgDone++;
+                }
+            }
+        }
+        finishChapter(trF, tr, pages, engines);
+        Kayit.add("Bölüm " + dir.getName() + " çevrildi (" + join(engines) + ")");
+    }
+
+    private static void finishChapter(File trF, JSONObject tr, JSONObject pages, Set<String> engines) throws Exception {
+        if (!trF.getParentFile().isDirectory()) return;
+        tr.put("pages", pages);
+        tr.put("done", true);
+        tr.put("engine", join(engines));
+        write(trF, tr.toString());
+    }
+
+    private static String join(Set<String> s) {
+        StringBuilder b = new StringBuilder();
+        for (String x : s) { if (x.isEmpty()) continue; if (b.length() > 0) b.append(','); b.append(x); }
+        return b.toString();
+    }
+
+    /** Resmi çevrilmiş parçalar halinde kaydeder; çevrilecek yazı yoksa 0 (orijinali gösterilir). */
+    private static int render(File dir, Img im) throws Exception {
+        if (im.blocks.isEmpty()) return 0;
+        Cizim.prepare(im.blocks, im.W, im.H);
+        String stem = im.name.contains(".") ? im.name.substring(0, im.name.lastIndexOf('.')) : im.name;
+        int pieceH = im.pieceH; // parça sınırları translateChapter'daki ile aynı
+        for (int j = 0; j < im.pieces; j++) {
+            int top = j * pieceH, bot = Math.min(im.H, top + pieceH);
+            Bitmap bm = region(im, top, bot, true);
+            try {
+                Canvas cv = new Canvas(bm);
+                Cizim.draw(cv, im.blocks, top, bot - top);
+                File out = new File(dir, "t_" + stem + "_" + j + ".jpg");
+                File tmp = new File(dir, out.getName() + ".tmp");
+                try (OutputStream os = new FileOutputStream(tmp)) {
+                    bm.compress(Bitmap.CompressFormat.JPEG, 92, os);
+                }
+                if (!tmp.renameTo(out)) { tmp.delete(); throw new Exception("kaydedilemedi"); }
+            } finally {
+                bm.recycle();
+            }
+        }
+        return im.pieces;
+    }
+
+    /** Resmin [top, bot) aralığını (ölçekli piksel) çözer. */
+    @SuppressWarnings("deprecation")
+    private static Bitmap region(Img im, int top, int bot, boolean mutable) throws Exception {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inPreferredConfig = Bitmap.Config.ARGB_8888;
+        o.inSampleSize = im.scale;
+        Bitmap bm = null;
+        try {
+            BitmapRegionDecoder dec = BitmapRegionDecoder.newInstance(im.file.getPath(), false);
+            try {
+                int fullW = im.W * im.scale;
+                bm = dec.decodeRegion(new Rect(0, top * im.scale, fullW, Math.min(bot * im.scale, dec.getHeight())), o);
+            } finally {
+                dec.recycle();
+            }
+        } catch (Exception e) {
+            bm = null;
+        }
+        if (bm == null) {
+            // bu biçim parça parça çözülemiyor (ör. AVIF): tamamını çözüp kes
+            Bitmap full = BitmapFactory.decodeFile(im.file.getPath(), o);
+            if (full == null) throw new Exception("resim çözülemedi");
+            int b = Math.min(bot, full.getHeight());
+            int t = Math.min(top, Math.max(0, b - 1));
+            bm = Bitmap.createBitmap(full, 0, t, full.getWidth(), Math.max(1, b - t));
+            if (bm != full) full.recycle();
+        }
+        if (mutable && !bm.isMutable()) {
+            Bitmap m = bm.copy(Bitmap.Config.ARGB_8888, true);
+            bm.recycle();
+            bm = m;
+        } else if (!mutable && bm.getConfig() != Bitmap.Config.ARGB_8888) {
+            Bitmap m = bm.copy(Bitmap.Config.ARGB_8888, false);
+            bm.recycle();
+            bm = m;
+        }
+        return bm;
+    }
+
+    private static void write(File f, String s) throws Exception {
+        File tmp = new File(f.getPath() + ".tmp");
+        Offline.writeFile(tmp, s);
+        if (!tmp.renameTo(f)) { tmp.delete(); throw new Exception("kaydedilemedi"); }
+    }
+
+    /** Okuyucu için: bu bölümde hangi resim kaç parçaya çevrildi (yoksa null). */
+    static JSONObject pages(File dir) {
+        try {
+            File f = new File(dir, "tr.json");
+            if (!f.isFile()) return null;
+            return new JSONObject(Offline.readFile(f)).optJSONObject("pages");
+        } catch (Exception e) { return null; }
+    }
+}

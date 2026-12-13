@@ -259,18 +259,45 @@ final class Offline {
     /** Kaydedilmiş bölümü gösteren sade sayfa. */
     static String pageHtml(Context ctx, String series, double num) {
         JSONObject idx = index(ctx, series, num);
+        // Türkçeye çevrilmiş resimler (varsa): her resim bir ya da birkaç parça olarak kaydedilir
+        JSONObject tr = Tercume.pages(chapterDir(ctx, series, num));
+        String base = baseUrl(series, num);
+        boolean any = false;
+        StringBuilder body = new StringBuilder();
+        if (idx != null) {
+            JSONArray imgs = idx.optJSONArray("images");
+            if (imgs != null) for (int i = 0; i < imgs.length(); i++) {
+                String u = imgs.optString(i);
+                String name = u.substring(u.lastIndexOf('/') + 1);
+                int n = tr == null ? 0 : tr.optInt(name, 0);
+                if (n > 0) {
+                    any = true;
+                    String stem = name.contains(".") ? name.substring(0, name.lastIndexOf('.')) : name;
+                    body.append("<span class=t>");
+                    for (int j = 0; j < n; j++) body.append("<img loading=lazy src='").append(base).append("t_").append(stem).append('_').append(j).append(".jpg'>");
+                    body.append("</span><img class=o loading=lazy src='").append(u).append("'>");
+                } else {
+                    body.append("<img loading=lazy src='").append(u).append("'>");
+                }
+            }
+        }
         StringBuilder sb = new StringBuilder();
         sb.append("<!doctype html><html><head><meta charset=utf-8>")
           .append("<meta name=viewport content='width=device-width,initial-scale=1'>")
           .append("<style>html,body{margin:0;background:#14121a}img{display:block;width:100%;height:auto;min-height:200px}")
+          .append(".t{display:block}.o{display:none}body.en .t{display:none}body.en .o{display:block}")
+          .append("#lang{position:fixed;right:12px;bottom:90px;z-index:99;background:rgba(20,18,26,.82);color:#fff;border:1.5px solid #7c4dff;")
+          .append("border-radius:18px;padding:7px 14px;font:bold 13px sans-serif}")
           .append(".end{color:#a9a3b8;text-align:center;padding:48px 16px 96px;font:15px sans-serif}</style></head><body>");
-        if (idx != null) {
-            JSONArray imgs = idx.optJSONArray("images");
-            if (imgs != null) for (int i = 0; i < imgs.length(); i++) {
-                sb.append("<img loading=lazy src='").append(imgs.optString(i)).append("'>");
-            }
+        sb.append(body);
+        sb.append("<div class=end>Bölüm sonu · çevrimdışı kopya").append(any ? " · Türkçe" : "").append("</div>");
+        if (any) {
+            // TR/EN düğmesi: çeviri ile aslı arasında geçiş (seçim hatırlanır)
+            sb.append("<button id=lang>EN</button><script>(function(){var b=document.getElementById('lang');")
+              .append("function s(e){document.body.classList.toggle('en',e);b.textContent=e?'TR':'EN';try{localStorage.setItem('mt_en',e?'1':'')}catch(x){}}")
+              .append("try{s(!!localStorage.getItem('mt_en'))}catch(x){}b.onclick=function(){s(!document.body.classList.contains('en'))};})();</script>");
         }
-        sb.append("<div class=end>Bölüm sonu · çevrimdışı kopya</div></body></html>");
+        sb.append("</body></html>");
         return sb.toString();
     }
 
@@ -339,7 +366,10 @@ final class Offline {
                     curNum = t;
                     imgDone = 0;
                     imgTotal = 0;
-                    try { saveChapter(app, series, t, urls.get(t)); } catch (Exception ignored) { }
+                    try {
+                        saveChapter(app, series, t, urls.get(t));
+                        Tercume.enqueue(app, chapterDir(app, series, t), false); // Türkçeye çevir
+                    } catch (Exception ignored) { }
                 }
             } finally {
                 busy.remove(series);
@@ -372,6 +402,7 @@ final class Offline {
         for (Future<?> f : jobs) {
             try { f.get(Math.max(1, until - System.currentTimeMillis()), TimeUnit.MILLISECONDS); } catch (Exception ignored) { }
         }
+        Tercume.enqueueMissing(ctx); // çevrilmemiş bölümler
     }
 
     private static void saveChapter(Context ctx, String series, double num, String url) throws Exception {

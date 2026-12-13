@@ -1391,6 +1391,7 @@ public class ReaderActivity extends Activity {
         } else if (Offline.has(this, seriesUrl, current)) {
             // Çevrimdışı kopya var: beklemeden telefondan aç (internet gerekmez)
             offlineShown = true;
+            Tercume.enqueue(this, Offline.chapterDir(this, seriesUrl, current), true); // henüz çevrilmediyse önce bunu çevir
             updateBar();
             web.loadDataWithBaseURL(Offline.baseUrl(seriesUrl, current), Offline.pageHtml(this, seriesUrl, current),
                 "text/html", "utf-8", null);

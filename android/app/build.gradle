@@ -13,6 +13,8 @@ android {
         // Her derleme bir öncekinin üstüne kurulabilsin diye sürüm artar
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
         versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+        // Sadece telefon işlemcileri (yazı okuma kütüphanesi APK'yı şişirmesin)
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
 
     // Kişisel kullanım için sabit imza: güncellemeler eski sürümün üstüne kurulur
@@ -40,4 +42,7 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.8.0'
+    // Türkçe çeviri: resimdeki yazıyı okuma + internetsiz çeviri yedeği
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    implementation 'com.google.mlkit:translate:17.0.3'
 }

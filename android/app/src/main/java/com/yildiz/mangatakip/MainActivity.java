@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        new Thread(() -> Tercume.enqueueMissing(getApplicationContext())).start(); // çevrilmemiş bölümler
         getWindow().setStatusBarColor(Color.parseColor("#0f0d16"));
         getWindow().setNavigationBarColor(Color.parseColor("#0f0d16"));
 
@@ -137,6 +138,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean isApp() { return true; }
+
+        /** Türkçe çeviri ayarları ekranı. */
+        @JavascriptInterface
+        public void openCeviri() { main.post(() -> startActivity(new Intent(MainActivity.this, CeviriAyar.class))); }
+
+        @JavascriptInterface
+        public String ceviriStatus() { return (TrPrefs.on(MainActivity.this) ? "" : "Kapalı · ") + Tercume.status(); }
 
         @JavascriptInterface
         public void setToken(String token) {
