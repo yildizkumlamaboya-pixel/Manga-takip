@@ -29,6 +29,36 @@ final class Tercume {
     private Tercume() { }
 
     private static final LinkedList<File> Q = new LinkedList<>();
+    /** Ayar kapalı olsa da okuyucudaki "Çevir" düğmesiyle istenen bölümler */
+    private static final Set<File> FORCE = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    private static boolean allowed(Context c, File dir) { return TrPrefs.on(c) || FORCE.contains(dir); }
+
+    /** Okuyucudaki "Çevir" düğmesi: bu bölümü hemen (sıranın başında) çevir. */
+    static void enqueueNow(Context c, File dir) {
+        if (dir == null || isDone(dir)) return;
+        FORCE.add(dir);
+        synchronized (Q) {
+            if (dir.equals(current)) return;
+            Q.remove(dir);
+            Q.addFirst(dir);
+            Q.notifyAll();
+        }
+        ensureWorker(c.getApplicationContext());
+    }
+
+    /** Bu bölüm şu an çevriliyorsa [çevrilen, toplam], değilse null. */
+    static int[] progressOf(File dir) {
+        return dir.equals(current) ? new int[]{imgDone, imgTotal} : null;
+    }
+
+    /** Bölüm Türkçe olduğu için çevrilmediyse true. */
+    static boolean alreadyTurkish(File dir) {
+        try {
+            File f = new File(dir, "tr.json");
+            return f.isFile() && "tr".equals(new JSONObject(Offline.readFile(f)).optString("lang"));
+        } catch (Exception e) { return false; }
+    }
     private static Thread worker;
     static volatile File current;
     static volatile int imgDone, imgTotal;
@@ -129,7 +159,7 @@ final class Tercume {
             }
             current = d;
             try {
-                if (TrPrefs.on(app)) translateChapter(app, d);
+                if (allowed(app, d)) translateChapter(app, d);
             } catch (Throwable e) {
                 Kayit.add("Bölüm " + d.getName() + " çevrilemedi: " + e.getMessage());
             } finally {
@@ -222,7 +252,7 @@ final class Tercume {
         Kayit.add("Bölüm " + dir.getName() + ": " + imgs.size() + " resim, " + pieces.size() + " parça çevrilecek");
 
         for (int i = 0; i < pieces.size(); i += BATCH) {
-            if (!dir.isDirectory() || !TrPrefs.on(c)) return;
+            if (!dir.isDirectory() || !allowed(c, dir)) return;
             List<Piece> batch = pieces.subList(i, Math.min(pieces.size(), i + BATCH));
             List<Ceviri.Window> wins = new ArrayList<>();
             try {

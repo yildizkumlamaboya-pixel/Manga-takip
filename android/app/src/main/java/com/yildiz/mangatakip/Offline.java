@@ -405,6 +405,15 @@ final class Offline {
         Tercume.enqueueMissing(ctx); // çevrilmemiş bölümler
     }
 
+    /** Okuyucudaki "Çevir" düğmesi için: bu bölümü hemen telefona indir. */
+    static void saveNow(Context ctx, String series, double num, String url) throws Exception {
+        if (has(ctx, series, num)) return;
+        saveChapter(ctx.getApplicationContext(), series, num, url);
+    }
+
+    /** İndirilen bölümün resim ilerlemesi: [inen, toplam] */
+    static int[] progress() { return new int[]{imgDone, imgTotal}; }
+
     private static void saveChapter(Context ctx, String series, double num, String url) throws Exception {
         File dir = chapterDir(ctx, series, num);
         File tmp = new File(dir.getPath() + ".tmp");

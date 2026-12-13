@@ -77,6 +77,11 @@ public class ReaderActivity extends Activity {
     private double current = -1;
     private boolean pageMode = false, harvested = false;
     private boolean offlineShown = false; // şu an çevrimdışı kopya gösteriliyor
+    // "Çevir" düğmesi: bölümü indirip Türkçeye çevirir, çevrilen sayfalar yerinde değişir
+    private Button trBtn;
+    private double trNum = -1;
+    private final java.util.Set<String> trSwapped = new java.util.HashSet<>();
+    private final android.os.Handler trH = new android.os.Handler(android.os.Looper.getMainLooper());
     private int restoreY = -1;          // yenilemeden sonra inilecek yer (piksel)
     private double restoreRatio = -1;   // sayfa boyu değişirse oranla
     private long noSaveUntil = 0;       // sayfa yüklenip kaldığın yere inene kadar konum kaydedilmez
@@ -164,6 +169,13 @@ public class ReaderActivity extends Activity {
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setPadding(dp(6), 0, dp(6), 0);
         bar.addView(label, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        trBtn = barButton("Çevir");
+        trBtn.setTextSize(14);
+        trBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        trBtn.setTextColor(Color.parseColor("#b9a4ff"));
+        trBtn.setOnClickListener(v -> translateNow());
+        bar.addView(trBtn);
 
         Button refresh = barButton("↻");
         refresh.setTextSize(20);
@@ -1410,10 +1422,126 @@ public class ReaderActivity extends Activity {
         open(nums.get(j)[0]);
     }
 
+    // ------------------------------------------------------------------ Türkçe çeviri
+
+    private void translateNow() {
+        final double num = current;
+        int i = indexOf(num);
+        if (i < 0) return;
+        if (trNum == num) {
+            Toast.makeText(this, "Bu bölüm çevriliyor…", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (Offline.archiveFile(this, seriesUrl, num) != null) {
+            Toast.makeText(this, "Bu bölüm sayfa olarak kaydedilmiş; resimleri olmadığı için çevrilemiyor.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        final java.io.File dir = Offline.chapterDir(this, seriesUrl, num);
+        if (Offline.has(this, seriesUrl, num) && Tercume.isDone(dir)) {
+            if (Tercume.alreadyTurkish(dir)) Toast.makeText(this, "Bu bölüm zaten Türkçe.", Toast.LENGTH_SHORT).show();
+            else if (!offlineShown) { savePos(num); open(num); }
+            else Toast.makeText(this, "Bu bölüm Türkçe ✓ (sağ alttaki EN düğmesiyle aslına bakabilirsin)", Toast.LENGTH_LONG).show();
+            return;
+        }
+        trNum = num;
+        trSwapped.clear();
+        final String url = urls.get(i);
+        final android.content.Context app = getApplicationContext();
+        trBtn.setText("İndir…");
+        new Thread(() -> {
+            String err = null;
+            try { Offline.saveNow(app, seriesUrl, num, url); } catch (Exception e) { err = e.getMessage(); }
+            final String fe = err;
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                if (fe != null || !Offline.has(this, seriesUrl, num)) {
+                    trNum = -1;
+                    trBtn.setText("Çevir");
+                    Toast.makeText(this, "Bölüm indirilemedi" + (fe != null ? ": " + fe : ""), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (Offline.archiveFile(this, seriesUrl, num) != null) {
+                    trNum = -1;
+                    trBtn.setText("Çevir");
+                    Toast.makeText(this, "Bu sitenin resimleri ayrı ayrı alınamadı; bölüm çevrilemiyor.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Tercume.enqueueNow(app, dir);
+                // telefondaki kopyaya geç: çevrilen sayfalar yerinde değişebilsin
+                if (current == num && !offlineShown) { savePos(num); open(num); }
+                trH.removeCallbacks(trPoll);
+                trH.postDelayed(trPoll, 1000);
+            });
+        }).start();
+        trH.removeCallbacks(trPoll);
+        trH.postDelayed(trPoll, 700);
+    }
+
+    /** Her saniye: ilerlemeyi göster, çevrilen sayfaları ekranda yerinde değiştir. */
+    private final Runnable trPoll = new Runnable() {
+        @Override public void run() {
+            if (isFinishing() || trNum < 0) return;
+            java.io.File dir = Offline.chapterDir(ReaderActivity.this, seriesUrl, trNum);
+            boolean saved = Offline.has(ReaderActivity.this, seriesUrl, trNum);
+            if (!saved) {
+                int[] p = Offline.progress();
+                trBtn.setText(p[1] > 0 ? "İndir " + p[0] + "/" + p[1] : "İndir…");
+                trH.postDelayed(this, 1000);
+                return;
+            }
+            if (current == trNum && offlineShown && web.getProgress() >= 100) swapTranslated(dir); // sayfa yüklendiyse
+            if (Tercume.isDone(dir)) {
+                boolean turkish = Tercume.alreadyTurkish(dir);
+                double n = trNum;
+                trNum = -1;
+                trBtn.setText(turkish ? "Çevir" : "TR ✓");
+                Toast.makeText(ReaderActivity.this, turkish ? "Bu bölüm zaten Türkçe." : "Bölüm Türkçe ✓", Toast.LENGTH_SHORT).show();
+                // TR/EN düğmesi de gelsin diye bir kez yenile (kaldığın yer korunur)
+                if (!turkish && current == n && offlineShown) { savePos(n); open(n); }
+                return;
+            }
+            int[] p = Tercume.progressOf(dir);
+            trBtn.setText(p != null && p[1] > 0 ? "Çevir " + p[0] + "/" + p[1] : "Sırada…");
+            trH.postDelayed(this, 1000);
+        }
+    };
+
+    /** tr.json'daki yeni çevrilen resimleri sayfada çevirileriyle değiştirir (sayfa yenilenmez). */
+    private void swapTranslated(java.io.File dir) {
+        org.json.JSONObject pages = Tercume.pages(dir);
+        if (pages == null) return;
+        String base = Offline.baseUrl(seriesUrl, trNum);
+        StringBuilder js = new StringBuilder();
+        java.util.Iterator<String> it = pages.keys();
+        while (it.hasNext()) {
+            String name = it.next();
+            int n = pages.optInt(name, 0);
+            if (n <= 0 || trSwapped.contains(name)) continue;
+            trSwapped.add(name);
+            String stem = name.contains(".") ? name.substring(0, name.lastIndexOf('.')) : name;
+            js.append("__mtSwap(").append(org.json.JSONObject.quote(name)).append(',')
+              .append(org.json.JSONObject.quote(base + "t_" + stem + "_")).append(',').append(n).append(");");
+        }
+        if (js.length() == 0) return;
+        web.evaluateJavascript("(function(){window.__mtSwap=window.__mtSwap||function(n,p,k){"
+            + "var a=document.images;for(var i=0;i<a.length;i++){var im=a[i];if(im.dataset.tr||im.className=='o')continue;"
+            + "var s=im.getAttribute('src')||'';if(s.slice(-n.length-1)!='/'+n)continue;"
+            + "var sp=document.createElement('span');sp.className='t';sp.style.display='block';"
+            + "for(var j=0;j<k;j++){var x=document.createElement('img');x.src=p+j+'.jpg';x.style.minHeight='0';sp.appendChild(x);}"
+            + "im.dataset.tr='1';im.parentNode.insertBefore(sp,im);im.style.display='none';return;}};"
+            + js + "})();", null);
+    }
+
     private void updateBar() {
         int i = indexOf(current);
         label.setText((seriesTitle == null ? "" : seriesTitle + " · ") + "Bölüm " + Parser.fmt(current)
             + (offlineShown ? " · çevrimdışı" : ""));
+        if (trBtn != null && trNum < 0) {
+            boolean tr = current >= 0 && Offline.has(this, seriesUrl, current)
+                && Tercume.isDone(Offline.chapterDir(this, seriesUrl, current))
+                && !Tercume.alreadyTurkish(Offline.chapterDir(this, seriesUrl, current));
+            trBtn.setText(tr ? "TR ✓" : "Çevir");
+        }
         prevBtn.setEnabled(i > 0);
         prevBtn.setAlpha(i > 0 ? 1f : 0.35f);
         nextBtn.setEnabled(i >= 0 && i < nums.size() - 1);
