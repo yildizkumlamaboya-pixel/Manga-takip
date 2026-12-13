@@ -1601,7 +1601,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:01:58Z",
+  "phoneAt": "2026-12-13T08:19:30Z",
   "news": [
    [
     398,
@@ -1950,7 +1950,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T08:19:28Z",
   "news": [
    [
     78,
@@ -2275,7 +2276,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T08:19:28Z",
   "news": [
    [
     72,
@@ -3065,7 +3067,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:01:58Z",
+  "phoneAt": "2026-12-13T08:19:31Z",
   "news": [
    [
     185,
@@ -3471,7 +3473,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:01:57Z",
+  "phoneAt": "2026-12-13T08:19:28Z",
   "news": [
    [
     88,
@@ -3809,7 +3811,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:01:57Z"
+  "phoneAt": "2026-12-13T08:19:30Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4113,7 +4115,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:01:58Z"
+  "phoneAt": "2026-12-13T08:19:32Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -5516,7 +5518,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T08:19:29Z",
   "news": [
    [
     348,
@@ -6090,7 +6093,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:01:59Z",
+  "phoneAt": "2026-12-13T08:19:31Z",
   "news": [
    [
     131,
@@ -7027,7 +7030,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct"
+  "via": "phone",
+  "phoneAt": "2026-12-13T08:19:30Z"
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -9384,7 +9388,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T08:19:33Z",
   "news": [
    [
     231,
@@ -10462,7 +10467,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:01:59Z",
+  "phoneAt": "2026-12-13T08:19:33Z",
   "news": [
    [
     256,
@@ -11108,7 +11113,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:02:01Z",
+  "phoneAt": "2026-12-13T08:19:36Z",
   "news": [
    [
     149,
@@ -11418,7 +11423,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:02:02Z",
+  "phoneAt": "2026-12-13T08:19:36Z",
   "news": [
    [
     70,
@@ -11676,7 +11681,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:02:00Z"
+  "phoneAt": "2026-12-13T08:19:34Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -12415,7 +12420,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T08:19:33Z",
   "news": [
    [
     182,
@@ -13472,7 +13478,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct"
+  "via": "phone",
+  "phoneAt": "2026-12-13T08:19:36Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17275,7 +17282,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T08:19:35Z",
   "news": [
    [
     948,
