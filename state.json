@@ -2387,7 +2387,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:09Z",
+  "phoneAt": "2026-12-13T22:07:06Z",
   "news": [
    [
     185,
@@ -2728,7 +2728,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T22:07:03Z",
   "news": [
    [
     72,
@@ -3089,7 +3090,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T22:07:03Z",
   "news": [
    [
     78,
@@ -3419,7 +3421,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:05Z"
+  "phoneAt": "2026-12-13T22:07:04Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -3787,7 +3789,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:04Z",
+  "phoneAt": "2026-12-13T22:07:03Z",
   "news": [
    [
     89,
@@ -4724,7 +4726,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct"
+  "via": "phone",
+  "phoneAt": "2026-12-13T22:07:04Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -6127,7 +6130,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T22:07:04Z",
   "news": [
    [
     348,
@@ -6449,7 +6453,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:06Z"
+  "phoneAt": "2026-12-13T22:07:05Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -7005,7 +7009,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:07Z",
+  "phoneAt": "2026-12-13T22:07:05Z",
   "news": [
    [
     131,
@@ -9509,7 +9513,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:10Z",
+  "phoneAt": "2026-12-13T22:07:07Z",
   "news": [
    [
     256,
@@ -10482,7 +10486,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T22:07:06Z",
   "news": [
    [
     231,
@@ -10808,7 +10813,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:16Z",
+  "phoneAt": "2026-12-13T22:07:10Z",
   "news": [
    [
     70,
@@ -11565,7 +11570,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T22:07:07Z",
   "news": [
    [
     182,
@@ -11831,7 +11837,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:18Z"
+  "phoneAt": "2026-12-13T22:07:09Z"
  },
  "https:\/\/mangawt.com\/manga\/yeniden-dogan-murim-lordu": {
   "title": "Yeniden Dogan Murim Lordu",
@@ -12439,7 +12445,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:13Z",
+  "phoneAt": "2026-12-13T22:07:10Z",
   "news": [
    [
     149,
@@ -13488,7 +13494,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct"
+  "via": "phone",
+  "phoneAt": "2026-12-13T22:07:10Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17291,7 +17298,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-13T22:07:10Z",
   "news": [
    [
     948,
@@ -21762,6 +21770,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T21:50:19Z"
+  "phoneAt": "2026-12-13T22:07:11Z"
  }
 }
