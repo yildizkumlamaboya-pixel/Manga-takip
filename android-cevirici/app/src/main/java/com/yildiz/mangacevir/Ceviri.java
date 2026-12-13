@@ -31,25 +31,28 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
-/** Ekran görüntüsündeki yazıları bulur, çevirir ve her baloncuğun rengini/sınırını çıkarır. */
+/** Ekran görüntüsündeki yazıları bulur, çevirir ve her baloncuğun rengini/iç alanını çıkarır. */
 final class Ceviri {
     private Ceviri() { }
 
-    static final class Result {
-        final List<Block> blocks;
-        final String note;
-        Result(List<Block> b, String n) { blocks = b; note = n; }
+    /** Sonuçların gönderildiği yer. show() önizleme için bir kez, son hali için bir kez çağrılabilir. */
+    interface Sink {
+        void progress(String msg);
+        void show(List<Block> blocks, boolean last, String note);
     }
-
-    interface Progress { void on(String msg); }
 
     private static TextRecognizer recognizer;
     private static Translator offline;
-    private static final Locale TR = new Locale("tr", "TR");
+    private static volatile Boolean offlineOk;
 
     private static synchronized TextRecognizer recognizer() {
         if (recognizer == null) recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
@@ -69,57 +72,220 @@ final class Ceviri {
 
     /** Çevrimdışı Türkçe paket telefonda var mı? (arka planda çağır) */
     static boolean offlineReady() {
+        Boolean k = offlineOk;
+        if (k != null && k) return true;
         try {
-            return Tasks.await(RemoteModelManager.getInstance().isModelDownloaded(
+            boolean r = Tasks.await(RemoteModelManager.getInstance().isModelDownloaded(
                 new TranslateRemoteModel.Builder(TranslateLanguage.TURKISH).build()), 10, TimeUnit.SECONDS);
+            offlineOk = r;
+            return r;
         } catch (Exception e) { return false; }
     }
 
     /** Çevrimdışı paketi indirir (arka planda çağır). */
     static void downloadOffline() throws Exception {
         Tasks.await(offline().downloadModelIfNeeded(new DownloadConditions.Builder().build()), 10, TimeUnit.MINUTES);
+        offlineOk = true;
     }
+
+    // ------------------------------------------------------------------ hafıza (aynı baloncuk ikinci kez çevrilmez)
+
+    private static final String SKIP = "\u0001";
+    private static final String MERGE = "\u0002";
+
+    private static <K, V> Map<K, V> lru(int max) {
+        return new LinkedHashMap<K, V>(64, 0.75f, true) {
+            @Override protected boolean removeEldestEntry(Map.Entry<K, V> e) { return size() > max; }
+        };
+    }
+
+    private static final Map<String, String> GEM_CACHE = lru(1500);
+    private static final Map<String, String> OFF_CACHE = lru(1500);
+
+    static String key(String src) {
+        return src.toUpperCase(Locale.ENGLISH).replaceAll("[^A-Z0-9]+", " ").trim();
+    }
+
+    private static String cacheGet(Map<String, String> m, String k) { synchronized (m) { return m.get(k); } }
+
+    /** Birebir yoksa benzerini arar (ekrandaki okuma ile önceden yapılan okuma birkaç harf farklı olabilir). */
+    private static String lookup(Map<String, String> m, String k) {
+        String v = cacheGet(m, k);
+        if (v != null || k.length() < 8) return v;
+        Set<Integer> a = bigrams(k);
+        String best = null;
+        float bestS = 0;
+        synchronized (m) {
+            for (Map.Entry<String, String> e : m.entrySet()) {
+                String ck = e.getKey();
+                int mx = Math.max(ck.length(), k.length());
+                if (Math.abs(ck.length() - k.length()) > mx * 0.25f) continue;
+                float sc = dice(a, bigrams(ck));
+                if (sc > bestS) { bestS = sc; best = e.getValue(); }
+            }
+        }
+        return bestS >= 0.85f ? best : null;
+    }
+
+    private static Set<Integer> bigrams(String s) {
+        Set<Integer> out = new HashSet<>();
+        for (int i = 0; i + 1 < s.length(); i++) out.add((s.charAt(i) << 16) | s.charAt(i + 1));
+        return out;
+    }
+
+    private static float dice(Set<Integer> a, Set<Integer> b) {
+        if (a.isEmpty() || b.isEmpty()) return 0;
+        int n = 0;
+        for (Integer x : a) if (b.contains(x)) n++;
+        return 2f * n / (a.size() + b.size());
+    }
+    private static void cachePut(Map<String, String> m, String k, String v) { synchronized (m) { m.put(k, v); } }
 
     // ------------------------------------------------------------------ ana akış
 
-    static Result run(Context c, Bitmap shot, int topSkip, Progress pg) throws Exception {
-        pg.on("OKU");
-        List<Block> ocr = ocr(shot, topSkip);
-        String engine = Prefs.engine(c);
-        String note = null;
-        List<Block> out;
+    static void run(Context c, Bitmap shot, int topSkip, Rect exclude, Sink sink) throws Exception {
+        sink.progress("OKU");
+        List<Block> ocr = ocr(shot, topSkip, exclude);
+        for (Block b : ocr) analyze(shot, b);
 
-        if ("gemini".equals(engine) && !Prefs.key(c).isEmpty()) {
-            pg.on("AI");
-            try {
-                out = gemini(c, shot, ocr);
-            } catch (Exception e) {
-                if (!ocr.isEmpty() && offlineReady()) {
-                    note = "Gemini çalışmadı (" + e.getMessage() + "), çevrimdışı çeviri kullanıldı.";
-                    pg.on("TR");
-                    out = translateOffline(ocr);
-                } else {
-                    throw e;
-                }
-            }
-        } else {
+        boolean gem = "gemini".equals(Prefs.engine(c)) && !Prefs.key(c).isEmpty();
+        Map<String, String> cache = gem ? GEM_CACHE : OFF_CACHE;
+
+        // hafızadakileri hemen kullan
+        List<Block> known = new ArrayList<>(), unknown = new ArrayList<>();
+        Map<String, Block> byKey = new HashMap<>();
+        for (Block b : ocr) byKey.put(key(b.src), b);
+        List<Block> merges = new ArrayList<>();
+        Map<Block, String> mergeTo = new HashMap<>();
+        for (Block b : ocr) {
+            String v = lookup(cache, key(b.src));
+            if (v == null) unknown.add(b);
+            else if (v.equals(SKIP)) { /* site yazısı vb. */ }
+            else if (v.startsWith(MERGE)) { merges.add(b); mergeTo.put(b, v.substring(1)); }
+            else { b.tr = v; known.add(b); }
+        }
+        for (Block b : merges) {
+            Block t = byKey.get(mergeTo.get(b));
+            if (t != null && known.contains(t)) union(t, b);
+            else unknown.add(b);
+        }
+
+        if (unknown.isEmpty() && !(gem && ocr.isEmpty())) {
+            finish(shot, known);
+            sink.show(known, true, null);
+            return;
+        }
+
+        if (!gem) {
             if (ocr.isEmpty()) throw new Exception("Ekranda okunabilir yazı bulunamadı.");
             if (!offlineReady()) throw new Exception("Çevrimdışı dil paketi inmemiş. Uygulamayı açıp \"İndir\"e bas.");
-            pg.on("TR");
-            out = translateOffline(ocr);
+            sink.progress("TR");
+            translateOffline(unknown, OFF_CACHE);
+            List<Block> all = new ArrayList<>(known);
+            for (Block b : unknown) if (!b.tr.isEmpty()) all.add(b);
+            finish(shot, all);
+            sink.show(all, true, null);
+            return;
         }
 
-        pg.on("...");
-        for (Block b : out) {
-            if (b.upper) b.tr = b.tr.toUpperCase(TR);
-            analyze(shot, b);
+        // Gemini: önce (varsa) hızlı çevrimdışı önizleme
+        List<Block> preview = null;
+        if (Prefs.preview(c) && !unknown.isEmpty() && offlineReady()) {
+            sink.progress("TR");
+            preview = new ArrayList<>(known);
+            List<Block> pv = new ArrayList<>();
+            for (Block b : unknown) pv.add(b.copy());
+            translateOffline(pv, OFF_CACHE);
+            for (Block b : pv) if (!b.tr.isEmpty()) preview.add(b);
+            finish(shot, preview);
+            sink.show(preview, false, null);
         }
-        return new Result(out, note);
+
+        sink.progress("AI");
+        try {
+            List<Block> extra = gemini(c, shot, unknown, ocr.isEmpty());
+            List<Block> all = new ArrayList<>(known);
+            all.addAll(record(unknown));
+            all.addAll(extra);
+            finish(shot, all);
+            sink.show(all, true, null);
+        } catch (Exception e) {
+            if (preview != null) {
+                sink.show(preview, true, "Gemini: " + e.getMessage() + " (çevrimdışı çeviri gösteriliyor)");
+            } else if (!unknown.isEmpty() && offlineReady()) {
+                translateOffline(unknown, OFF_CACHE);
+                List<Block> all = new ArrayList<>(known);
+                for (Block b : unknown) if (!b.tr.isEmpty()) all.add(b);
+                finish(shot, all);
+                sink.show(all, true, "Gemini: " + e.getMessage() + " (çevrimdışı çeviri gösteriliyor)");
+            } else {
+                throw e;
+            }
+        }
+    }
+
+    /** Gemini kararlarını hafızaya yazar, gösterilecek blokları döner. */
+    private static List<Block> record(List<Block> asked) {
+        List<Block> keep = new ArrayList<>();
+        for (Block b : asked) {
+            String k = key(b.src);
+            if (b.mergeInto != null) {
+                cachePut(GEM_CACHE, k, MERGE + key(b.mergeInto.src));
+            } else if (b.skip) {
+                cachePut(GEM_CACHE, k, SKIP);
+            } else if (!b.tr.isEmpty()) {
+                cachePut(GEM_CACHE, k, b.tr);
+                keep.add(b);
+            }
+        }
+        for (Block b : asked) if (b.mergeInto != null && keep.contains(b.mergeInto)) union(b.mergeInto, b);
+        return keep;
+    }
+
+    /**
+     * Önceden çeviri: bölüm resminden bir parça. Sadece hafızayı doldurur.
+     * Ücretsiz Gemini kotası dolarsa bekleyip tekrar dener.
+     */
+    static void prefetchSlice(Context c, Bitmap slice) throws Exception {
+        List<Block> ocr = ocr(slice, 0, null);
+        if (ocr.isEmpty()) return;
+        boolean gem = "gemini".equals(Prefs.engine(c)) && !Prefs.key(c).isEmpty();
+        Map<String, String> cache = gem ? GEM_CACHE : OFF_CACHE;
+        List<Block> ask = new ArrayList<>();
+        for (Block b : ocr) if (cacheGet(cache, key(b.src)) == null) ask.add(b);
+        if (ask.isEmpty()) return;
+        if (!gem) {
+            if (offlineReady()) translateOffline(ask, OFF_CACHE);
+            return;
+        }
+        for (int attempt = 0; ; attempt++) {
+            try {
+                gemini(c, slice, ask, false);
+                record(ask);
+                return;
+            } catch (Exception e) {
+                String m = String.valueOf(e.getMessage());
+                boolean busy = m.contains("kota") || m.contains("yoğun");
+                if (!busy || attempt >= 4) throw e;
+                Thread.sleep(15000L * (attempt + 1));
+            }
+        }
+    }
+
+    private static void union(Block t, Block f) {
+        t.box.union(f.box);
+        t.lines.addAll(f.lines);
+        t.upper = t.upper || f.upper;
+        t.area = null; // yeniden ölçülecek
+    }
+
+    private static void finish(Bitmap shot, List<Block> list) {
+        for (Block b : list) if (b.area == null) analyze(shot, b);
     }
 
     // ------------------------------------------------------------------ yazı okuma
 
-    private static List<Block> ocr(Bitmap shot, int topSkip) throws Exception {
+    private static List<Block> ocr(Bitmap shot, int topSkip, Rect exclude) throws Exception {
         Text t = Tasks.await(recognizer().process(InputImage.fromBitmap(shot, 0)), 30, TimeUnit.SECONDS);
         List<Block> list = new ArrayList<>();
         for (Text.TextBlock tb : t.getTextBlocks()) {
@@ -127,7 +293,8 @@ final class Ceviri {
             if (bb == null) continue;
             String s = clean(tb.getText());
             if (junk(s)) continue;
-            if (bb.exactCenterY() < topSkip) continue; // durum çubuğu (saat, pil)
+            if (bb.exactCenterY() < topSkip) continue;                 // durum çubuğu
+            if (exclude != null && Rect.intersects(exclude, bb)) continue; // kendi düğmemiz
             Block b = new Block(new RectF(bb), s);
             float sum = 0; int n = 0;
             for (Text.Line ln : tb.getLines()) {
@@ -214,16 +381,16 @@ final class Ceviri {
 
     // ------------------------------------------------------------------ çevrimdışı
 
-    private static List<Block> translateOffline(List<Block> ocr) throws Exception {
+    private static void translateOffline(List<Block> list, Map<String, String> cache) throws Exception {
         Translator t = offline();
-        List<Block> out = new ArrayList<>();
-        for (Block b : ocr) {
+        for (Block b : list) {
+            String k = key(b.src);
+            String hit = cacheGet(cache, k);
+            if (hit != null && !hit.startsWith(SKIP) && !hit.startsWith(MERGE)) { b.tr = hit; continue; }
             String r = Tasks.await(t.translate(sentenceCase(b.src)), 30, TimeUnit.SECONDS);
-            if (r == null || r.trim().isEmpty()) continue;
-            b.tr = r.trim();
-            out.add(b);
+            b.tr = r == null ? "" : r.trim();
+            if (!b.tr.isEmpty()) cachePut(cache, k, b.tr);
         }
-        return out;
     }
 
     // ------------------------------------------------------------------ Gemini
@@ -231,81 +398,93 @@ final class Ceviri {
     private static final String PROMPT =
         "You are a professional manga/manhwa/manhua scanlation translator. The image is a phone screenshot of a comic page.\n"
       + "Translate the comic's text into natural, fluent, colloquial TURKISH that fits the characters' tone and emotion "
-      + "(keep exclamations, keep character and place names unchanged). Keep translations about as short as the original so they fit inside the same bubble.\n"
+      + "(keep exclamations, keep character and place names unchanged). The Turkish text must fit inside the same bubble, "
+      + "so keep it about as short as the original; prefer the shorter natural phrasing.\n"
       + "Below are OCR blocks detected on the image: id, box as [ymin,xmin,ymax,xmax] on a 0-1000 scale, and the OCR text (it may contain errors, use the image to correct them).\n"
       + "For every OCR block output one item:\n"
       + "- If it is comic text (speech bubble, thought, narration box, sign, sound effect): give its Turkish translation in \"tr\".\n"
-      + "- If it is NOT part of the comic (phone status bar, browser address bar or buttons, website watermark, ads, page number, URL): set \"skip\": true.\n"
-      + "- If it is a continuation of another block inside the SAME bubble, set \"same_as\" to that block's id and put the complete translation only on that block.\n"
-      + "Also list comic text the OCR missed (e.g. Japanese, Korean or Chinese text, stylized sound effects) in \"extra\" with a tight box on the same 0-1000 scale.\n"
+      + "- If it is NOT part of the comic (phone status bar, browser address bar or buttons, website watermark or credits like \"read on ...\", ads, page number, URL): set \"skip\": true.\n"
+      + "- If it is a continuation of another listed block inside the SAME bubble, set \"same_as\" to that block's id and put the complete translation only on that block.\n"
+      + "%EXTRA%"
       + "Answer ONLY with JSON in this form:\n"
       + "{\"items\":[{\"id\":0,\"tr\":\"...\",\"skip\":false,\"same_as\":-1}],\"extra\":[{\"box\":[0,0,0,0],\"tr\":\"...\"}]}\n\n"
       + "OCR blocks:\n";
 
-    private static List<Block> gemini(Context c, Bitmap shot, List<Block> ocr) throws Exception {
+    private static final String EXTRA_ALL =
+        "Also list comic text the OCR missed (e.g. Japanese, Korean or Chinese text, stylized sound effects) in \"extra\" with a tight box on the same 0-1000 scale.\n";
+    private static final String EXTRA_NONE =
+        "Leave \"extra\" empty.\n";
+
+    /** Modeller düşünme ayarını desteklemezse bir daha göndermemek için. */
+    private static final Set<String> NO_THINK = new HashSet<>();
+
+    /**
+     * Listedeki bloklara karar yazar (tr / skip / mergeInto). Gözden kaçan yazılar için yeni blok listesi döner.
+     * @param raw OCR hiçbir şey bulamadıysa (Japonca/Korece ham sayfa) tüm sayfayı ister.
+     */
+    private static List<Block> gemini(Context c, Bitmap shot, List<Block> ask, boolean raw) throws Exception {
         int W = shot.getWidth(), H = shot.getHeight();
+        // Yazılar zaten okunduysa resim sadece bağlam için: küçük gönder (çok daha hızlı)
+        int maxW = raw ? 1080 : 720;
+        Bitmap send = shot;
+        if (W > maxW) send = Bitmap.createScaledBitmap(shot, maxW, Math.round(H * (maxW / (float) W)), true);
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        shot.compress(Bitmap.CompressFormat.JPEG, 90, bo);
+        send.compress(Bitmap.CompressFormat.JPEG, 85, bo);
+        if (send != shot) send.recycle();
         String b64 = Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
 
         StringBuilder list = new StringBuilder();
-        for (int i = 0; i < ocr.size(); i++) {
-            RectF r = ocr.get(i).box;
+        for (int i = 0; i < ask.size(); i++) {
+            RectF r = ask.get(i).box;
             list.append(i).append(" [")
                 .append(Math.round(r.top * 1000 / H)).append(',')
                 .append(Math.round(r.left * 1000 / W)).append(',')
                 .append(Math.round(r.bottom * 1000 / H)).append(',')
                 .append(Math.round(r.right * 1000 / W)).append("] ")
-                .append(JSONObject.quote(ocr.get(i).src)).append('\n');
+                .append(JSONObject.quote(ask.get(i).src)).append('\n');
         }
-        if (ocr.isEmpty()) list.append("(none)\n");
+        if (ask.isEmpty()) list.append("(none)\n");
+        String prompt = PROMPT.replace("%EXTRA%", raw ? EXTRA_ALL : EXTRA_NONE) + list;
 
         JSONArray parts = new JSONArray()
             .put(new JSONObject().put("inline_data", new JSONObject().put("mime_type", "image/jpeg").put("data", b64)))
-            .put(new JSONObject().put("text", PROMPT + list));
+            .put(new JSONObject().put("text", prompt));
         JSONObject body = new JSONObject()
-            .put("contents", new JSONArray().put(new JSONObject().put("role", "user").put("parts", parts)))
-            .put("generationConfig", new JSONObject().put("responseMimeType", "application/json").put("temperature", 0.4));
+            .put("contents", new JSONArray().put(new JSONObject().put("role", "user").put("parts", parts)));
 
-        String txt = callGemini(Prefs.key(c), Prefs.model(c), body, 90000);
+        String model = Prefs.model(c);
+        String txt = callFast(Prefs.key(c), model, body, 0.4, 60000);
         int s = txt.indexOf('{'), e = txt.lastIndexOf('}');
-        if (s < 0 || e <= s) throw new Exception("Gemini anlaşılır bir yanıt vermedi");
+        if (s < 0 || e <= s) throw new Exception("anlaşılır yanıt gelmedi");
         JSONObject out = new JSONObject(txt.substring(s, e + 1));
 
-        int n = ocr.size();
-        boolean[] keep = new boolean[n];
+        int n = ask.size();
         JSONArray items = out.optJSONArray("items");
         if (items != null) {
-            // önce birleştirmeler
-            for (int k = 0; k < items.length(); k++) {
-                JSONObject it = items.optJSONObject(k);
-                if (it == null) continue;
-                int id = it.optInt("id", -1), same = it.optInt("same_as", -1);
-                if (id < 0 || id >= n || same < 0 || same >= n || same == id) continue;
-                Block t = ocr.get(same), f = ocr.get(id);
-                t.box.union(f.box);
-                t.lines.addAll(f.lines);
-                t.upper = t.upper || f.upper;
-            }
             for (int k = 0; k < items.length(); k++) {
                 JSONObject it = items.optJSONObject(k);
                 if (it == null) continue;
                 int id = it.optInt("id", -1);
                 if (id < 0 || id >= n) continue;
+                Block b = ask.get(id);
                 int same = it.optInt("same_as", -1);
-                if (same >= 0 && same < n && same != id) { keep[id] = false; continue; }
-                if (it.optBoolean("skip", false)) continue;
-                String tr = it.optString("tr", "").trim();
-                if (!tr.isEmpty()) { ocr.get(id).tr = tr; keep[id] = true; }
+                if (same >= 0 && same < n && same != id) { b.mergeInto = ask.get(same); continue; }
+                if (it.optBoolean("skip", false)) { b.skip = true; continue; }
+                b.tr = it.optString("tr", "").trim();
+            }
+            // zincirleme birleştirmeleri ve kendisi birleşmiş hedefleri düzelt
+            for (Block b : ask) {
+                int guard = 0;
+                while (b.mergeInto != null && b.mergeInto.mergeInto != null && guard++ < 10) b.mergeInto = b.mergeInto.mergeInto;
+                if (b.mergeInto == b) b.mergeInto = null;
             }
         }
-        List<Block> res = new ArrayList<>();
-        for (int i = 0; i < n; i++) if (keep[i] && !ocr.get(i).tr.isEmpty()) res.add(ocr.get(i));
 
-        JSONArray extra = out.optJSONArray("extra");
-        if (extra != null) {
-            for (int k = 0; k < extra.length(); k++) {
-                JSONObject it = extra.optJSONObject(k);
+        List<Block> extra = new ArrayList<>();
+        JSONArray ex = raw ? out.optJSONArray("extra") : null;
+        if (ex != null) {
+            for (int k = 0; k < ex.length(); k++) {
+                JSONObject it = ex.optJSONObject(k);
                 if (it == null) continue;
                 JSONArray bx = it.optJSONArray("box");
                 String tr = it.optString("tr", "").trim();
@@ -315,25 +494,53 @@ final class Ceviri {
                     (float) (bx.optDouble(3) * W / 1000), (float) (bx.optDouble(2) * H / 1000));
                 r.sort();
                 if (r.width() < 8 || r.height() < 8) continue;
-                boolean dup = false;
-                for (Block b : res) if (RectF.intersects(b.box, r)) { dup = true; break; }
-                if (dup) continue;
                 Block b = new Block(r, "");
                 b.tr = tr;
                 b.lines.add(new RectF(r));
                 b.lineH = Math.min(r.height(), 40f);
-                res.add(b);
+                extra.add(b);
             }
         }
-        return res;
+        return extra;
+    }
+
+    /** Düşünmeyi kapatarak (çok daha hızlı) çağırır; model desteklemezse ayarsız tekrar dener. */
+    private static String callFast(String key, String model, JSONObject body, double temp, int timeout) throws Exception {
+        JSONObject gc = new JSONObject().put("responseMimeType", "application/json").put("temperature", temp);
+        boolean think;
+        synchronized (NO_THINK) { think = !NO_THINK.contains(model); }
+        if (think) {
+            JSONObject tc = model.contains("2.5")
+                ? new JSONObject().put("thinkingBudget", model.contains("pro") ? 128 : 0)
+                : new JSONObject().put("thinkingLevel", "minimal");
+            gc.put("thinkingConfig", tc);
+            body.put("generationConfig", gc);
+            try {
+                return callGemini(key, model, body, timeout);
+            } catch (BadRequest e) {
+                synchronized (NO_THINK) { NO_THINK.add(model); }
+                gc.remove("thinkingConfig");
+            }
+        }
+        body.put("generationConfig", gc);
+        return callGemini(key, model, body, timeout);
     }
 
     /** Ayarlardaki "Dene" düğmesi: anahtar ve model çalışıyor mu? */
     static String testKey(String key, String model) throws Exception {
         JSONObject body = new JSONObject()
             .put("contents", new JSONArray().put(new JSONObject().put("role", "user")
-                .put("parts", new JSONArray().put(new JSONObject().put("text", "Translate to Turkish, answer with the translation only: What did you say?!")))));
-        return callGemini(key, model, body, 30000).trim();
+                .put("parts", new JSONArray().put(new JSONObject().put("text",
+                    "Translate to Turkish. Answer as JSON {\"tr\":\"...\"}: What did you say?!")))));
+        long t0 = System.currentTimeMillis();
+        String r = callFast(key, model, body, 0.2, 30000).trim();
+        String tr = r;
+        try { tr = new JSONObject(r.substring(r.indexOf('{'), r.lastIndexOf('}') + 1)).optString("tr", r); } catch (Exception ignored) { }
+        return tr + "  (" + (System.currentTimeMillis() - t0) / 100 / 10.0 + " sn)";
+    }
+
+    private static final class BadRequest extends Exception {
+        BadRequest(String m) { super(m); }
     }
 
     private static String callGemini(String key, String model, JSONObject body, int readTimeout) throws Exception {
@@ -342,7 +549,7 @@ final class Ceviri {
         try {
             h.setRequestMethod("POST");
             h.setDoOutput(true);
-            h.setConnectTimeout(20000);
+            h.setConnectTimeout(15000);
             h.setReadTimeout(readTimeout);
             h.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             h.setRequestProperty("x-goog-api-key", key);
@@ -352,13 +559,14 @@ final class Ceviri {
             int code = h.getResponseCode();
             InputStream in = code >= 400 ? h.getErrorStream() : h.getInputStream();
             String resp = in == null ? "" : readAll(in);
+            if (code == 400 && resp.toLowerCase(Locale.ROOT).contains("think")) throw new BadRequest(resp);
             if (code != 200) throw new Exception(errorText(code, resp, model));
             JSONObject r = new JSONObject(resp);
             JSONArray cands = r.optJSONArray("candidates");
             if (cands == null || cands.length() == 0) {
                 JSONObject fb = r.optJSONObject("promptFeedback");
                 String why = fb != null ? fb.optString("blockReason", "") : "";
-                throw new Exception("Gemini yanıt vermedi" + (why.isEmpty() ? "" : " (" + why + ")"));
+                throw new Exception("yanıt vermedi" + (why.isEmpty() ? "" : " (" + why + ")"));
             }
             JSONObject content = cands.getJSONObject(0).optJSONObject("content");
             JSONArray ps = content == null ? null : content.optJSONArray("parts");
@@ -370,7 +578,7 @@ final class Ceviri {
                     sb.append(p.optString("text", ""));
                 }
             }
-            if (sb.length() == 0) throw new Exception("Gemini boş yanıt verdi");
+            if (sb.length() == 0) throw new Exception("boş yanıt verdi");
             return sb.toString();
         } finally {
             h.disconnect();
@@ -383,9 +591,9 @@ final class Ceviri {
         if (code == 400 && msg.toLowerCase(Locale.ROOT).contains("api key")) return "API anahtarı geçersiz";
         if (code == 401 || code == 403) return "API anahtarı geçersiz ya da yetkisiz";
         if (code == 404) return "\"" + model + "\" modeli bulunamadı, model adını kontrol et";
-        if (code == 429) return "Gemini kotası doldu, biraz bekleyip tekrar dene";
-        if (code >= 500) return "Gemini şu an yoğun, tekrar dene";
-        return "Gemini hatası " + code + (msg.isEmpty() ? "" : ": " + (msg.length() > 120 ? msg.substring(0, 120) : msg));
+        if (code == 429) return "kota doldu, biraz bekleyip tekrar dene";
+        if (code >= 500) return "şu an yoğun, tekrar dene";
+        return "hata " + code + (msg.isEmpty() ? "" : ": " + (msg.length() > 120 ? msg.substring(0, 120) : msg));
     }
 
     static String readAll(InputStream in) throws Exception {
@@ -411,106 +619,116 @@ final class Ceviri {
     private static int clamp(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
     /**
-     * Baloncuğun zemin rengini ve yazı rengini bulur, zemin rengine taşma doldurması yaparak
-     * baloncuğun sınırını çıkarır. Böylece İngilizce yazı zemin rengiyle silinir ve Türkçesi
-     * baloncuğun ortasına yerleştirilir.
+     * 1) Baloncuğun zemin rengini birebir bulur (silinen yerde gri iz kalmasın).
+     * 2) Yazı rengini bulur.
+     * 3) Yazının etrafında, sadece zemin renginden oluşan en büyük dikdörtgeni büyütür:
+     *    baloncuğun kenar çizgisini geçemez, böylece Türkçe yazı baloncuğun dışına taşmaz.
      */
     static void analyze(Bitmap shot, Block b) {
         int W = shot.getWidth(), H = shot.getHeight();
         RectF bx = b.box;
-        if (b.lineH <= 0) b.lineH = Math.max(12f, bx.height());
-        float m = Math.max(bx.width(), bx.height()) * 0.9f + 24f;
+        float lh = b.lineH > 0 ? b.lineH : Math.max(12f, bx.height());
+        b.lineH = lh;
+        b.area = new RectF(bx);
+        b.bubble = false;
+        float m = Math.max(bx.width(), bx.height()) * 0.8f + lh * 2f;
         int wl = clamp((int) (bx.left - m), 0, W - 1);
         int wt = clamp((int) (bx.top - m), 0, H - 1);
         int wr = clamp((int) (bx.right + m), wl + 1, W);
         int wb = clamp((int) (bx.bottom + m), wt + 1, H);
         int ww = wr - wl, wh = wb - wt;
-        b.area = new RectF(bx);
         if (ww < 6 || wh < 6) return;
         int[] px = new int[ww * wh];
         shot.getPixels(px, 0, ww, wl, wt, ww, wh);
 
-        // yazı kutusu (pencere koordinatında, biraz genişletilmiş)
-        int pad = Math.max(2, Math.round(b.lineH * 0.18f));
+        // silinecek satırlar (biraz genişletilmiş) — bu pikseller "boş" sayılır
+        int pad = Math.max(2, Math.round(lh * 0.2f));
+        byte[] text = new byte[ww * wh];
+        for (RectF ln : b.lines) {
+            int l = clamp((int) ln.left - wl - pad, 0, ww), t = clamp((int) ln.top - wt - pad, 0, wh);
+            int r = clamp((int) Math.ceil(ln.right) - wl + pad, 0, ww), bt = clamp((int) Math.ceil(ln.bottom) - wt + pad, 0, wh);
+            for (int y = t; y < bt; y++) for (int x = l; x < r; x++) text[y * ww + x] = 1;
+        }
         int il = clamp((int) bx.left - wl - pad, 0, ww - 1), it = clamp((int) bx.top - wt - pad, 0, wh - 1);
-        int ir = clamp((int) bx.right - wl + pad, il + 1, ww), ib = clamp((int) bx.bottom - wt + pad, it + 1, wh);
+        int ir = clamp((int) Math.ceil(bx.right) - wl + pad, il + 1, ww), ib = clamp((int) Math.ceil(bx.bottom) - wt + pad, it + 1, wh);
 
-        // 1) zemin rengi: kutunun hemen dışındaki halkadaki en sık renk
-        int ring = Math.max(4, Math.round(b.lineH * 0.6f));
+        // 1) zemin rengi: kutunun hemen çevresindeki birebir en sık renk
+        int ring = Math.max(4, Math.round(lh * 0.6f));
         int rl = clamp(il - ring, 0, ww - 1), rt = clamp(it - ring, 0, wh - 1);
         int rr = clamp(ir + ring, rl + 1, ww), rb = clamp(ib + ring, rt + 1, wh);
+        HashMap<Integer, int[]> exact = new HashMap<>();
+        int total = 0;
         int[] cnt = new int[4096];
         long[] sr = new long[4096], sg = new long[4096], sbl = new long[4096];
         for (int y = rt; y < rb; y++) {
             for (int x = rl; x < rr; x++) {
-                if (x >= il && x < ir && y >= it && y < ib) continue;
-                int p = px[y * ww + x];
+                int i = y * ww + x;
+                if (text[i] != 0) continue;
+                int p = px[i] | 0xFF000000;
+                total++;
+                int[] e = exact.get(p);
+                if (e == null) exact.put(p, new int[]{1}); else e[0]++;
                 int q = ((Color.red(p) >> 4) << 8) | ((Color.green(p) >> 4) << 4) | (Color.blue(p) >> 4);
                 cnt[q]++; sr[q] += Color.red(p); sg[q] += Color.green(p); sbl[q] += Color.blue(p);
             }
         }
-        int best = -1;
-        for (int q = 0; q < 4096; q++) if (best < 0 || cnt[q] > cnt[best]) best = q;
-        if (best >= 0 && cnt[best] > 0) {
-            b.bg = Color.rgb((int) (sr[best] / cnt[best]), (int) (sg[best] / cnt[best]), (int) (sbl[best] / cnt[best]));
+        int bestC = 0, bestN = 0;
+        for (Map.Entry<Integer, int[]> e : exact.entrySet()) if (e.getValue()[0] > bestN) { bestN = e.getValue()[0]; bestC = e.getKey(); }
+        if (total > 0 && bestN >= total * 0.15f) {
+            b.bg = bestC;
+        } else {
+            int best = 0;
+            for (int q = 1; q < 4096; q++) if (cnt[q] > cnt[best]) best = q;
+            if (cnt[best] > 0) b.bg = Color.rgb((int) (sr[best] / cnt[best]), (int) (sg[best] / cnt[best]), (int) (sbl[best] / cnt[best]));
         }
 
-        // 2) yazı rengi: kutu içinde zeminden en farklı pikseller
+        // 2) yazı rengi: satırlarda zeminden en farklı pikseller
         int maxD = 0;
-        for (int y = it; y < ib; y++) for (int x = il; x < ir; x++) maxD = Math.max(maxD, dist(px[y * ww + x], b.bg));
+        for (int y = it; y < ib; y++) for (int x = il; x < ir; x++) if (text[y * ww + x] != 0) maxD = Math.max(maxD, dist(px[y * ww + x], b.bg));
         long fr = 0, fgc = 0, fb = 0; int fn = 0;
         for (int y = it; y < ib; y++) {
             for (int x = il; x < ir; x++) {
-                int p = px[y * ww + x];
+                int i = y * ww + x;
+                if (text[i] == 0) continue;
+                int p = px[i];
                 if (dist(p, b.bg) >= maxD * 0.7f) { fr += Color.red(p); fgc += Color.green(p); fb += Color.blue(p); fn++; }
             }
         }
         if (fn > 0) b.fg = Color.rgb((int) (fr / fn), (int) (fgc / fn), (int) (fb / fn));
         if (dist(b.fg, b.bg) < 200) b.fg = lum(b.bg) > 140 ? 0xFF111111 : 0xFFFFFFFF;
 
-        // 3) baloncuğu bul: zemin rengine benzeyen alanı yazı kutusundan başlayarak doldur
-        final int tol = 70;
-        boolean[] seen = new boolean[ww * wh];
-        int[] queue = new int[ww * wh];
-        int head = 0, tail = 0;
-        for (int y = it; y < ib; y++) for (int x = il; x < ir; x++) { int i = y * ww + x; seen[i] = true; queue[tail++] = i; }
-        int minX = il, maxX = ir - 1, minY = it, maxY = ib - 1, filled = tail;
-        boolean edge = false;
-        while (head < tail) {
-            int i = queue[head++];
-            int x = i % ww, y = i / ww;
-            if (x == 0 || y == 0 || x == ww - 1 || y == wh - 1) {
-                // pencere kenarına ulaştıysa ve ekran kenarı değilse kapalı baloncuk değil
-                boolean screenEdge = (x == 0 && wl == 0) || (y == 0 && wt == 0) || (x == ww - 1 && wr == W) || (y == wh - 1 && wb == H);
-                if (!screenEdge) { edge = true; break; }
-            }
-            for (int k = 0; k < 4; k++) {
-                int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
-                if (nx < 0 || ny < 0 || nx >= ww || ny >= wh) continue;
-                int j = ny * ww + nx;
-                if (seen[j]) continue;
-                seen[j] = true;
-                if (dist(px[j], b.bg) > tol) continue;
-                queue[tail++] = j;
-                filled++;
-                if (nx < minX) minX = nx; if (nx > maxX) maxX = nx;
-                if (ny < minY) minY = ny; if (ny > maxY) maxY = ny;
+        // 3) "dolu" pikseller için toplam tablosu (zemin rengi değil ve silinecek yazı değil)
+        final int tol = 60;
+        int sw = ww + 1;
+        int[] integ = new int[sw * (wh + 1)];
+        for (int y = 0; y < wh; y++) {
+            int row = 0;
+            for (int x = 0; x < ww; x++) {
+                int i = y * ww + x;
+                if (text[i] == 0 && dist(px[i], b.bg) > tol) row++;
+                integ[(y + 1) * sw + x + 1] = integ[y * sw + x + 1] + row;
             }
         }
 
-        if (!edge && filled > (ir - il) * (ib - it) * 1.15f) {
-            b.bubble = true;
-            float bw = maxX - minX, bh = maxY - minY;
-            // oval baloncukta köşeler dışarıda kalır: iç kısmı kullan
-            RectF inner = new RectF(wl + minX + bw * 0.14f, wt + minY + bh * 0.13f,
-                wl + maxX - bw * 0.14f, wt + maxY - bh * 0.13f);
-            inner.union(bx);
-            b.area = inner;
-        } else {
-            b.bubble = false;
-            RectF a = new RectF(bx);
-            a.inset(-b.lineH * 0.3f, -b.lineH * 0.25f);
-            b.area = a;
+        int L = il, T = it, R = ir, B = ib;
+        int step = Math.max(2, Math.round(lh / 5f));
+        boolean gl = true, gt = true, gr = true, gb = true;
+        int guard = 0;
+        while ((gl || gt || gr || gb) && guard++ < 2000) {
+            if (gl) { int n = L - step; if (n < 0 || bad(integ, sw, n, T, L, B) > (B - T) * step / 200) gl = false; else L = n; }
+            if (gr) { int n = R + step; if (n > ww || bad(integ, sw, R, T, n, B) > (B - T) * step / 200) gr = false; else R = n; }
+            if (gt) { int n = T - step; if (n < 0 || bad(integ, sw, L, n, R, T) > (R - L) * step / 200) gt = false; else T = n; }
+            if (gb) { int n = B + step; if (n > wh || bad(integ, sw, L, B, R, n) > (R - L) * step / 200) gb = false; else B = n; }
         }
+        RectF a = new RectF(wl + L, wt + T, wl + R, wt + B);
+        a.inset(a.width() * 0.04f, a.height() * 0.04f);
+        a.union(bx);
+        b.area = a;
+        b.bubble = a.width() > bx.width() * 1.15f || a.height() > bx.height() * 1.15f;
+    }
+
+    /** [l,r) x [t,b) içindeki dolu piksel sayısı. */
+    private static int bad(int[] integ, int sw, int l, int t, int r, int b) {
+        return integ[b * sw + r] - integ[t * sw + r] - integ[b * sw + l] + integ[t * sw + l];
     }
 }

@@ -12,15 +12,18 @@ import android.text.TextPaint;
 import android.view.MotionEvent;
 import android.view.View;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Ekranın üstüne çizilen çeviri katmanı: İngilizce satırları baloncuğun zemin rengiyle siler,
- * Türkçesini baloncuğun içine sığdırarak yazar. Baloncuğa dokununca aslı görünür,
- * boş bir yere dokununca katman kapanır.
+ * Türkçesini baloncuğun iç alanına sığdırarak yazar.
+ * Dokunmatik modda (erişilebilirlik kapalıyken) baloncuğa dokununca aslı görünür, boş yere dokununca kapanır.
  */
 final class ResultView extends View {
-    private final List<Block> blocks;
+    private static final Locale TR = new Locale("tr", "TR");
+    private List<Block> blocks;
     private final Runnable onClose;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -31,7 +34,7 @@ final class ResultView extends View {
 
     ResultView(Context c, List<Block> blocks, Runnable onClose) {
         super(c);
-        this.blocks = blocks;
+        this.blocks = new ArrayList<>(blocks);
         this.onClose = onClose;
         dp = c.getResources().getDisplayMetrics().density;
         sp = c.getResources().getDisplayMetrics().scaledDensity;
@@ -39,6 +42,12 @@ final class ResultView extends View {
         fill.setStyle(Paint.Style.FILL);
         outline.setStyle(Paint.Style.STROKE);
         outline.setStrokeWidth(1.5f * dp);
+    }
+
+    /** Önizlemeden son çeviriye geçerken pencereyi kapatmadan içeriği değiştirir. */
+    void setBlocks(List<Block> b) {
+        blocks = new ArrayList<>(b);
+        invalidate();
     }
 
     @Override
@@ -60,7 +69,6 @@ final class ResultView extends View {
             if (b.layout == null) prepare(b);
             if (b.layout == null) continue;
             if (b.showSrc) {
-                // aslı görünsün, sadece yerini belli et
                 outline.setColor(0x99FF4081);
                 c.drawRoundRect(b.rect, 6 * dp, 6 * dp, outline);
                 continue;
@@ -71,12 +79,12 @@ final class ResultView extends View {
             for (RectF ln : b.lines) {
                 RectF r = local(ln);
                 r.inset(-pad, -pad);
-                c.drawRoundRect(r, pad, pad, fill);
+                c.drawRect(r, fill);
             }
-            // 2) Türkçe yazı baloncuğa sığmadıysa arkasına zemin rengi koy
+            // 2) yazı baloncuğa hiç sığmadıysa arkasına zemin rengi koy
             if (b.needBack) {
                 fill.setColor(b.bg);
-                c.drawRoundRect(b.rect, 10 * dp, 10 * dp, fill);
+                c.drawRoundRect(b.rect, 8 * dp, 8 * dp, fill);
             }
             // 3) Türkçeyi yaz
             c.save();
@@ -88,52 +96,52 @@ final class ResultView extends View {
 
     private void prepare(Block b) {
         String text = b.tr == null ? "" : b.tr;
-        RectF base = local(b.area != null ? b.area : b.box);
-        float inner = 3 * dp;
-        float minW = 44 * dp;
-        if (base.width() < minW) base.inset(-(minW - base.width()) / 2f, 0);
-        if (base.height() < 22 * dp) base.inset(0, -(22 * dp - base.height()) / 2f);
+        if (b.upper) text = text.toUpperCase(TR);
+        RectF area = local(b.area != null ? b.area : b.box);
+        float inner = 2 * dp;
+        float minPx = 8 * sp;
+        // orijinal yazıdan büyük olmasın
+        float maxPx = Math.max(minPx, Math.min(30 * sp, b.lineH * 1.2f));
 
-        float good = 11 * sp;
-        RectF chosen = null;
-        float size = 7 * sp;
-        for (int step = 0; step <= 8; step++) {
-            float g = 1f + step * 0.1f;
-            RectF cand = grow(base, g);
-            int w = (int) (cand.width() - 2 * inner), h = (int) (cand.height() - 2 * inner);
-            if (w <= 8 || h <= 8) continue;
-            size = fit(text, w, h);
-            chosen = cand;
-            if (size >= good) break;
+        RectF rect = new RectF(area);
+        int w = Math.max(8, (int) (rect.width() - 2 * inner)), h = Math.max(8, (int) (rect.height() - 2 * inner));
+        float size = fit(text, w, h, minPx, maxPx);
+        boolean ok = fits(text, w, h, size);
+        b.needBack = false;
+        if (!ok) {
+            // en küçük boyutta bile sığmadı: alanı biraz büyüt ve arkasını boya
+            for (int step = 1; step <= 6 && !ok; step++) {
+                RectF cand = grow(area, 1f + step * 0.08f);
+                int w2 = Math.max(8, (int) (cand.width() - 2 * inner)), h2 = Math.max(8, (int) (cand.height() - 2 * inner));
+                float s2 = fit(text, w2, h2, minPx, maxPx);
+                if (fits(text, w2, h2, s2) || step == 6) { rect = cand; w = w2; size = s2; ok = true; }
+            }
+            b.needBack = true;
         }
-        if (chosen == null) chosen = grow(base, 1f);
-        int w = Math.max(8, (int) (chosen.width() - 2 * inner));
 
         TextPaint tp = new TextPaint(measure);
-        tp.setTextSize(Math.max(size, 7 * sp));
+        tp.setTextSize(size);
         tp.setColor(b.fg);
-        // açık yazıya koyu, koyu yazıya açık ince kenar: her zeminde okunur
-        boolean lightText = (Color.red(b.fg) * 299 + Color.green(b.fg) * 587 + Color.blue(b.fg) * 114) / 1000 > 140;
-        if (!b.bubble) tp.setShadowLayer(2.5f * dp, 0, 0, lightText ? 0xCC000000 : 0xCCFFFFFF);
-        StaticLayout lay = make(text, w, tp);
-
-        // sığmadıysa alanı yazıya göre uzat
-        float need = lay.getHeight() + 2 * inner;
-        if (need > chosen.height()) {
-            float extra = (need - chosen.height()) / 2f;
-            chosen.inset(0, -extra);
-            keepInside(chosen);
+        if (!b.bubble) {
+            boolean lightText = (Color.red(b.fg) * 299 + Color.green(b.fg) * 587 + Color.blue(b.fg) * 114) / 1000 > 140;
+            tp.setShadowLayer(2.5f * dp, 0, 0, lightText ? 0xCC000000 : 0xCCFFFFFF);
         }
-        RectF original = local(b.area != null ? b.area : b.box);
-        b.needBack = chosen.width() > original.width() * 1.05f || chosen.height() > original.height() * 1.05f || !b.bubble;
-        b.rect = chosen;
+        StaticLayout lay = make(text, w, tp);
+        float need = lay.getHeight() + 2 * inner;
+        if (need > rect.height()) {
+            rect.inset(0, -(need - rect.height()) / 2f);
+            keepInside(rect);
+            b.needBack = true;
+        }
+        b.rect = rect;
         b.layout = lay;
     }
 
     private RectF grow(RectF r, float g) {
         float cx = r.centerX(), cy = r.centerY();
-        float w = Math.min(r.width() * g, getWidth() > 0 ? getWidth() : r.width() * g);
-        float h = Math.min(r.height() * g, getHeight() > 0 ? getHeight() : r.height() * g);
+        float w = r.width() * g, h = r.height() * g;
+        if (getWidth() > 0) w = Math.min(w, getWidth());
+        if (getHeight() > 0) h = Math.min(h, getHeight());
         RectF o = new RectF(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f);
         keepInside(o);
         return o;
@@ -150,11 +158,12 @@ final class ResultView extends View {
         if (o.bottom > vh) o.offset(0, vh - o.bottom);
     }
 
-    /** Verilen kutuya sığan en büyük yazı boyutu (kelime bölmeden). */
-    private float fit(String text, int w, int h) {
-        float lo = 7 * sp, hi = 30 * sp;
-        if (!fits(text, w, h, lo)) return lo;
-        for (int i = 0; i < 12; i++) {
+    /** Kutuya sığan en büyük yazı boyutu (kelime bölmeden), [minPx, maxPx] arasında. */
+    private float fit(String text, int w, int h, float minPx, float maxPx) {
+        if (!fits(text, w, h, minPx)) return minPx;
+        if (fits(text, w, h, maxPx)) return maxPx;
+        float lo = minPx, hi = maxPx;
+        for (int i = 0; i < 10; i++) {
             float mid = (lo + hi) / 2f;
             if (fits(text, w, h, mid)) lo = mid; else hi = mid;
         }
@@ -170,7 +179,7 @@ final class ResultView extends View {
     private static StaticLayout make(String text, int w, TextPaint tp) {
         return StaticLayout.Builder.obtain(text, 0, text.length(), tp, w)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setLineSpacing(0f, 0.95f)
+            .setLineSpacing(0f, 0.92f)
             .setIncludePad(false)
             .build();
     }

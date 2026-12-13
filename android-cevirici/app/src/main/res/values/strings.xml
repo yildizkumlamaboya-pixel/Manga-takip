@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_desc">Manga Çevirici bu izni üç iş için kullanır: çeviri açıkken sayfayı kaydırabilmen, sayfa kaydırılınca çevirinin gizlenip durunca yenilenmesi ve tarayıcının adres çubuğundan açık bölümün adresini alıp bölümü önceden çevirmek. Başka hiçbir yazıyı okumaz, hiçbir yere göndermez.</string>
+</resources>
