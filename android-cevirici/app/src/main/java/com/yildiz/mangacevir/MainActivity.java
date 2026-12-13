@@ -111,9 +111,15 @@ public class MainActivity extends Activity {
         status(rOverlay, Settings.canDrawOverlays(this), "Verildi", "Gerekli – düğmenin görünmesi için", true);
         status(rAccess, MangaAccess.enabled(this), "Açık – kaydırınca kendiliğinden çevirir",
             "Kapalı – her seferinde düğmeye basman gerekir", true);
-        boolean gem = "gemini".equals(Prefs.engine(this));
-        if (gem) status(rEngine, !Prefs.key(this).isEmpty(), "Gemini", "Gemini anahtarı girilmemiş", false);
-        else status(rEngine, true, "Çevrimdışı", "", false);
+        String eng = Prefs.engine(this);
+        if ("gemini".equals(eng)) {
+            boolean k = !Prefs.key(this).isEmpty();
+            status(rEngine, true, k ? "Gemini (olmazsa Google Çeviri)" : "Google Çeviri (Gemini anahtarı girilmemiş)", "", false);
+        } else if ("google".equals(eng)) {
+            status(rEngine, true, "Google Çeviri", "", false);
+        } else {
+            status(rEngine, true, "Çevrimdışı", "", false);
+        }
 
         boolean run = OverlayService.running;
         startBtn.setText(run ? "DURDUR" : "BAŞLAT");
@@ -128,10 +134,8 @@ public class MainActivity extends Activity {
             return;
         }
         boolean offline = "offline".equals(Prefs.engine(this));
-        if (!offline && Prefs.key(this).isEmpty()) {
-            Toast.makeText(this, "Ayarlar'dan Gemini anahtarını gir ya da Çevrimdışı'nı seç.", Toast.LENGTH_LONG).show();
-            startActivity(new Intent(this, SettingsActivity.class));
-            return;
+        if ("gemini".equals(Prefs.engine(this)) && Prefs.key(this).isEmpty()) {
+            Toast.makeText(this, "Gemini anahtarı yok: Google Çeviri kullanılacak.", Toast.LENGTH_SHORT).show();
         }
         if (offline) {
             ProgressBar bar = new ProgressBar(this);

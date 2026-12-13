@@ -142,6 +142,10 @@ public class OverlayService extends Service {
             }
             self = this;
             running = true;
+            // son çare yedek: çevrimdışı paket Wi-Fi'deyken arka planda insin
+            Thread dl = new Thread(Ceviri::downloadOfflineQuietly, "paket");
+            dl.setPriority(Thread.MIN_PRIORITY);
+            dl.start();
             if (MangaAccess.inst != null) setAuto(true);
             else Toast.makeText(this, "Otomatik çeviri için uygulamadan Erişilebilirlik iznini aç. Şimdilik ÇEVİR'e bastıkça çevirir.", Toast.LENGTH_LONG).show();
         }

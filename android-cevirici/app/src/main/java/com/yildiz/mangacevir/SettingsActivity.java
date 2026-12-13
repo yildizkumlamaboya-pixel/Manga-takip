@@ -25,7 +25,7 @@ import android.widget.Toast;
 public class SettingsActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private Ui ui;
-    private RadioButton rbGemini, rbOffline;
+    private RadioButton rbGemini, rbGoogle, rbOffline;
     private EditText keyEt, modelEt;
     private CheckBox previewCb, prefetchCb;
     private LinearLayout geminiBox;
@@ -56,13 +56,17 @@ public class SettingsActivity extends Activity {
         // çeviri motoru
         LinearLayout c1 = ui.card(root, "Çeviri motoru");
         RadioGroup rg = new RadioGroup(this);
-        rbGemini = ui.radio("Gemini – en kaliteli (internet gerekir)");
+        rbGemini = ui.radio("Gemini – en kaliteli, doğal Türkçe (anahtar gerekir)");
+        rbGoogle = ui.radio("Google Çeviri – ücretsiz, anahtarsız, hızlı");
         rbOffline = ui.radio("Çevrimdışı – internetsiz, daha kaba");
         rbGemini.setId(View.generateViewId());
+        rbGoogle.setId(View.generateViewId());
         rbOffline.setId(View.generateViewId());
         rg.addView(rbGemini);
+        rg.addView(rbGoogle);
         rg.addView(rbOffline);
         c1.addView(rg);
+        c1.addView(ui.text("Gemini çalışmazsa (kota, hata, anahtar yok) beklemeden Google Çeviri'ye, internet yoksa çevrimdışı pakete geçer.", 12, Ui.SUB, false), ui.top(4));
 
         // Gemini
         geminiBox = ui.card(root, "Gemini");
@@ -85,9 +89,9 @@ public class SettingsActivity extends Activity {
         geminiBox.addView(ml, ui.top(12));
         modelEt = ui.edit(Prefs.DEFAULT_MODEL, false);
         geminiBox.addView(modelEt, ui.top(4));
-        previewCb = check("Hızlı önizleme: Gemini cevabı gelene kadar çevrimdışı taslağı göster (çevrimdışı paket inmişse)");
+        previewCb = check("Hızlı önizleme: Gemini cevabı gelene kadar Google Çeviri taslağını göster");
         geminiBox.addView(previewCb, ui.top(10));
-        geminiBox.addView(ui.text("Japonca, Korece, Çince ham sayfaları da çevirir. Gemini çalışmazsa çevrimdışı pakete geçer.", 12, Ui.SUB, false), ui.top(4));
+        geminiBox.addView(ui.text("Japonca, Korece, Çince ham sayfaları da çevirir.", 12, Ui.SUB, false), ui.top(4));
 
         // önceden çeviri
         LinearLayout c3 = ui.card(root, "Bölümü önceden çevir");
@@ -103,7 +107,7 @@ public class SettingsActivity extends Activity {
         modelBtn = ui.button("İndir (yaklaşık 30 MB)", false);
         modelBtn.setOnClickListener(v -> download());
         c4.addView(modelBtn, ui.top(8));
-        c4.addView(ui.text("Latin harfli (İngilizce) yazıları internetsiz çevirir. Hızlı önizleme için de kullanılır.", 12, Ui.SUB, false), ui.top(4));
+        c4.addView(ui.text("İnternet yokken son çare olarak kullanılır. Wi-Fi'deyken kendiliğinden de iner.", 12, Ui.SUB, false), ui.top(4));
 
         // güncelleme
         LinearLayout c5 = ui.card(root, "Uygulama");
@@ -115,9 +119,11 @@ public class SettingsActivity extends Activity {
         setContentView(sv[0]);
 
         loading = true;
-        boolean gem = "gemini".equals(Prefs.engine(this));
+        String eng = Prefs.engine(this);
+        boolean gem = "gemini".equals(eng);
         rbGemini.setChecked(gem);
-        rbOffline.setChecked(!gem);
+        rbGoogle.setChecked("google".equals(eng));
+        rbOffline.setChecked("offline".equals(eng));
         geminiBox.setVisibility(gem ? View.VISIBLE : View.GONE);
         keyEt.setText(Prefs.key(this));
         modelEt.setText(Prefs.p(this).getString("model", ""));
@@ -157,7 +163,7 @@ public class SettingsActivity extends Activity {
     private void save() {
         if (loading || keyEt == null) return;
         Prefs.p(this).edit()
-            .putString("engine", rbOffline.isChecked() ? "offline" : "gemini")
+            .putString("engine", rbOffline.isChecked() ? "offline" : rbGoogle.isChecked() ? "google" : "gemini")
             .putString("key", keyEt.getText().toString().trim())
             .putString("model", modelEt.getText().toString().trim())
             .putBoolean("preview", previewCb.isChecked())

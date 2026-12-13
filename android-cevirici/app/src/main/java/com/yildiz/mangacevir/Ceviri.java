@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.os.SystemClock;
 import android.util.Base64;
 
 import com.google.android.gms.tasks.Tasks;
@@ -29,6 +30,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,6 +40,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /** Ekran görüntüsündeki yazıları bulur, çevirir ve her baloncuğun rengini/iç alanını çıkarır. */
@@ -80,6 +85,15 @@ final class Ceviri {
             offlineOk = r;
             return r;
         } catch (Exception e) { return false; }
+    }
+
+    /** Arka planda, sadece Wi-Fi'deyken paketi indirir (son çare yedek olsun diye). */
+    static void downloadOfflineQuietly() {
+        try {
+            if (offlineReady()) return;
+            Tasks.await(offline().downloadModelIfNeeded(new DownloadConditions.Builder().requireWifi().build()), 15, TimeUnit.MINUTES);
+            offlineOk = true;
+        } catch (Exception ignored) { }
     }
 
     /** Çevrimdışı paketi indirir (arka planda çağır). */
@@ -148,8 +162,10 @@ final class Ceviri {
         List<Block> ocr = ocr(shot, topSkip, exclude);
         for (Block b : ocr) analyze(shot, b);
 
-        boolean gem = "gemini".equals(Prefs.engine(c)) && !Prefs.key(c).isEmpty();
-        Map<String, String> cache = gem ? GEM_CACHE : OFF_CACHE;
+        String eng = Prefs.engine(c);
+        boolean gem = "gemini".equals(eng) && !Prefs.key(c).isEmpty();
+        boolean off = "offline".equals(eng);
+        Map<String, String> cache = gem ? GEM_CACHE : (off ? OFF_CACHE : FREE_CACHE);
 
         // hafızadakileri hemen kullan
         List<Block> known = new ArrayList<>(), unknown = new ArrayList<>();
@@ -178,9 +194,13 @@ final class Ceviri {
 
         if (!gem) {
             if (ocr.isEmpty()) throw new Exception("Ekranda okunabilir yazı bulunamadı.");
-            if (!offlineReady()) throw new Exception("Çevrimdışı dil paketi inmemiş. Uygulamayı açıp \"İndir\"e bas.");
             sink.progress("TR");
-            translateOffline(unknown, OFF_CACHE);
+            if (off) {
+                if (!offlineReady()) throw new Exception("Çevrimdışı dil paketi inmemiş. Ayarlar'dan \"İndir\"e bas.");
+                translateOffline(unknown, OFF_CACHE);
+            } else {
+                translateFree(unknown);
+            }
             List<Block> all = new ArrayList<>(known);
             for (Block b : unknown) if (!b.tr.isEmpty()) all.add(b);
             finish(shot, all);
@@ -188,17 +208,20 @@ final class Ceviri {
             return;
         }
 
-        // Gemini: önce (varsa) hızlı çevrimdışı önizleme
+        // Gemini dinleniyorsa (kota/hata) hiç bekletmeden Google Çeviri
+        boolean down = geminiDown();
+        if (down && ocr.isEmpty()) throw new Exception("Gemini şu an kullanılamıyor; bu sayfada okunabilir Latin harfli yazı yok.");
         List<Block> preview = null;
-        if (Prefs.preview(c) && !unknown.isEmpty() && offlineReady()) {
+        if (!unknown.isEmpty() && (down || Prefs.preview(c))) {
             sink.progress("TR");
             preview = new ArrayList<>(known);
             List<Block> pv = new ArrayList<>();
             for (Block b : unknown) pv.add(b.copy());
-            translateOffline(pv, OFF_CACHE);
+            translateFree(pv);
             for (Block b : pv) if (!b.tr.isEmpty()) preview.add(b);
             finish(shot, preview);
-            sink.show(preview, false, null);
+            sink.show(preview, down, null);
+            if (down) return;
         }
 
         sink.progress("AI");
@@ -210,18 +233,37 @@ final class Ceviri {
             finish(shot, all);
             sink.show(all, true, null);
         } catch (Exception e) {
+            String note = markDown(e);
             if (preview != null) {
-                sink.show(preview, true, "Gemini: " + e.getMessage() + " (çevrimdışı çeviri gösteriliyor)");
-            } else if (!unknown.isEmpty() && offlineReady()) {
-                translateOffline(unknown, OFF_CACHE);
+                sink.show(preview, true, note);
+            } else if (!unknown.isEmpty()) {
+                translateFree(unknown);
                 List<Block> all = new ArrayList<>(known);
                 for (Block b : unknown) if (!b.tr.isEmpty()) all.add(b);
                 finish(shot, all);
-                sink.show(all, true, "Gemini: " + e.getMessage() + " (çevrimdışı çeviri gösteriliyor)");
+                sink.show(all, true, note);
             } else {
                 throw e;
             }
         }
+    }
+
+    // ------------------------------------------------------------------ Gemini dinlenme süresi
+
+    private static volatile long gemDownUntil = 0;
+
+    static boolean geminiDown() { return SystemClock.uptimeMillis() < gemDownUntil; }
+
+    /** Gemini hata verdi: bir süre hiç denenmez, Google Çeviri kullanılır. İlk seferde uyarı metni döner. */
+    private static String markDown(Exception e) {
+        String m = String.valueOf(e.getMessage());
+        long d;
+        if (m.contains("anahtar") || m.contains("bulunamadı")) d = 10 * 60000L;   // ayar hatası
+        else if (m.contains("kota")) d = 60000L;                                  // dakikalık sınır
+        else d = 20000L;                                                          // yoğunluk / bağlantı
+        boolean fresh = !geminiDown();
+        gemDownUntil = SystemClock.uptimeMillis() + d;
+        return fresh ? "Gemini: " + m + " → Google Çeviri ile devam ediliyor" : null;
     }
 
     /** Gemini kararlarını hafızaya yazar, gösterilecek blokları döner. */
@@ -244,31 +286,95 @@ final class Ceviri {
 
     /**
      * Önceden çeviri: bölüm resminden bir parça. Sadece hafızayı doldurur.
-     * Ücretsiz Gemini kotası dolarsa bekleyip tekrar dener.
+     * Gemini çalışmazsa beklemez, Google Çeviri ile doldurur (sonra Gemini düzelince üstüne yazılır).
      */
     static void prefetchSlice(Context c, Bitmap slice) throws Exception {
         List<Block> ocr = ocr(slice, 0, null);
         if (ocr.isEmpty()) return;
-        boolean gem = "gemini".equals(Prefs.engine(c)) && !Prefs.key(c).isEmpty();
-        Map<String, String> cache = gem ? GEM_CACHE : OFF_CACHE;
+        String eng = Prefs.engine(c);
+        boolean gem = "gemini".equals(eng) && !Prefs.key(c).isEmpty();
+        boolean off = "offline".equals(eng);
+        Map<String, String> cache = gem ? GEM_CACHE : (off ? OFF_CACHE : FREE_CACHE);
         List<Block> ask = new ArrayList<>();
         for (Block b : ocr) if (cacheGet(cache, key(b.src)) == null) ask.add(b);
         if (ask.isEmpty()) return;
-        if (!gem) {
+        if (off) {
             if (offlineReady()) translateOffline(ask, OFF_CACHE);
             return;
         }
-        for (int attempt = 0; ; attempt++) {
+        if (gem && !geminiDown()) {
             try {
                 gemini(c, slice, ask, false);
                 record(ask);
                 return;
             } catch (Exception e) {
-                String m = String.valueOf(e.getMessage());
-                boolean busy = m.contains("kota") || m.contains("yoğun");
-                if (!busy || attempt >= 4) throw e;
-                Thread.sleep(15000L * (attempt + 1));
+                markDown(e);
             }
+        }
+        List<Block> free = new ArrayList<>();
+        for (Block b : ask) if (cacheGet(FREE_CACHE, key(b.src)) == null) free.add(b);
+        translateFree(free);
+    }
+
+    // ------------------------------------------------------------------ Google Çeviri (ücretsiz, anahtarsız)
+
+    private static final Map<String, String> FREE_CACHE = lru(1500);
+    private static volatile long googleDownUntil = 0;
+    private static final ExecutorService POOL = Executors.newFixedThreadPool(4);
+
+    /** Google Çeviri ile çevirir; olmazsa çevrimdışı pakete geçer. */
+    private static void translateFree(List<Block> list) throws Exception {
+        List<Future<String>> fs = new ArrayList<>();
+        for (Block b : list) {
+            String hit = cacheGet(FREE_CACHE, key(b.src));
+            if (hit != null) { b.tr = hit; fs.add(null); continue; }
+            final String src = b.src;
+            fs.add(POOL.submit(() -> google(src)));
+        }
+        List<Block> failed = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            Future<String> f = fs.get(i);
+            if (f == null) continue;
+            Block b = list.get(i);
+            try {
+                String r = f.get(15, TimeUnit.SECONDS);
+                b.tr = r == null ? "" : r.trim();
+                if (!b.tr.isEmpty()) cachePut(FREE_CACHE, key(b.src), b.tr);
+                else failed.add(b);
+            } catch (Exception e) {
+                failed.add(b);
+            }
+        }
+        if (!failed.isEmpty()) {
+            if (offlineReady()) translateOffline(failed, OFF_CACHE);
+            else if (failed.size() == list.size()) throw new Exception("Çeviri yapılamadı: internet yok ve çevrimdışı paket inmemiş.");
+        }
+    }
+
+    private static String google(String text) throws Exception {
+        if (SystemClock.uptimeMillis() < googleDownUntil) throw new Exception("Google Çeviri dinleniyor");
+        String q = URLEncoder.encode(sentenceCase(text), "UTF-8");
+        URL u = new URL("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=" + q);
+        HttpURLConnection h = (HttpURLConnection) u.openConnection();
+        try {
+            h.setConnectTimeout(8000);
+            h.setReadTimeout(10000);
+            h.setRequestProperty("User-Agent", PageImages.UA);
+            int code = h.getResponseCode();
+            if (code != 200) {
+                if (code == 429 || code >= 500) googleDownUntil = SystemClock.uptimeMillis() + 60000;
+                throw new Exception("Google Çeviri hatası " + code);
+            }
+            JSONArray a = new JSONArray(readAll(h.getInputStream()));
+            JSONArray segs = a.getJSONArray(0);
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < segs.length(); i++) {
+                JSONArray seg = segs.optJSONArray(i);
+                if (seg != null && !seg.isNull(0)) sb.append(seg.optString(0, ""));
+            }
+            return sb.toString();
+        } finally {
+            h.disconnect();
         }
     }
 
