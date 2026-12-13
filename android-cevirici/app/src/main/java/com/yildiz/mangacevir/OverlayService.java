@@ -317,6 +317,8 @@ public class OverlayService extends Service {
     private void capture(boolean autoMode) {
         Image img = held;
         held = null;
+        // görüntü alındı: düğme hemen geri gelsin (çeviri sürerken de görünsün)
+        if (!autoMode) main.post(() -> { if (bubble != null) bubble.setVisibility(View.VISIBLE); });
         if (img == null) {
             if (!autoMode) main.post(() -> manualDone("Ekran görüntüsü alınamadı. Sayfayı biraz kaydırıp tekrar dene."));
             return;
@@ -502,7 +504,8 @@ public class OverlayService extends Service {
             }
             if (!trusted) {
                 // düğme katmanın üstünde kalsın
-                try { wm.removeView(bubble); wm.addView(bubble, bp); } catch (Exception ignored) { }
+                try { wm.removeViewImmediate(bubble); } catch (Exception ignored) { }
+                ensureBubble();
                 if (!Prefs.p(this).getBoolean("ipucu", false)) {
                     Prefs.p(this).edit().putBoolean("ipucu", true).apply();
                     Toast.makeText(this, "Baloncuğa dokun: aslını gör. Boş yere dokun: kapat.", Toast.LENGTH_LONG).show();
@@ -560,7 +563,33 @@ public class OverlayService extends Service {
         bubble.setOnTouchListener(new Drag());
         updateBubbleLook();
         wm.addView(bubble, bp);
+        main.postDelayed(watchdog, 1000);
     }
+
+    private long hiddenAt = 0, manualAt = 0;
+
+    /** Düğme pencereden düştüyse geri ekler, uzun süre gizli kaldıysa gösterir. */
+    private void ensureBubble() {
+        if (bubble == null || bp == null) return;
+        if (!bubble.isAttachedToWindow() && bubble.getParent() == null) {
+            try { wm.addView(bubble, bp); } catch (Exception e) {
+                try { wm.removeViewImmediate(bubble); } catch (Exception ignored) { }
+                try { wm.addView(bubble, bp); } catch (Exception ignored) { }
+            }
+        }
+        long now = SystemClock.uptimeMillis();
+        if (bubble.getVisibility() != View.VISIBLE && now - hiddenAt > 1200) bubble.setVisibility(View.VISIBLE);
+        // elle çeviri 90 sn'den uzun sürdüyse kilidi aç
+        if (manualBusy && now - manualAt > 90000) { manualBusy = false; updateBubbleLook(); }
+    }
+
+    private final Runnable watchdog = new Runnable() {
+        @Override public void run() {
+            if (bubble == null) return;
+            ensureBubble();
+            main.postDelayed(this, 1000);
+        }
+    };
 
     private void updateBubbleLook() {
         if (bubble == null) return;
@@ -579,7 +608,7 @@ public class OverlayService extends Service {
         }
         bubble.setBackground(d);
         // otomatik modda düğme yarı saydam: okumayı engellemesin
-        bubble.setAlpha(auto ? 0.6f : 1f);
+        bubble.setAlpha(auto ? 0.8f : 1f);
     }
 
     private void setAuto(boolean on) {
@@ -606,6 +635,8 @@ public class OverlayService extends Service {
         if (result != null) { removeResult(); return; }
         if (manualBusy) return;
         manualBusy = true;
+        manualAt = SystemClock.uptimeMillis();
+        hiddenAt = manualAt;
         bubble.setText("…");
         updateBubbleLook();
         // düğme ekran görüntüsüne girmesin
@@ -685,8 +716,9 @@ public class OverlayService extends Service {
         Prefetcher.cancel();
         auto = false;
         removeResult();
+        main.removeCallbacks(watchdog);
         if (bubble != null) {
-            try { wm.removeView(bubble); } catch (Exception ignored) { }
+            try { wm.removeViewImmediate(bubble); } catch (Exception ignored) { }
             bubble = null;
         }
         try { if (vd != null) vd.release(); } catch (Exception ignored) { }
