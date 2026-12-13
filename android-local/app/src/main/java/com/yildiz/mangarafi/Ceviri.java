@@ -269,6 +269,14 @@ final class Ceviri {
             list.add(b);
         }
         merge(list);
+        // Türkçe yazılar çevrilmez, olduğu gibi kalır
+        int trN = 0, allN = list.size();
+        for (java.util.Iterator<Block> it = list.iterator(); it.hasNext(); ) {
+            if (turkish(it.next().src)) { it.remove(); trN++; }
+        }
+        int[] st = STATS.get();
+        st[0] = trN;
+        st[1] = allN;
         for (Block b : list) b.upper = mostlyUpper(b.src);
         return list;
     }
@@ -593,6 +601,7 @@ final class Ceviri {
         final Bitmap bmp;
         final int offY;
         List<Block> blocks = new ArrayList<>();
+        int trCount, allCount; // bu parçada okunan Türkçe / toplam yazı
         Window(Bitmap bmp, int offY) { this.bmp = bmp; this.offY = offY; }
     }
 
@@ -614,6 +623,8 @@ final class Ceviri {
     static String translateWindows(Context c, List<Window> wins) throws Exception {
         for (Window w : wins) {
             w.blocks = ocr(w.bmp, 0, null);
+            w.trCount = STATS.get()[0];
+            w.allCount = STATS.get()[1];
             for (Block b : w.blocks) analyze(w.bmp, b);
         }
         String eng = TrPrefs.engine(c);
@@ -787,6 +798,45 @@ final class Ceviri {
             int guard = 0;
             while (b.mergeInto != null && b.mergeInto.mergeInto != null && guard++ < 10) b.mergeInto = b.mergeInto.mergeInto;
             if (b.mergeInto == b) b.mergeInto = null;
+        }
+    }
+
+    // ------------------------------------------------------------------ Türkçe yazıya dokunma
+
+    private static com.google.mlkit.nl.languageid.LanguageIdentifier langId;
+
+    private static synchronized com.google.mlkit.nl.languageid.LanguageIdentifier langId() {
+        if (langId == null) langId = com.google.mlkit.nl.languageid.LanguageIdentification.getClient();
+        return langId;
+    }
+
+    /** Son okumada (bu iş parçacığında): [Türkçe yazı sayısı, toplam yazı sayısı] */
+    static final ThreadLocal<int[]> STATS = ThreadLocal.withInitial(() -> new int[2]);
+
+    /** Sadece okur (çevirmez): [Türkçe yazı, toplam yazı] */
+    static int[] languageStats(Bitmap bmp) throws Exception {
+        ocr(bmp, 0, null);
+        int[] st = STATS.get();
+        return new int[]{st[0], st[1]};
+    }
+
+    /** Yazı zaten Türkçe mi? (ğ, ş, ı gibi harfler + telefondaki dil tanıma) */
+    static boolean turkish(String s) {
+        int strong = 0, letters = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (Character.isLetter(ch)) letters++;
+            if ("ğĞşŞıİ".indexOf(ch) >= 0) strong++;
+        }
+        if (strong >= 2) return true;
+        if (letters < 6) return strong >= 1;
+        try {
+            String l = Tasks.await(langId().identifyLanguage(s.toLowerCase(Locale.ROOT)), 5, TimeUnit.SECONDS);
+            if ("tr".equals(l)) return true;
+            if ("und".equals(l)) return strong >= 1;
+            return false;
+        } catch (Exception e) {
+            return strong >= 1;
         }
     }
 }

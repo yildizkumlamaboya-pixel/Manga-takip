@@ -174,7 +174,10 @@ final class Ceviri {
         long t0 = SystemClock.uptimeMillis();
         List<Block> ocr = ocr(shot, topSkip, exclude);
         for (Block b : ocr) analyze(shot, b);
-        Kayit.add("Okuma: " + ocr.size() + " yazı (" + (SystemClock.uptimeMillis() - t0) + " ms)");
+        int trSeen = STATS.get()[0];
+        Kayit.add("Okuma: " + ocr.size() + " yazı" + (trSeen > 0 ? " (+" + trSeen + " Türkçe, dokunulmadı)" : "") + " (" + (SystemClock.uptimeMillis() - t0) + " ms)");
+        // Türkçe sayfa: hiçbir şey yapma
+        if (ocr.isEmpty() && trSeen > 0) { sink.show(new ArrayList<>(), true, null); return; }
 
         String eng = Prefs.engine(c);
         boolean gem = "gemini".equals(eng) && !Prefs.key(c).isEmpty();
@@ -454,6 +457,14 @@ final class Ceviri {
             list.add(b);
         }
         merge(list);
+        // Türkçe yazılar çevrilmez, olduğu gibi kalır
+        int trN = 0, allN = list.size();
+        for (java.util.Iterator<Block> it = list.iterator(); it.hasNext(); ) {
+            if (turkish(it.next().src)) { it.remove(); trN++; }
+        }
+        int[] st = STATS.get();
+        st[0] = trN;
+        st[1] = allN;
         for (Block b : list) b.upper = mostlyUpper(b.src);
         return list;
     }
@@ -883,5 +894,37 @@ final class Ceviri {
     /** [l,r) x [t,b) içindeki dolu piksel sayısı. */
     private static int bad(int[] integ, int sw, int l, int t, int r, int b) {
         return integ[b * sw + r] - integ[t * sw + r] - integ[b * sw + l] + integ[t * sw + l];
+    }
+
+    // ------------------------------------------------------------------ Türkçe yazıya dokunma
+
+    private static com.google.mlkit.nl.languageid.LanguageIdentifier langId;
+
+    private static synchronized com.google.mlkit.nl.languageid.LanguageIdentifier langId() {
+        if (langId == null) langId = com.google.mlkit.nl.languageid.LanguageIdentification.getClient();
+        return langId;
+    }
+
+    /** Son okumada (bu iş parçacığında): [Türkçe yazı sayısı, toplam yazı sayısı] */
+    static final ThreadLocal<int[]> STATS = ThreadLocal.withInitial(() -> new int[2]);
+
+    /** Yazı zaten Türkçe mi? (ğ, ş, ı gibi harfler + telefondaki dil tanıma) */
+    static boolean turkish(String s) {
+        int strong = 0, letters = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (Character.isLetter(ch)) letters++;
+            if ("ğĞşŞıİ".indexOf(ch) >= 0) strong++;
+        }
+        if (strong >= 2) return true;
+        if (letters < 6) return strong >= 1;
+        try {
+            String l = Tasks.await(langId().identifyLanguage(s.toLowerCase(Locale.ROOT)), 5, TimeUnit.SECONDS);
+            if ("tr".equals(l)) return true;
+            if ("und".equals(l)) return strong >= 1;
+            return false;
+        } catch (Exception e) {
+            return strong >= 1;
+        }
     }
 }

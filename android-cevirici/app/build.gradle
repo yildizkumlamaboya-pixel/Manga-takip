@@ -43,4 +43,6 @@ dependencies {
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     // İnternetsiz İngilizce → Türkçe çeviri
     implementation 'com.google.mlkit:translate:17.0.3'
+    // Yazının dili (Türkçe sayfalar çevrilmesin)
+    implementation 'com.google.mlkit:language-id:17.0.6'
 }

@@ -73,7 +73,9 @@ final class Tercume {
     static boolean isDone(File dir) {
         try {
             File f = new File(dir, "tr.json");
-            return f.isFile() && new JSONObject(Offline.readFile(f)).optBoolean("done", false);
+            if (!f.isFile()) return false;
+            JSONObject o = new JSONObject(Offline.readFile(f));
+            return o.optBoolean("done", false) && o.has("lang"); // dili kontrol edilmemiş eski çeviriler yeniden bakılır
         } catch (Exception e) { return false; }
     }
 
@@ -161,6 +163,19 @@ final class Tercume {
         JSONObject tr = trF.isFile() ? new JSONObject(Offline.readFile(trF)) : new JSONObject();
         JSONObject pages = tr.optJSONObject("pages");
         if (pages == null) pages = new JSONObject();
+        // Bölüm zaten Türkçe mi? (sadece ilk sayfalar okunur, çeviri yapılmaz, kota harcanmaz)
+        if (!tr.has("lang")) {
+            if (chapterTurkish(dir, urls)) {
+                clear(dir);
+                JSONObject t = new JSONObject().put("v", 2).put("lang", "tr").put("done", true).put("pages", new JSONObject());
+                write(trF, t.toString());
+                Kayit.add("Bölüm " + dir.getName() + " zaten Türkçe: çevrilmedi");
+                return;
+            }
+            tr.put("lang", "other");
+            tr.put("v", 2);
+            if (tr.optBoolean("done", false)) { write(trF, tr.toString()); return; } // önceden çevrilmiş yabancı bölüm
+        }
         Set<String> engines = new LinkedHashSet<>();
         if (tr.optString("engine", "").length() > 0) engines.addAll(Arrays.asList(tr.optString("engine").split(",")));
 
@@ -245,6 +260,42 @@ final class Tercume {
         }
         finishChapter(trF, tr, pages, engines);
         Kayit.add("Bölüm " + dir.getName() + " çevrildi (" + join(engines) + ")");
+    }
+
+    /** Bölümün ilk sayfalarındaki yazıların çoğu Türkçe mi? */
+    private static boolean chapterTurkish(File dir, JSONArray urls) {
+        int trN = 0, all = 0;
+        for (int i = 0; i < urls.length() && i < 6; i++) {
+            try {
+                String u = urls.optString(i);
+                File f = new File(dir, u.substring(u.lastIndexOf('/') + 1));
+                if (!f.isFile()) continue;
+                BitmapFactory.Options bo = new BitmapFactory.Options();
+                bo.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(f.getPath(), bo);
+                if (bo.outWidth < 100 || bo.outHeight < 100) continue;
+                Img im = new Img();
+                im.file = f;
+                im.scale = bo.outWidth > 1600 ? 2 : 1;
+                im.W = bo.outWidth / im.scale;
+                im.H = bo.outHeight / im.scale;
+                Bitmap bm = region(im, 0, Math.min(im.H, Math.max(Math.round(im.W * 2.5f), 1800)), false);
+                try {
+                    int[] st = Ceviri.languageStats(bm);
+                    trN += st[0];
+                    all += st[1];
+                } finally {
+                    bm.recycle();
+                }
+                if (all >= 8) break; // yeterince yazı görüldü
+            } catch (Exception ignored) { }
+        }
+        return all >= 2 && trN * 10 >= all * 6; // yazıların %60'ı Türkçe
+    }
+
+    private static void clear(File dir) {
+        File[] fs = dir.listFiles();
+        if (fs != null) for (File f : fs) if (f.getName().startsWith("t_")) f.delete();
     }
 
     private static void finishChapter(File trF, JSONObject tr, JSONObject pages, Set<String> engines) throws Exception {
