@@ -103,7 +103,8 @@ final class Tercume {
             File f = new File(dir, "tr.json");
             if (!f.isFile()) return false;
             JSONObject o = new JSONObject(Offline.readFile(f));
-            return o.optBoolean("done", false) && o.has("lang"); // dili kontrol edilmemiş eski çeviriler yeniden bakılır
+            // dili / yazı türü kontrol edilmemiş eski çeviriler yeniden bakılır
+            return o.optBoolean("done", false) && o.has("lang") && ("tr".equals(o.optString("lang")) || o.has("script"));
         } catch (Exception e) { return false; }
     }
 
@@ -202,9 +203,25 @@ final class Tercume {
             }
             tr.put("lang", "other");
             tr.put("v", 2);
-            if (tr.optBoolean("done", false)) { write(trF, tr.toString()); return; } // önceden çevrilmiş yabancı bölüm
+            write(trF, tr.toString());
         }
+        // Yazı türü: Latin harfli mi, Japonca/Korece/Çince mi? (ham bölümler için doğru okuyucu)
+        boolean redo = false;
+        if (!tr.has("script")) {
+            String sc = chapterScript(dir, urls);
+            tr.put("script", sc);
+            if (!"latin".equals(sc) && tr.optBoolean("done", false)) {
+                // eskiden yazısı okunamadığı için boş geçilen ham bölüm: baştan çevir
+                redo = true;
+                tr.put("done", false);
+            }
+            write(trF, tr.toString());
+            if (!"latin".equals(sc)) Kayit.add("Bölüm " + dir.getName() + ": " + scriptName(sc) + " ham bölüm");
+        }
+        String script = tr.optString("script", "latin");
         boolean upgrade = tr.optBoolean("done", false) && needsUpgrade(c, tr);
+        if (tr.optBoolean("done", false) && !upgrade) return;
+        upgrade = upgrade || redo;
         if (upgrade) {
             tr.put("upgradeTried", System.currentTimeMillis());
             write(trF, tr.toString());
@@ -261,7 +278,7 @@ final class Tercume {
             Img im = imgs.get(p.img);
             Bitmap bm = region(im, p.wTop, p.wBot, false);
             try {
-                for (Block b : Ceviri.readWindow(bm, p.wTop)) {
+                for (Block b : Ceviri.readWindow(bm, p.wTop, script)) {
                     float cy = b.box.centerY();
                     if (cy >= p.top && cy < p.bot) im.blocks.add(b);
                 }
@@ -309,6 +326,44 @@ final class Tercume {
             File f = new File(dir, "tr.json");
             return f.isFile() && needsUpgrade(c, new JSONObject(Offline.readFile(f)));
         } catch (Exception e) { return false; }
+    }
+
+    /** Bölümün ilk sayfalarına bakıp yazı türünü bulur (çoğunluk). */
+    private static String chapterScript(File dir, JSONArray urls) {
+        java.util.Map<String, Integer> votes = new java.util.HashMap<>();
+        for (int i = 0; i < urls.length() && i < 4; i++) {
+            try {
+                String u = urls.optString(i);
+                File f = new File(dir, u.substring(u.lastIndexOf('/') + 1));
+                if (!f.isFile()) continue;
+                BitmapFactory.Options bo = new BitmapFactory.Options();
+                bo.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(f.getPath(), bo);
+                if (bo.outWidth < 100 || bo.outHeight < 100) continue;
+                Img im = new Img();
+                im.file = f;
+                im.scale = bo.outWidth > 1600 ? 2 : 1;
+                im.W = bo.outWidth / im.scale;
+                im.H = bo.outHeight / im.scale;
+                Bitmap bm = region(im, 0, Math.min(im.H, Math.max(Math.round(im.W * 2.5f), 1800)), false);
+                try {
+                    String sc = Ceviri.detectScript(bm);
+                    votes.put(sc, votes.getOrDefault(sc, 0) + 1);
+                } finally {
+                    bm.recycle();
+                }
+            } catch (Exception ignored) { }
+        }
+        String best = "latin";
+        int bn = 0;
+        for (java.util.Map.Entry<String, Integer> e : votes.entrySet()) {
+            if (e.getValue() > bn || (e.getValue() == bn && !"latin".equals(e.getKey()))) { best = e.getKey(); bn = e.getValue(); }
+        }
+        return best;
+    }
+
+    static String scriptName(String sc) {
+        return "ja".equals(sc) ? "Japonca" : "ko".equals(sc) ? "Korece" : "zh".equals(sc) ? "Çince" : "Latin";
     }
 
     /** Bölümün ilk sayfalarındaki yazıların çoğu Türkçe mi? */

@@ -59,9 +59,44 @@ final class Ceviri {
     private static Translator offline;
     private static volatile Boolean offlineOk;
 
-    private static synchronized TextRecognizer recognizer() {
-        if (recognizer == null) recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-        return recognizer;
+    private static synchronized TextRecognizer recognizer() { return recognizer("latin"); }
+
+    private static final Map<String, TextRecognizer> RECS = new HashMap<>();
+
+    /** Yazı okuyucu: "latin", "ja" (Japonca), "ko" (Korece), "zh" (Çince). */
+    private static synchronized TextRecognizer recognizer(String script) {
+        TextRecognizer r = RECS.get(script);
+        if (r != null) return r;
+        switch (script) {
+            case "ja": r = TextRecognition.getClient(new com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions.Builder().build()); break;
+            case "ko": r = TextRecognition.getClient(new com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions.Builder().build()); break;
+            case "zh": r = TextRecognition.getClient(new com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions.Builder().build()); break;
+            default: r = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS); break;
+        }
+        RECS.put(script, r);
+        return r;
+    }
+
+    /** Sayfadaki yazı Japonca, Korece, Çince mi yoksa Latin harfli mi? */
+    static String detectScript(Bitmap bmp) {
+        try {
+            InputImage in = InputImage.fromBitmap(bmp, 0);
+            String ja = Tasks.await(recognizer("ja").process(in), 30, TimeUnit.SECONDS).getText();
+            String ko = Tasks.await(recognizer("ko").process(in), 30, TimeUnit.SECONDS).getText();
+            int kana = 0, han = 0, hangul = 0;
+            for (int i = 0; i < ja.length(); i++) {
+                Character.UnicodeScript s = Character.UnicodeScript.of(ja.charAt(i));
+                if (s == Character.UnicodeScript.HIRAGANA || s == Character.UnicodeScript.KATAKANA) kana++;
+                else if (s == Character.UnicodeScript.HAN) han++;
+            }
+            for (int i = 0; i < ko.length(); i++) {
+                if (Character.UnicodeScript.of(ko.charAt(i)) == Character.UnicodeScript.HANGUL) hangul++;
+            }
+            if (hangul >= 6 && hangul > kana + han / 2) return "ko";
+            if (kana >= 4) return "ja";
+            if (han >= 8) return "zh";
+        } catch (Exception ignored) { }
+        return "latin";
     }
 
     private static synchronized Translator offline() {
@@ -117,7 +152,7 @@ final class Ceviri {
     private static final Map<String, String> OFF_CACHE = lru(1500);
 
     static String key(String src) {
-        return src.toUpperCase(Locale.ENGLISH).replaceAll("[^A-Z0-9]+", " ").trim();
+        return src.toUpperCase(Locale.ENGLISH).replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
     }
 
     private static String cacheGet(Map<String, String> m, String k) { synchronized (m) { return m.get(k); } }
@@ -247,7 +282,11 @@ final class Ceviri {
     // ------------------------------------------------------------------ yazı okuma
 
     private static List<Block> ocr(Bitmap shot, int topSkip, Rect exclude) throws Exception {
-        Text t = Tasks.await(recognizer().process(InputImage.fromBitmap(shot, 0)), 30, TimeUnit.SECONDS);
+        return ocr(shot, topSkip, exclude, "latin");
+    }
+
+    private static List<Block> ocr(Bitmap shot, int topSkip, Rect exclude, String script) throws Exception {
+        Text t = Tasks.await(recognizer(script).process(InputImage.fromBitmap(shot, 0)), 30, TimeUnit.SECONDS);
         List<Block> list = new ArrayList<>();
         for (Text.TextBlock tb : t.getTextBlocks()) {
             Rect bb = tb.getBoundingBox();
@@ -262,7 +301,7 @@ final class Ceviri {
                 Rect lb = ln.getBoundingBox();
                 if (lb == null) continue;
                 b.lines.add(new RectF(lb));
-                sum += lb.height(); n++;
+                sum += lb.width() >= lb.height() * 0.8f ? lb.height() : lb.width(); n++; // dikey yazıda genişlik
             }
             if (b.lines.isEmpty()) b.lines.add(new RectF(bb));
             b.lineH = n > 0 ? sum / n : bb.height();
@@ -843,8 +882,8 @@ final class Ceviri {
     // ------------------------------------------------------------------ bölüm: önce oku, sonra tek istekte çevir
 
     /** Bir parçayı okur ve ölçer (çevirmez). Koordinatlar tam resim pikselidir. */
-    static List<Block> readWindow(Bitmap bmp, int offY) throws Exception {
-        List<Block> bs = ocr(bmp, 0, null);
+    static List<Block> readWindow(Bitmap bmp, int offY, String script) throws Exception {
+        List<Block> bs = ocr(bmp, 0, null, script == null ? "latin" : script);
         for (Block b : bs) {
             analyze(bmp, b);
             b.box.offset(0, offY);
@@ -867,6 +906,7 @@ final class Ceviri {
 
     private static final String TEXT_PROMPT =
         "You are the lead translator of a top Turkish manga/manhwa/manhua scanlation team.\n"
+      + "The source language may be English, Japanese, Korean, Chinese or another language.\n"
       + "Below is ALL the text of ONE comic chapter in reading order, extracted by OCR. Each line is: id<TAB>text. "
       + "'=== PAGE n ===' marks page changes. OCR may contain recognition errors and may split one bubble into several lines: "
       + "use the story context to understand what is really meant.\n"
