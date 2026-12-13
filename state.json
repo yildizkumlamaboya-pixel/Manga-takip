@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:16Z",
+  "phoneAt": "2026-12-13T13:23:19Z",
   "news": [
    [
     399,
@@ -1959,7 +1959,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:53Z",
+  "phoneAt": "2026-12-13T13:23:17Z",
   "news": [
    [
     78,
@@ -2285,7 +2285,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:54Z",
+  "phoneAt": "2026-12-13T13:23:17Z",
   "news": [
    [
     72,
@@ -3075,7 +3075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:16Z",
+  "phoneAt": "2026-12-13T13:23:20Z",
   "news": [
    [
     185,
@@ -3481,7 +3481,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:13Z",
+  "phoneAt": "2026-12-13T13:23:17Z",
   "news": [
    [
     88,
@@ -3819,7 +3819,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:14Z"
+  "phoneAt": "2026-12-13T13:23:18Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4123,7 +4123,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:15Z"
+  "phoneAt": "2026-12-13T13:23:20Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -5527,7 +5527,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:54Z",
+  "phoneAt": "2026-12-13T13:23:18Z",
   "news": [
    [
     348,
@@ -6101,7 +6101,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:16Z",
+  "phoneAt": "2026-12-13T13:23:21Z",
   "news": [
    [
     131,
@@ -7039,7 +7039,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:56Z"
+  "phoneAt": "2026-12-13T13:23:19Z"
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -7650,7 +7650,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found."
+  "phoneError": "failed to connect to merlintoon.com\/195.175.254.2 (port 443) from \/10.165.20.107 (port 55070) after 20000ms"
  },
  "https:\/\/merlintoon.com\/seri\/reenkarne-olcunu": {
   "title": "Reenkarne Ölçünü - Standard of Reincarnation",
@@ -9397,7 +9397,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:57Z",
+  "phoneAt": "2026-12-13T13:23:21Z",
   "news": [
    [
     231,
@@ -10475,7 +10475,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:17Z",
+  "phoneAt": "2026-12-13T13:23:23Z",
   "news": [
    [
     256,
@@ -11121,7 +11121,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:19Z",
+  "phoneAt": "2026-12-13T13:23:25Z",
   "news": [
    [
     149,
@@ -11431,7 +11431,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:19Z",
+  "phoneAt": "2026-12-13T13:23:25Z",
   "news": [
    [
     70,
@@ -11689,7 +11689,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T13:10:18Z"
+  "phoneAt": "2026-12-13T13:23:26Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -12429,7 +12429,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:45:58Z",
+  "phoneAt": "2026-12-13T13:23:22Z",
   "news": [
    [
     182,
@@ -13487,7 +13487,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:46:00Z"
+  "phoneAt": "2026-12-13T13:23:27Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17291,7 +17291,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T08:46:00Z",
+  "phoneAt": "2026-12-13T13:23:26Z",
   "news": [
    [
     948,
