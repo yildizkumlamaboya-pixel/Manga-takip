@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:20:24Z",
+  "phoneAt": "2026-12-13T18:35:11Z",
   "news": [
    [
     399,
@@ -3075,7 +3075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:20:24Z",
+  "phoneAt": "2026-12-13T18:35:11Z",
   "news": [
    [
     185,
@@ -3122,9 +3122,13 @@
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
   "cover": "https:\/\/cdn.toontaku.com\/manga\/68d108a0434e6\/thumbnail\/2025-05-31-03-07-46-1748704066230.jpg",
-  "latest": 88,
+  "latest": 89,
   "first": 80,
   "chapters": [
+   [
+    89,
+    "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi\/bolum\/89"
+   ],
    [
     88,
     "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi\/bolum\/88"
@@ -3481,8 +3485,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:20:22Z",
+  "phoneAt": "2026-12-13T18:35:09Z",
   "news": [
+   [
+    89,
+    "2026-12-13T18:35:09Z"
+   ],
    [
     88,
     "2026-12-01T08:05:23Z"
@@ -3819,7 +3827,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:20:23Z"
+  "phoneAt": "2026-12-13T18:35:10Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4123,7 +4131,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:20:24Z"
+  "phoneAt": "2026-12-13T18:35:11Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -6101,7 +6109,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:20:25Z",
+  "phoneAt": "2026-12-13T18:35:12Z",
   "news": [
    [
     131,
@@ -10475,7 +10483,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:20:26Z",
+  "phoneAt": "2026-12-13T18:35:13Z",
   "news": [
    [
     256,
@@ -11121,7 +11129,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:07:21Z",
+  "phoneAt": "2026-12-13T18:35:14Z",
   "news": [
    [
     149,
@@ -11431,7 +11439,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:07:21Z",
+  "phoneAt": "2026-12-13T18:35:15Z",
   "news": [
    [
     70,
@@ -11689,7 +11697,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-13T18:20:27Z"
+  "phoneAt": "2026-12-13T18:35:15Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
