@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:01Z",
+  "phoneAt": "2026-12-14T16:19:54Z",
   "news": [
    [
     399,
@@ -3075,7 +3075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:01Z",
+  "phoneAt": "2026-12-14T16:19:54Z",
   "news": [
    [
     185,
@@ -3421,7 +3421,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:00Z"
+  "phoneAt": "2026-12-14T16:19:53Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -3789,7 +3789,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:04:59Z",
+  "phoneAt": "2026-12-14T16:19:52Z",
   "news": [
    [
     89,
@@ -5553,7 +5553,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:01Z"
+  "phoneAt": "2026-12-14T16:19:54Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -7009,7 +7009,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:02Z",
+  "phoneAt": "2026-12-14T16:19:55Z",
   "news": [
    [
     131,
@@ -7858,7 +7858,7 @@
     "2026-10-15T16:37:07Z"
    ]
   ],
-  "phoneError": "failed to connect to merlintoon.com\/195.175.254.2 (port 443) from \/192.168.1.4 (port 52946) after 20000ms"
+  "phoneError": "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found."
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -8469,7 +8469,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "failed to connect to merlintoon.com\/195.175.254.2 (port 443) from \/192.168.1.4 (port 52940) after 20000ms"
+  "phoneError": "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found."
  },
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
@@ -10483,7 +10483,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:03Z",
+  "phoneAt": "2026-12-14T16:19:57Z",
   "news": [
    [
     256,
@@ -11133,7 +11133,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:06Z",
+  "phoneAt": "2026-12-14T16:20:00Z",
   "news": [
    [
     150,
@@ -11451,7 +11451,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:09Z",
+  "phoneAt": "2026-12-14T16:20:03Z",
   "news": [
    [
     71,
@@ -12487,7 +12487,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:11Z"
+  "phoneAt": "2026-12-14T16:20:04Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -17982,7 +17982,7 @@
   "errorSince": "2026-11-11T18:46:22.756Z",
   "via": "phone",
   "phoneAt": "2026-11-11T15:43:53Z",
-  "phoneError": "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found."
+  "phoneError": "failed to connect to mangaruhu.com\/195.175.254.2 (port 443) from \/192.168.1.4 (port 42402) after 20000ms"
  },
  "https:\/\/manhuaplus.com\/manga\/demon-magic-emperor01": {
   "title": "Magic Emperor",
@@ -21794,6 +21794,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:05:13Z"
+  "phoneAt": "2026-12-14T16:20:07Z"
  }
 }
