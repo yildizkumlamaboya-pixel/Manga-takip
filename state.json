@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:19:54Z",
+  "phoneAt": "2026-12-14T16:34:59Z",
   "news": [
    [
     399,
@@ -3075,7 +3075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:19:54Z",
+  "phoneAt": "2026-12-14T16:34:59Z",
   "news": [
    [
     185,
@@ -3421,7 +3421,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:19:53Z"
+  "phoneAt": "2026-12-14T16:34:57Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -3789,7 +3789,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:19:52Z",
+  "phoneAt": "2026-12-14T16:34:56Z",
   "news": [
    [
     89,
@@ -5553,7 +5553,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:19:54Z"
+  "phoneAt": "2026-12-14T16:34:58Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -7009,7 +7009,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:19:55Z",
+  "phoneAt": "2026-12-14T16:34:59Z",
   "news": [
    [
     131,
@@ -10483,7 +10483,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:19:57Z",
+  "phoneAt": "2026-12-14T16:35:11Z",
   "news": [
    [
     256,
@@ -11133,7 +11133,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:20:00Z",
+  "phoneAt": "2026-12-14T16:35:13Z",
   "news": [
    [
     150,
@@ -11451,7 +11451,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:20:03Z",
+  "phoneAt": "2026-12-14T16:35:13Z",
   "news": [
    [
     71,
@@ -12487,7 +12487,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:20:04Z"
+  "phoneAt": "2026-12-14T16:35:12Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -17982,7 +17982,7 @@
   "errorSince": "2026-11-11T18:46:22.756Z",
   "via": "phone",
   "phoneAt": "2026-11-11T15:43:53Z",
-  "phoneError": "failed to connect to mangaruhu.com\/195.175.254.2 (port 443) from \/192.168.1.4 (port 42402) after 20000ms"
+  "phoneError": "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found."
  },
  "https:\/\/manhuaplus.com\/manga\/demon-magic-emperor01": {
   "title": "Magic Emperor",
@@ -21794,6 +21794,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T16:20:07Z"
+  "phoneAt": "2026-12-14T16:35:14Z"
  }
 }
