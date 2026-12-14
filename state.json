@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:19:59Z",
+  "phoneAt": "2026-12-14T04:34:43Z",
   "news": [
    [
     399,
@@ -1958,7 +1958,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-14T04:34:39Z",
   "news": [
    [
     78,
@@ -2283,7 +2284,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-14T04:34:40Z",
   "news": [
    [
     72,
@@ -3073,7 +3075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:19:59Z",
+  "phoneAt": "2026-12-14T04:34:43Z",
   "news": [
    [
     185,
@@ -3419,7 +3421,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:19:57Z"
+  "phoneAt": "2026-12-14T04:34:41Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -4822,7 +4824,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-14T04:34:40Z",
   "news": [
    [
     348,
@@ -5144,7 +5147,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:19:58Z"
+  "phoneAt": "2026-12-14T04:34:43Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -5512,7 +5515,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:19:57Z",
+  "phoneAt": "2026-12-14T04:34:40Z",
   "news": [
    [
     89,
@@ -6449,7 +6452,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct"
+  "via": "phone",
+  "phoneAt": "2026-12-14T04:34:42Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -7005,7 +7009,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:19:59Z",
+  "phoneAt": "2026-12-14T04:34:44Z",
   "news": [
    [
     131,
@@ -9509,7 +9513,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:20:00Z",
+  "phoneAt": "2026-12-14T04:34:44Z",
   "news": [
    [
     256,
@@ -10482,7 +10486,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-14T04:34:44Z",
   "news": [
    [
     231,
@@ -11124,7 +11129,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:20:03Z",
+  "phoneAt": "2026-12-14T04:34:47Z",
   "news": [
    [
     149,
@@ -11434,7 +11439,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:20:03Z",
+  "phoneAt": "2026-12-14T04:34:47Z",
   "news": [
    [
     70,
@@ -11457,9 +11462,13 @@
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
   "cover": "https:\/\/c3.skycdn.online\/golge\/series-thumbnail\/1791259400_6dc4fd8d94c32bde1371842e50930cf4.webp?w=1024&q=85",
-  "latest": 182,
+  "latest": 183,
   "first": 176,
   "chapters": [
+   [
+    183,
+    "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu\/bolum\/chapter-183"
+   ],
    [
     182,
     "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu\/bolum\/chapter-182"
@@ -12191,8 +12200,13 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-14T04:34:44Z",
   "news": [
+   [
+    183,
+    "2026-12-14T04:34:44Z"
+   ],
    [
     182,
     "2026-12-06T19:26:52Z"
@@ -12457,7 +12471,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:20:01Z"
+  "phoneAt": "2026-12-14T04:34:46Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -13488,7 +13502,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct"
+  "via": "phone",
+  "phoneAt": "2026-12-14T04:34:47Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17291,7 +17306,8 @@
   ],
   "error": null,
   "errorSince": null,
-  "via": "direct",
+  "via": "phone",
+  "phoneAt": "2026-12-14T04:34:47Z",
   "news": [
    [
     948,
@@ -21129,7 +21145,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T04:20:03Z"
+  "phoneAt": "2026-12-14T04:34:48Z"
  },
  "https:\/\/mangaruhu.com\/manga\/reloaded-into-the-other-world": {
   "title": "Yeniden Başka Bir Dünyada",
