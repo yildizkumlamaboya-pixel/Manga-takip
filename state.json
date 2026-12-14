@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:52Z",
+  "phoneAt": "2026-12-14T22:42:50Z",
   "news": [
    [
     399,
@@ -1935,7 +1935,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:49Z",
+  "phoneAt": "2026-12-14T22:42:46Z",
   "news": [
    [
     72,
@@ -2297,7 +2297,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:48Z",
+  "phoneAt": "2026-12-14T22:42:45Z",
   "news": [
    [
     78,
@@ -3075,7 +3075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:53Z",
+  "phoneAt": "2026-12-14T22:42:51Z",
   "news": [
    [
     185,
@@ -3421,14 +3421,18 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:51Z"
+  "phoneAt": "2026-12-14T22:42:48Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
   "cover": "https:\/\/cdn.toontaku.com\/manga\/68d108a0434e6\/thumbnail\/2025-05-31-03-07-46-1748704066230.jpg",
-  "latest": 89,
+  "latest": 90,
   "first": 80,
   "chapters": [
+   [
+    90,
+    "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi\/bolum\/90"
+   ],
    [
     89,
     "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi\/bolum\/89"
@@ -3789,8 +3793,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:49Z",
+  "phoneAt": "2026-12-14T22:42:46Z",
   "news": [
+   [
+    90,
+    "2026-12-14T22:42:46Z"
+   ],
    [
     89,
     "2026-12-13T18:35:09Z"
@@ -5231,7 +5239,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:50Z",
+  "phoneAt": "2026-12-14T22:42:47Z",
   "news": [
    [
     348,
@@ -5553,7 +5561,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:52Z"
+  "phoneAt": "2026-12-14T22:42:50Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -6453,7 +6461,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:51Z"
+  "phoneAt": "2026-12-14T22:42:49Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -7009,7 +7017,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:19:53Z",
+  "phoneAt": "2026-12-14T22:42:51Z",
   "news": [
    [
     131,
@@ -7858,7 +7866,7 @@
     "2026-10-15T16:37:07Z"
    ]
   ],
-  "phoneError": "bölüm bulunamadı"
+  "phoneError": "Connection reset"
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -8469,7 +8477,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "bölüm bulunamadı"
+  "phoneError": "Connection reset"
  },
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
@@ -9405,7 +9413,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:20:05Z",
+  "phoneAt": "2026-12-14T22:42:52Z",
   "news": [
    [
     231,
@@ -10483,7 +10491,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:20:06Z",
+  "phoneAt": "2026-12-14T22:42:52Z",
   "news": [
    [
     256,
@@ -11133,7 +11141,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:20:11Z",
+  "phoneAt": "2026-12-14T22:42:57Z",
   "news": [
    [
     150,
@@ -11451,7 +11459,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:20:16Z",
+  "phoneAt": "2026-12-14T22:42:57Z",
   "news": [
    [
     71,
@@ -12217,7 +12225,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:20:06Z",
+  "phoneAt": "2026-12-14T22:42:52Z",
   "news": [
    [
     183,
@@ -12487,7 +12495,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:20:15Z"
+  "phoneAt": "2026-12-14T22:42:53Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/savas-tanrisinin-anilari": {
   "title": "Savaş Tanrısı’nın Anıları",
@@ -13519,7 +13527,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:20:17Z"
+  "phoneAt": "2026-12-14T22:42:56Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17323,7 +17331,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:20:17Z",
+  "phoneAt": "2026-12-14T22:42:55Z",
   "news": [
    [
     948,
@@ -17982,7 +17990,7 @@
   "errorSince": "2026-11-11T18:46:22.756Z",
   "via": "phone",
   "phoneAt": "2026-11-11T15:43:53Z",
-  "phoneError": "bölüm bulunamadı"
+  "phoneError": "Connection reset"
  },
  "https:\/\/manhuaplus.com\/manga\/demon-magic-emperor01": {
   "title": "Magic Emperor",
@@ -21794,6 +21802,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-14T22:20:21Z"
+  "phoneAt": "2026-12-14T22:42:58Z"
  }
 }
