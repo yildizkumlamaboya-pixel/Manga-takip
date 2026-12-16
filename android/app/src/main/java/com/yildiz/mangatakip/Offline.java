@@ -519,23 +519,39 @@ final class Offline {
         imgDone = 0;
         imgTotal = imgs.size();
         String ua = WebSettings.getDefaultUserAgent(ctx);
+        // Aynı anda 5 resim iner (sırayla indirmekten kat kat hızlı); sıra korunur
+        final int n = imgs.size();
+        final String[] nameAt = new String[n];
+        final int[][] sizeAt = new int[n][];
+        final java.util.concurrent.atomic.AtomicInteger failedA = new java.util.concurrent.atomic.AtomicInteger();
+        final java.util.concurrent.atomic.AtomicInteger doneA = new java.util.concurrent.atomic.AtomicInteger();
+        ExecutorService dl = Executors.newFixedThreadPool(Math.max(1, Math.min(5, n)));
+        List<Future<?>> parts = new ArrayList<>();
+        for (int k = 0; k < n; k++) {
+            final int i = k;
+            parts.add(dl.submit(() -> {
+                if (paused(ctx)) return;
+                try {
+                    String name = download(ctx, imgs.get(i), url, ua, tmp, i);
+                    int[] wh = imageSize(new File(tmp, name));
+                    // Bölüm sayfası olamayacak resimleri (ikon, tepki, reklam) at
+                    if (wh != null && ImagePick.tooSmall(wh[0], wh[1])) new File(tmp, name).delete();
+                    else { nameAt[i] = name; sizeAt[i] = wh; }
+                } catch (IOException e) {
+                    failedA.incrementAndGet();
+                }
+                imgDone = doneA.incrementAndGet();
+            }));
+        }
+        dl.shutdown();
+        for (Future<?> f : parts) {
+            try { f.get(); } catch (Exception ignored) { }
+        }
+        if (paused(ctx)) throw new IOException("duraklatıldı");
+        int failed = failedA.get();
         List<String> names = new ArrayList<>();
         List<int[]> sizes = new ArrayList<>();
-        int failed = 0;
-        for (int i = 0; i < imgs.size(); i++) {
-            if (paused(ctx)) throw new IOException("duraklatıldı");
-            try {
-                String name = download(ctx, imgs.get(i), url, ua, tmp, i);
-                int[] wh = imageSize(new File(tmp, name));
-                // Bölüm sayfası olamayacak resimleri (ikon, tepki, reklam) at
-                if (wh != null && ImagePick.tooSmall(wh[0], wh[1])) new File(tmp, name).delete();
-                else { names.add(name); sizes.add(wh); }
-            } catch (IOException e) {
-                failed++;
-            }
-            imgDone = i + 1;
-            SystemClock.sleep(60); // ağı ve işlemciyi tek seferde boğmamak için
-        }
+        for (int i = 0; i < n; i++) if (nameAt[i] != null) { names.add(nameAt[i]); sizes.add(sizeAt[i]); }
         // Diğerlerinden çok dar olanlar araya karışmış kapak/ikondur
         List<Integer> bad = ImagePick.outliers(sizes);
         JSONArray keep = new JSONArray();
@@ -594,7 +610,7 @@ final class Offline {
                 return name;
             } catch (IOException e) {
                 last = e;
-                SystemClock.sleep(refIdx > 0 ? 300 : 1500);
+                SystemClock.sleep(refIdx > 0 ? 200 : 600);
             } finally {
                 c.disconnect();
             }
@@ -710,8 +726,8 @@ final class Offline {
     private static final String SCROLL_JS =
         "(function(){if(window.__mtGrab)return;window.__mtGrab=1;var y=0;var t=setInterval(function(){"
         + "document.querySelectorAll('img[loading=lazy]').forEach(function(i){i.loading='eager';});"
-        + "var h=Math.max(innerHeight||0,900);y+=h;scrollTo(0,y);n=(window.__mtN=(window.__mtN||0)+1);"
-        + "if(y>document.documentElement.scrollHeight+h||n>400){clearInterval(t);window.__mtGrab=2;}},250);})()";
+        + "var h=Math.max(innerHeight||0,900)*2;y+=h;scrollTo(0,y);n=(window.__mtN=(window.__mtN||0)+1);"
+        + "if(y>document.documentElement.scrollHeight+h||n>400){clearInterval(t);window.__mtGrab=2;}},120);})()";
 
     private static final String COLLECT_JS =
         "(function(){if(window.__mtGrab!==2)return '';"
@@ -798,7 +814,7 @@ final class Offline {
                     @Override public void run() {
                         if (done.getCount() == 0) return;
                         if (SystemClock.uptimeMillis() - start > timeoutMs) { done.countDown(); return; }
-                        if (w.getProgress() < 100) { main.postDelayed(this, 1000); return; }
+                        if (w.getProgress() < 100) { main.postDelayed(this, 500); return; }
                         w.evaluateJavascript(SCROLL_JS, null);
                         w.evaluateJavascript(COLLECT_JS, v -> {
                             String json;
@@ -813,7 +829,7 @@ final class Offline {
                                 } catch (Exception ignored) { }
                                 done.countDown();
                             } else {
-                                main.postDelayed(this, 1000);
+                                main.postDelayed(this, 400);
                             }
                         });
                     }
