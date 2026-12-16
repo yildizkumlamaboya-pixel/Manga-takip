@@ -1432,10 +1432,6 @@ public class ReaderActivity extends Activity {
             Toast.makeText(this, "Bu bölüm çevriliyor…", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (Offline.archiveFile(this, seriesUrl, num) != null) {
-            Toast.makeText(this, "Bu bölüm sayfa olarak kaydedilmiş; resimleri olmadığı için çevrilemiyor.", Toast.LENGTH_LONG).show();
-            return;
-        }
         final java.io.File dir = Offline.chapterDir(this, seriesUrl, num);
         if (Offline.has(this, seriesUrl, num) && Tercume.isDone(dir)) {
             if (Tercume.alreadyTurkish(dir)) Toast.makeText(this, "Bu bölüm zaten Türkçe.", Toast.LENGTH_SHORT).show();

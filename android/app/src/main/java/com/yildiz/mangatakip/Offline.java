@@ -153,6 +153,12 @@ final class Offline {
 
     static boolean has(Context ctx, String series, double num) { return index(ctx, series, num) != null; }
 
+    /** Eski sürümde sayfa olarak kaydedilmiş bölüm: yeni yöntemle bir kez daha resim resim denensin. */
+    static boolean staleArchive(Context ctx, String series, double num) {
+        JSONObject idx = index(ctx, series, num);
+        return idx != null && idx.has("archive") && idx.optInt("v", 1) < 2;
+    }
+
     /** Okunduysa ve üstünden 7 gün geçtiyse süresi dolmuştur; okunmamış bölüm beklemede kalır. */
     static boolean expired(JSONObject idx) {
         long readAt = idx.optLong("readAt", 0);
@@ -352,7 +358,7 @@ final class Offline {
             targets.add(x[0]);
         }
         boolean missing = false;
-        for (double t : targets) if (!has(app, series, t)) missing = true;
+        for (double t : targets) if (!has(app, series, t) || staleArchive(app, series, t)) missing = true;
         if (!missing) return null;
         queued.add(series);
         return pool.submit(() -> {
@@ -362,7 +368,7 @@ final class Offline {
             try {
                 for (double t : targets) {
                     if (paused(app) || wanted(app, series) <= 0 || !networkAllowed(app)) break;
-                    if (has(app, series, t)) continue;
+                    if (has(app, series, t) && !staleArchive(app, series, t)) continue;
                     curNum = t;
                     imgDone = 0;
                     imgTotal = 0;
@@ -407,7 +413,7 @@ final class Offline {
 
     /** Okuyucudaki "Çevir" düğmesi için: bu bölümü hemen telefona indir. */
     static void saveNow(Context ctx, String series, double num, String url) throws Exception {
-        if (has(ctx, series, num)) return;
+        if (has(ctx, series, num) && archiveFile(ctx, series, num) == null) return; // sayfa kaydıysa resim resim tekrar dene
         saveChapter(ctx.getApplicationContext(), series, num, url);
     }
 
@@ -441,6 +447,7 @@ final class Offline {
             idx.put("images", new JSONArray());
         }
         idx.put("at", System.currentTimeMillis());
+        idx.put("v", 2);
         writeFile(new File(tmp, "index.json"), idx.toString());
         delete(dir);
         if (!tmp.renameTo(dir)) throw new IOException("kaydedilemedi");
@@ -452,17 +459,58 @@ final class Offline {
      */
     private static boolean saveImages(Context ctx, String series, double num, String url, File tmp, JSONObject idx) throws Exception {
         // Resim listesini API'sinden veren siteler
+        // Site taşındıysa (eski alan adı yenisine yönlendiriyorsa) resimler yeni adresle istenmeli
+        String ref = finalUrl(ctx, url);
         List<String> api = SiteApi.pages(ctx, url);
-        if (api.size() >= 3 && fetchImages(ctx, series, num, url, api, tmp, idx)) return true;
+        if (api.size() >= 3 && fetchImages(ctx, series, num, ref, api, tmp, idx)) return true;
         // Önce hafif yol: sayfayı düz indirip resim adreslerini oradan bul
         ImagePick.Result fast = grabFastResult(ctx, url);
-        if (fast.urls.size() >= 3 && fetchImages(ctx, series, num, url, fast.urls, tmp, idx)) return true;
+        if (fast.urls.size() >= 3 && fetchImages(ctx, series, num, ref, fast.urls, tmp, idx)) return true;
         if (fast.trusted && fast.urls.size() >= 3) return false; // sitenin kendi listesi bile inmediyse sayfa olarak kaydet
         // Düz sayfada bölüm resimleri yoktu (sonradan yükleniyor) ya da çıkanlar ikondu: görünmez tarayıcıyla bak
         for (File old : tmp.listFiles() == null ? new File[0] : tmp.listFiles()) delete(old);
         List<String> imgs = grab(ctx, url, 45000);
         if (imgs.size() < 3 || imgs.equals(fast.urls)) return false;
-        return fetchImages(ctx, series, num, url, imgs, tmp, idx);
+        return fetchImages(ctx, series, num, ref, imgs, tmp, idx);
+    }
+
+    /** Yönlendirmelerden sonraki gerçek bölüm adresi (bulunamazsa kendisi). */
+    private static String finalUrl(Context ctx, String url) {
+        try {
+            HttpURLConnection c = Net.open(ctx, url);
+            try {
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(15000);
+                c.setInstanceFollowRedirects(true);
+                c.setRequestProperty("User-Agent", WebSettings.getDefaultUserAgent(ctx));
+                String cookie = CookieManager.getInstance().getCookie(url);
+                if (cookie != null) c.setRequestProperty("Cookie", cookie);
+                c.getResponseCode();
+                String u = c.getURL().toString();
+                return u.startsWith("http") ? u : url;
+            } finally {
+                c.disconnect();
+            }
+        } catch (Exception e) {
+            return url;
+        }
+    }
+
+    /** Dosyanın ilk baytlarına bakıp resim türünü bulur (sunucunun söylediği türe güvenmeden); resim değilse null. */
+    static String sniffExt(File f) {
+        byte[] h = new byte[16];
+        int n;
+        try (InputStream in = new java.io.FileInputStream(f)) { n = in.read(h); } catch (IOException e) { return null; }
+        if (n < 12) return null;
+        if ((h[0] & 0xFF) == 0xFF && (h[1] & 0xFF) == 0xD8) return ".jpg";
+        if ((h[0] & 0xFF) == 0x89 && h[1] == 'P' && h[2] == 'N' && h[3] == 'G') return ".png";
+        if (h[0] == 'G' && h[1] == 'I' && h[2] == 'F') return ".gif";
+        if (h[0] == 'R' && h[1] == 'I' && h[2] == 'F' && h[3] == 'F' && h[8] == 'W' && h[9] == 'E' && h[10] == 'B' && h[11] == 'P') return ".webp";
+        if (h[4] == 'f' && h[5] == 't' && h[6] == 'y' && h[7] == 'p') {
+            String brand = new String(h, 8, 4, java.nio.charset.StandardCharsets.ISO_8859_1);
+            return brand.startsWith("avi") ? ".avif" : ".heic";
+        }
+        return null;
     }
 
     /** Listeyi indirir ve denetler; bölüm olarak güvenilir değilse false. */
@@ -503,25 +551,29 @@ final class Offline {
 
     private static String download(Context ctx, String img, String referer, String ua, File dir, int i) throws IOException {
         IOException last = null;
-        for (int attempt = 0; attempt < 3; attempt++) {
+        String origin = referer;
+        try { java.net.URL r = new java.net.URL(referer); origin = r.getProtocol() + "://" + r.getHost() + "/"; } catch (Exception ignored) { }
+        String imgOrigin = null;
+        try { java.net.URL r = new java.net.URL(img); imgOrigin = r.getProtocol() + "://" + r.getHost() + "/"; } catch (Exception ignored) { }
+        // Reddedilirse sırayla: bölüm adresi, sitenin ana adresi, resmin kendi sitesi, referanssız
+        String[] refs = {referer, origin, imgOrigin, null};
+        int refIdx = 0;
+        for (int attempt = 0; attempt < 5; attempt++) {
+            String useRef = refs[Math.min(refIdx, refs.length - 1)];
             HttpURLConnection c = Net.open(ctx, img);
             try {
                 c.setConnectTimeout(20000);
                 c.setReadTimeout(30000);
                 c.setInstanceFollowRedirects(true);
                 c.setRequestProperty("User-Agent", ua);
-                c.setRequestProperty("Referer", referer);
+                if (useRef != null) c.setRequestProperty("Referer", useRef);
                 c.setRequestProperty("Accept", "image/avif,image/webp,image/*,*/*;q=0.8");
                 String cookie = CookieManager.getInstance().getCookie(img);
                 if (cookie != null) c.setRequestProperty("Cookie", cookie);
                 int code = c.getResponseCode();
+                if (code == 401 || code == 403 || code == 404) { refIdx++; throw new IOException("resim " + code); }
                 if (code != 200) throw new IOException("resim " + code);
-                String type = String.valueOf(c.getContentType()).toLowerCase(Locale.ROOT);
-                if (type.startsWith("text/") || type.contains("html") || type.contains("json")) throw new IOException("resim değil: " + type);
-                String ext = type.contains("png") ? ".png" : type.contains("webp") ? ".webp" : type.contains("gif") ? ".gif"
-                    : type.contains("avif") ? ".avif" : ".jpg";
-                String name = String.format(Locale.ROOT, "%03d%s", i, ext);
-                File f = new File(dir, name);
+                File f = new File(dir, String.format(Locale.ROOT, "%03d.part", i));
                 long expected = c.getContentLengthLong();
                 try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(f)) {
                     byte[] buf = new byte[32768];
@@ -529,13 +581,20 @@ final class Offline {
                     while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
                 }
                 // Yarım inen ya da bozuk dosyayı tekrar indir
-                if (expected > 0 && f.length() < expected) throw new IOException("yarım indi");
-                int[] wh = imageSize(f);
-                if (wh == null && !ext.equals(".avif")) throw new IOException("bozuk resim");
+                if (expected > 0 && f.length() < expected) { f.delete(); throw new IOException("yarım indi"); }
+                // Tür sunucunun etiketinden değil, dosyanın içinden (bazı siteler resmi "text/html" diye gönderir)
+                String ext = sniffExt(f);
+                if (ext == null) { f.delete(); refIdx++; throw new IOException("resim değil"); }
+                String name = String.format(Locale.ROOT, "%03d%s", i, ext);
+                File named = new File(dir, name);
+                named.delete();
+                if (!f.renameTo(named)) { f.delete(); throw new IOException("kaydedilemedi"); }
+                int[] wh = imageSize(named);
+                if (wh == null && !ext.equals(".avif") && !ext.equals(".heic")) { named.delete(); throw new IOException("bozuk resim"); }
                 return name;
             } catch (IOException e) {
                 last = e;
-                SystemClock.sleep(1500);
+                SystemClock.sleep(refIdx > 0 ? 300 : 1500);
             } finally {
                 c.disconnect();
             }
@@ -563,9 +622,11 @@ final class Offline {
 
     /** Tembel yüklenen resimleri hemen yükletir; hepsi yüklenince/zaman dolunca 'ok' döner. */
     private static final String EAGER_JS =
-        "(function(){document.querySelectorAll('img').forEach(function(i){i.loading='eager';"
-        + "var d=i.getAttribute('data-src')||i.getAttribute('data-lazy-src')||i.getAttribute('data-original');"
-        + "if(d&&(!i.getAttribute('src')||i.getAttribute('src').indexOf('data:')===0||i.src.indexOf('loading')>=0))i.src=d;});"
+        "(function(){if(window.__mtGrab!==2)return '0:1';document.querySelectorAll('img').forEach(function(i){i.loading='eager';"
+        + "var d=i.getAttribute('data-src')||i.getAttribute('data-lazy-src')||i.getAttribute('data-original')||i.getAttribute('data-cfsrc')"
+        + "||i.getAttribute('data-url')||i.getAttribute('data-ll-src')||i.getAttribute('data-echo')||i.getAttribute('data-wpfc-original-src');"
+        + "var ss=i.getAttribute('data-srcset')||i.getAttribute('data-lazy-srcset');if(!d&&ss){var p=ss.split(',');d=p[p.length-1].trim().split(' ')[0];}"
+        + "if(d&&(!i.getAttribute('src')||i.getAttribute('src').indexOf('data:')===0||i.src.indexOf('loading')>=0||i.src.indexOf('lazy')>=0||i.src.indexOf('placeholder')>=0))i.src=d;});"
         + "var imgs=[].slice.call(document.images).filter(function(i){return i.src&&i.src.indexOf('data:')!==0;});"
         + "var left=imgs.filter(function(i){return !i.complete;}).length;return imgs.length+':'+left;})()";
 
@@ -585,6 +646,7 @@ final class Offline {
                 try {
                     WebView w = new WebView(ctx);
                     holder[0] = w;
+                    sizeOffscreen(w);
                     WebSettings st = w.getSettings();
                     st.setJavaScriptEnabled(true);
                     st.setDomStorageEnabled(true);
@@ -603,6 +665,7 @@ final class Offline {
                             if (done.getCount() == 0) return;
                             boolean late = SystemClock.uptimeMillis() - start > timeoutMs;
                             if (w.getProgress() < 100 && !late) { main.postDelayed(this, 1000); return; }
+                            w.evaluateJavascript(SCROLL_JS, null); // önce sonuna kadar kaydır: tembel resimler yüklensin
                             w.evaluateJavascript(EAGER_JS, v -> {
                                 String r = v == null ? "" : v.replace("\"", "");
                                 String[] p = r.split(":");
@@ -633,6 +696,13 @@ final class Offline {
         return ok[0];
     }
 
+    /** Ekrana takılmayan tarayıcıya telefon ekranı boyutu ver (yoksa sayfa kaydırılamaz, resimler yüklenmez). */
+    private static void sizeOffscreen(WebView w) {
+        w.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(2340, View.MeasureSpec.EXACTLY));
+        w.layout(0, 0, 1080, 2340);
+    }
+
     private static int safeInt(String s) { try { return Integer.parseInt(s.trim()); } catch (Exception e) { return 0; } }
 
     /* ---------------- Bölüm sayfasından resim adreslerini bulma ---------------- */
@@ -640,7 +710,8 @@ final class Offline {
     private static final String SCROLL_JS =
         "(function(){if(window.__mtGrab)return;window.__mtGrab=1;var y=0;var t=setInterval(function(){"
         + "document.querySelectorAll('img[loading=lazy]').forEach(function(i){i.loading='eager';});"
-        + "y+=innerHeight;scrollTo(0,y);if(y>document.documentElement.scrollHeight+innerHeight){clearInterval(t);window.__mtGrab=2;}},250);})()";
+        + "var h=Math.max(innerHeight||0,900);y+=h;scrollTo(0,y);n=(window.__mtN=(window.__mtN||0)+1);"
+        + "if(y>document.documentElement.scrollHeight+h||n>400){clearInterval(t);window.__mtGrab=2;}},250);})()";
 
     private static final String COLLECT_JS =
         "(function(){if(window.__mtGrab!==2)return '';"
@@ -703,6 +774,7 @@ final class Offline {
             try {
                 WebView w = new WebView(ctx);
                 holder[0] = w;
+                sizeOffscreen(w);
                 WebSettings s = w.getSettings();
                 s.setJavaScriptEnabled(true);
                 s.setDomStorageEnabled(true);
