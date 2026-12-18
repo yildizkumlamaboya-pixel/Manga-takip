@@ -32,13 +32,16 @@ public class CeviriAyar extends Activity {
     private RadioButton rbGemini, rbGoogle, rbOffline;
     private EditText keyEt, modelEt;
     private LinearLayout geminiBox;
-    private TextView status, modelStatus, log;
+    private TextView status, modelStatus, log, gemErr;
     private Button modelBtn;
     private boolean loading = true;
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             if (isFinishing()) return;
             status.setText(Tercume.status());
+            String le = TrPrefs.p(CeviriAyar.this).getString("lastErr", "");
+            gemErr.setText(le.isEmpty() ? "" : "⚠ Gemini son denemede çalışmadı (" + le + "). Bu yüzden Google Çeviri kullanıldı — anahtarı \"Dene\" ile kontrol et.");
+            gemErr.setVisibility(le.isEmpty() ? View.GONE : View.VISIBLE);
             main.postDelayed(this, 1500);
         }
     };
@@ -116,6 +119,8 @@ public class CeviriAyar extends Activity {
         h2.leftMargin = ui.px(8);
         row.addView(test, h2);
         geminiBox.addView(row, ui.top(8));
+        gemErr = ui.text("", 13, Ui.WARN, false);
+        geminiBox.addView(gemErr, ui.top(8));
         geminiBox.addView(ui.text("Model (boş bırakırsan " + TrPrefs.DEFAULT_MODEL + ")", 13, Ui.SUB, false), ui.top(12));
         modelEt = ui.edit(TrPrefs.DEFAULT_MODEL, false);
         geminiBox.addView(modelEt, ui.top(4));

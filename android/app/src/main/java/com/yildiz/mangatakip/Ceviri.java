@@ -918,6 +918,10 @@ final class Ceviri {
       + "- If a line is not story text (website watermark, credits, 'read first at ...', URLs, ads, scanlator notes, page numbers): set \"skip\": true.\n"
       + "- If a line is the continuation of the previous line(s) of the SAME bubble on the SAME page, set \"same_as\" to the id of the first line of that bubble "
       + "and put the complete translation of the whole bubble only on that first line.\n"
+      + "- The page images are attached before each page's lines: LOOK at them. Read the bubbles yourself where the OCR is wrong "
+      + "(misread letters like CLOUP→CLOUD, broken words like 'SET' + 'UP', missing words) and translate what the bubble really says.\n"
+      + "- Typical English phrases must become natural Turkish, e.g. 'more than happy to' = 'seve seve', 'as for me' = 'bana gelince' only when it really means that, "
+      + "'catch my breath' = 'soluklanmak'. Never output a sentence that would sound strange to a Turkish reader.\n"
       + "Answer ONLY with JSON, one item for EVERY id: {\"items\":[{\"id\":0,\"tr\":\"...\",\"skip\":false,\"same_as\":-1}]}\n\n";
 
     /**
@@ -925,6 +929,11 @@ final class Ceviri {
      * Gemini olmazsa Google Çeviri / çevrimdışı. Kullanılan motoru döner. Kararlar bloklara yazılır.
      */
     static String translateChapterTexts(Context c, List<List<Block>> pages) throws Exception {
+        return translateChapterTexts(c, pages, null);
+    }
+
+    /** previews: her sayfanın küçük JPEG görüntüleri (Gemini okuma hatalarını resme bakıp düzeltsin); null olabilir. */
+    static String translateChapterTexts(Context c, List<List<Block>> pages, List<List<byte[]>> previews) throws Exception {
         String eng = TrPrefs.engine(c);
         boolean gem = "gemini".equals(eng) && !TrPrefs.key(c).isEmpty();
         boolean off = "offline".equals(eng);
@@ -951,7 +960,8 @@ final class Ceviri {
             if (gem && !geminiDown()) {
                 long t0 = SystemClock.uptimeMillis();
                 try {
-                    for (int i = 0; i < ask.size(); i += 160) geminiText(c, ask.subList(i, Math.min(ask.size(), i + 160)), pageOf);
+                    for (int i = 0; i < ask.size(); i += 160) geminiText(c, ask.subList(i, Math.min(ask.size(), i + 160)), pageOf, previews);
+                    TrPrefs.p(c).edit().remove("lastErr").putLong("lastOk", System.currentTimeMillis()).apply();
                     for (Block b : ask) {
                         String k = key(b.src);
                         if (b.mergeInto != null) cachePut(GEM_CACHE, k, MERGE + key(b.mergeInto.src));
@@ -966,6 +976,8 @@ final class Ceviri {
                 } catch (Exception e) {
                     markDown(e);
                     Kayit.add("Gemini hata: " + e.getMessage() + " → Google Çeviri");
+                    TrPrefs.p(c).edit().putString("lastErr", new java.text.SimpleDateFormat("dd.MM HH:mm", Locale.ROOT)
+                        .format(new java.util.Date()) + " · " + e.getMessage()).apply();
                     for (Block b : ask) { b.tr = ""; b.skip = false; b.mergeInto = null; }
                 }
             } else if (gem) {
@@ -991,18 +1003,35 @@ final class Ceviri {
         return used;
     }
 
-    private static void geminiText(Context c, List<Block> chunk, Map<Block, Integer> pageOf) throws Exception {
-        StringBuilder sb = new StringBuilder(TEXT_PROMPT);
+    private static void geminiText(Context c, List<Block> chunk, Map<Block, Integer> pageOf, List<List<byte[]>> previews) throws Exception {
+        // Her sayfa: önce sayfanın görüntüsü, sonra o sayfada okunan satırlar
+        JSONArray parts = new JSONArray().put(new JSONObject().put("text", TEXT_PROMPT));
+        StringBuilder sb = new StringBuilder();
+        long budget = 14L * 1024 * 1024; // istek boyutu sınırı (resimler base64)
         int last = -1;
         for (int i = 0; i < chunk.size(); i++) {
             Block b = chunk.get(i);
             int pg = pageOf.get(b);
-            if (pg != last) { sb.append("=== PAGE ").append(pg + 1).append(" ===\n"); last = pg; }
+            if (pg != last) {
+                if (sb.length() > 0) { parts.put(new JSONObject().put("text", sb.toString())); sb.setLength(0); }
+                parts.put(new JSONObject().put("text", "=== PAGE " + (pg + 1) + " ==="));
+                if (previews != null && pg < previews.size() && previews.get(pg) != null) {
+                    for (byte[] jpg : previews.get(pg)) {
+                        if (jpg == null || jpg.length == 0) continue;
+                        long sz = (jpg.length * 4L) / 3;
+                        if (sz > budget) break;
+                        budget -= sz;
+                        parts.put(new JSONObject().put("inline_data", new JSONObject()
+                            .put("mime_type", "image/jpeg").put("data", Base64.encodeToString(jpg, Base64.NO_WRAP))));
+                    }
+                }
+                last = pg;
+            }
             sb.append(i).append('\t').append(b.src.replace('\n', ' ').replace('\t', ' ')).append('\n');
         }
+        if (sb.length() > 0) parts.put(new JSONObject().put("text", sb.toString()));
         JSONObject body = new JSONObject()
-            .put("contents", new JSONArray().put(new JSONObject().put("role", "user")
-                .put("parts", new JSONArray().put(new JSONObject().put("text", sb.toString())))));
+            .put("contents", new JSONArray().put(new JSONObject().put("role", "user").put("parts", parts)));
         String txt;
         try {
             txt = callFast(TrPrefs.key(c), TrPrefs.model(c), body, 0.5, 120000);

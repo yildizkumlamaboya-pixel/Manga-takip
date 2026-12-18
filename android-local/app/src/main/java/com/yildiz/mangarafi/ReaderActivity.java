@@ -175,6 +175,7 @@ public class ReaderActivity extends Activity {
         trBtn.setTypeface(Typeface.DEFAULT_BOLD);
         trBtn.setTextColor(Color.parseColor("#b9a4ff"));
         trBtn.setOnClickListener(v -> translateNow());
+        trBtn.setOnLongClickListener(v -> { redoTranslation(); return true; });
         bar.addView(trBtn);
 
         Button refresh = barButton("↻");
@@ -1424,6 +1425,32 @@ public class ReaderActivity extends Activity {
 
     // ------------------------------------------------------------------ Türkçe çeviri
 
+    /** "TR ✓" Gemini ile; Google/çevrimdışı ile çevrildiyse belli olsun. */
+    private String trLabel(java.io.File dir) {
+        String e = Tercume.engineOf(dir);
+        return e.contains("gemini") ? "TR ✓" : e.contains("google") ? "TR · Google" : e.contains("offline") ? "TR · basit" : "TR ✓";
+    }
+
+    /** Uzun basınca: bu bölümün çevirisini silip yeniden çevir. */
+    private void redoTranslation() {
+        final double num = current;
+        if (!Offline.has(this, seriesUrl, num)) { translateNow(); return; }
+        final java.io.File dir = Offline.chapterDir(this, seriesUrl, num);
+        String e = Tercume.engineOf(dir);
+        new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+            .setTitle("Bu bölümü yeniden çevir")
+            .setMessage((e.isEmpty() ? "" : "Şu anki çeviri: " + (e.contains("gemini") ? "Gemini" : e.contains("google") ? "Google Çeviri" : e) + "\n\n")
+                + "Çeviri silinip baştan yapılsın mı? (Gemini anahtarın çalışıyorsa Gemini ile çevrilir)")
+            .setPositiveButton("Yeniden çevir", (d, w) -> {
+                Tercume.redo(this, dir);
+                if (current == num) { savePos(num); open(num); }
+                trNum = -1;
+                translateNow();
+            })
+            .setNegativeButton("Vazgeç", null)
+            .show();
+    }
+
     private void translateNow() {
         final double num = current;
         int i = indexOf(num);
@@ -1490,7 +1517,7 @@ public class ReaderActivity extends Activity {
                 boolean turkish = Tercume.alreadyTurkish(dir);
                 double n = trNum;
                 trNum = -1;
-                trBtn.setText(turkish ? "Çevir" : "TR ✓");
+                trBtn.setText(turkish ? "Çevir" : trLabel(dir));
                 Toast.makeText(ReaderActivity.this, turkish ? "Bu bölüm zaten Türkçe." : "Bölüm Türkçe ✓", Toast.LENGTH_SHORT).show();
                 // TR/EN düğmesi de gelsin diye bir kez yenile (kaldığın yer korunur)
                 if (!turkish && current == n && offlineShown) { savePos(n); open(n); }
@@ -1536,7 +1563,7 @@ public class ReaderActivity extends Activity {
             boolean tr = current >= 0 && Offline.has(this, seriesUrl, current)
                 && Tercume.isDone(Offline.chapterDir(this, seriesUrl, current))
                 && !Tercume.alreadyTurkish(Offline.chapterDir(this, seriesUrl, current));
-            trBtn.setText(tr ? "TR ✓" : "Çevir");
+            trBtn.setText(tr ? trLabel(Offline.chapterDir(this, seriesUrl, current)) : "Çevir");
         }
         prevBtn.setEnabled(i > 0);
         prevBtn.setAlpha(i > 0 ? 1f : 0.35f);

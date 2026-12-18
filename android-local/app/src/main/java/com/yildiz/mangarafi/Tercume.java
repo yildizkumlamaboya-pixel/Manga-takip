@@ -181,6 +181,7 @@ final class Tercume {
         int scale = 1, W, H, pieces, pieceH;
         int processed;
         List<Block> blocks = new ArrayList<>();
+        List<byte[]> previews = new ArrayList<>(); // Gemini'ye gidecek küçük sayfa görüntüleri
     }
 
     private static void translateChapter(Context c, File dir) throws Exception {
@@ -273,6 +274,7 @@ final class Tercume {
         Kayit.add("Bölüm " + dir.getName() + ": " + imgs.size() + " resim okunuyor");
 
         // 1) yazıları telefonda oku (internet/kota gerekmez)
+        boolean wantPreview = "gemini".equals(TrPrefs.engine(c)) && !TrPrefs.key(c).isEmpty() && !Ceviri.geminiDown();
         for (Piece p : pieces) {
             if (!dir.isDirectory() || !allowed(c, dir)) return;
             Img im = imgs.get(p.img);
@@ -282,6 +284,7 @@ final class Tercume {
                     float cy = b.box.centerY();
                     if (cy >= p.top && cy < p.bot) im.blocks.add(b);
                 }
+                if (wantPreview) im.previews.add(preview(bm, p.top - p.wTop, p.bot - p.top));
             } finally {
                 bm.recycle();
             }
@@ -291,8 +294,10 @@ final class Tercume {
 
         // 2) bölümün bütün yazılarını tek istekte çevir (bağlamla, tutarlı)
         List<List<Block>> all = new ArrayList<>();
-        for (Img im : imgs) all.add(im.blocks);
-        engines.add(Ceviri.translateChapterTexts(c, all));
+        List<List<byte[]>> pv = new ArrayList<>();
+        for (Img im : imgs) { all.add(im.blocks); pv.add(im.previews); }
+        engines.add(Ceviri.translateChapterTexts(c, all, wantPreview ? pv : null));
+        for (Img im : imgs) im.previews = null;
 
         // 3) Türkçeyi resimlere çiz ve kaydet
         for (Img im : imgs) {
@@ -326,6 +331,33 @@ final class Tercume {
             File f = new File(dir, "tr.json");
             return f.isFile() && needsUpgrade(c, new JSONObject(Offline.readFile(f)));
         } catch (Exception e) { return false; }
+    }
+
+    /** Parçanın asıl kısmından küçük bir JPEG (Gemini baloncukları kendisi de okusun diye). */
+    private static byte[] preview(Bitmap bm, int y, int h) {
+        try {
+            y = Math.max(0, Math.min(y, bm.getHeight() - 1));
+            h = Math.max(1, Math.min(h, bm.getHeight() - y));
+            Bitmap core = Bitmap.createBitmap(bm, 0, y, bm.getWidth(), h);
+            int w = Math.min(640, core.getWidth());
+            Bitmap small = w == core.getWidth() ? core
+                : Bitmap.createScaledBitmap(core, w, Math.max(1, Math.round(core.getHeight() * (w / (float) core.getWidth()))), true);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            small.compress(Bitmap.CompressFormat.JPEG, 75, bo);
+            if (small != core) small.recycle();
+            if (core != bm) core.recycle();
+            return bo.toByteArray();
+        } catch (Throwable t) {
+            return new byte[0];
+        }
+    }
+
+    /** Bölüm hangi motorla çevrildi ("gemini", "google", …); bilinmiyorsa "". */
+    static String engineOf(File dir) {
+        try {
+            File f = new File(dir, "tr.json");
+            return f.isFile() ? new JSONObject(Offline.readFile(f)).optString("engine", "") : "";
+        } catch (Exception e) { return ""; }
     }
 
     /** Bölümün ilk sayfalarına bakıp yazı türünü bulur (çoğunluk). */
