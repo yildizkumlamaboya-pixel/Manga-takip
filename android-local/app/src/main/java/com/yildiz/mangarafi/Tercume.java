@@ -225,8 +225,9 @@ final class Tercume {
         upgrade = upgrade || redo;
         if (upgrade) {
             tr.put("upgradeTried", System.currentTimeMillis());
+            tr.put("tvTried", TV);
             write(trF, tr.toString());
-            Kayit.add("Bölüm " + dir.getName() + " Gemini ile yeniden çevriliyor (önceki: " + tr.optString("engine") + ")");
+            Kayit.add("Bölüm " + dir.getName() + " yeni yöntemle yeniden çevriliyor (önceki: " + tr.optString("engine") + ")");
         }
         Set<String> engines = new LinkedHashSet<>();
         if (!upgrade && tr.optString("engine", "").length() > 0) engines.addAll(Arrays.asList(tr.optString("engine").split(",")));
@@ -318,11 +319,16 @@ final class Tercume {
     }
 
     /** Google/çevrimdışı ile çevrilmiş bölüm, Gemini kullanılabilir olunca yeniden (daha iyi) çevrilsin mi? */
+    /** Çeviri yöntemi sürümü: 3 = Gemini tam bölüm + sayfa resimleri + Türkçe yer adları. Eskiler yeniden çevrilir. */
+    static final int TV = 3;
+
     static boolean needsUpgrade(Context c, JSONObject tr) {
-        return "other".equals(tr.optString("lang"))
-            && !tr.optString("engine", "").contains("gemini")
-            && "gemini".equals(TrPrefs.engine(c)) && !TrPrefs.key(c).isEmpty()
-            && !Ceviri.geminiDown()
+        if (!"other".equals(tr.optString("lang"))) return false;
+        if (!"gemini".equals(TrPrefs.engine(c)) || TrPrefs.key(c).isEmpty() || Ceviri.geminiDown()) return false;
+        // eski yöntemle çevrilmiş: yeni yöntemle bir kez hemen dene
+        if (tr.optInt("tv", 0) < TV && tr.optInt("tvTried", 0) < TV) return true;
+        // Google/çevrimdışı ile kalmış: Gemini'yi 6 saatte bir yeniden dene
+        return !tr.optString("engine", "").contains("gemini")
             && System.currentTimeMillis() - tr.optLong("upgradeTried", 0) > 6 * 3600 * 1000L;
     }
 
@@ -439,6 +445,7 @@ final class Tercume {
         tr.put("pages", pages);
         tr.put("done", true);
         tr.put("engine", join(engines));
+        tr.put("tv", TV);
         write(trF, tr.toString());
     }
 
