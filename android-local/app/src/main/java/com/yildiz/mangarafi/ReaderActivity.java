@@ -1395,13 +1395,15 @@ public class ReaderActivity extends Activity {
         setHeaderHidden(false);
         updateBar();
         java.io.File archive = Offline.archiveFile(this, seriesUrl, current);
+        // Sayfa kaydı bazı sitelerde boş (beyaz) çıkıyor: internet varken sitenin kendisini aç
+        if (archive != null && Offline.online(this)) archive = null;
         if (archive != null) {
             // Sayfa olarak kaydedilmiş bölüm
             offlineShown = true;
             updateBar();
             web.getSettings().setAllowFileAccess(true);
             web.loadUrl(android.net.Uri.fromFile(archive).toString());
-        } else if (Offline.has(this, seriesUrl, current)) {
+        } else if (Offline.has(this, seriesUrl, current) && Offline.archiveFile(this, seriesUrl, current) == null) {
             // Çevrimdışı kopya var: beklemeden telefondan aç (internet gerekmez)
             offlineShown = true;
             Tercume.enqueue(this, Offline.chapterDir(this, seriesUrl, current), true); // henüz çevrilmediyse önce bunu çevir
@@ -1466,6 +1468,11 @@ public class ReaderActivity extends Activity {
             else Toast.makeText(this, "Bu bölüm Türkçe ✓ (sağ alttaki EN düğmesiyle aslına bakabilirsin)", Toast.LENGTH_LONG).show();
             return;
         }
+        // Yeni yöntemle de resimleri indirilemeyip sayfa olarak kaydedilmiş: doğrudan ekrandan kaydet
+        if (Offline.archiveFile(this, seriesUrl, num) != null && !Offline.staleArchive(this, seriesUrl, num)) {
+            captureFromScreen(num);
+            return;
+        }
         trNum = num;
         trSwapped.clear();
         final String url = urls.get(i);
@@ -1484,9 +1491,9 @@ public class ReaderActivity extends Activity {
                     return;
                 }
                 if (Offline.archiveFile(this, seriesUrl, num) != null) {
+                    // Resimler indirilemedi: okuyucuda açıp ekrandan kaydet
                     trNum = -1;
-                    trBtn.setText("Çevir");
-                    Toast.makeText(this, "Bu sitenin resimleri ayrı ayrı alınamadı; bölüm çevrilemiyor.", Toast.LENGTH_LONG).show();
+                    captureFromScreen(num);
                     return;
                 }
                 Tercume.enqueueNow(app, dir);
@@ -1553,6 +1560,166 @@ public class ReaderActivity extends Activity {
             + "for(var j=0;j<k;j++){var x=document.createElement('img');x.src=p+j+'.jpg';x.style.minHeight='0';sp.appendChild(x);}"
             + "im.dataset.tr='1';im.parentNode.insertBefore(sp,im);im.style.display='none';return;}};"
             + js + "})();", null);
+    }
+
+
+    // ------------------------------------------------------------------ ekrandan kaydetme (resimleri indirilemeyen siteler)
+
+    private boolean capturing = false;
+    private android.widget.TextView capOverlay;
+
+    /** Önce sayfayı sonuna kadar kaydırıp her şeyi yükletir, sonra okuma alanını ölçer. */
+    private static final String CAP_SCROLL_JS =
+        "(function(){if(window.__mtCs)return;window.__mtCs=1;var y=0,n=0;var t=setInterval(function(){"
+        + "document.querySelectorAll('img[loading=lazy]').forEach(function(i){i.loading='eager';});"
+        + "y+=Math.max(innerHeight,600)*1.5;scrollTo(0,y);n++;"
+        + "if(y>document.documentElement.scrollHeight+innerHeight||n>600){clearInterval(t);scrollTo(0,0);window.__mtCs=2;}},220);})()";
+
+    private static final String CAP_AREA_JS =
+        "(function(){if(window.__mtCs!==2)return '';"
+        + "var all=document.querySelectorAll('body *');for(var i=0;i<all.length;i++){var p=getComputedStyle(all[i]).position;"
+        + "if(p=='fixed'||p=='sticky')all[i].style.setProperty('display','none','important');}"
+        + "var els=document.querySelectorAll('img,canvas'),t=1e9,b=0,l=1e9,r=0,n=0,W=innerWidth;"
+        + "for(var i=0;i<els.length;i++){var q=els[i].getBoundingClientRect();if(q.width<W*0.5||q.height<100)continue;n++;"
+        + "var top=q.top+scrollY;if(top<t)t=top;if(top+q.height>b)b=top+q.height;if(q.left<l)l=q.left;if(q.right>r)r=q.right;}"
+        + "return JSON.stringify({n:n,t:t,b:b,l:Math.max(0,l),r:Math.min(W,r),vh:innerHeight,dpr:devicePixelRatio});})()";
+
+    private static final String CAP_READY_JS =
+        "(function(){var e=document.querySelectorAll('img');for(var i=0;i<e.length;i++){var q=e[i].getBoundingClientRect();"
+        + "if(q.bottom>0&&q.top<innerHeight&&q.width>innerWidth*0.5&&!(e[i].complete&&e[i].naturalWidth>0))return 0;}return 1;})()";
+
+    /**
+     * Resimleri indirilemeyen sitelerde: bölümü okuyucuda açıp aşağı kaydırarak ekranda görüneni
+     * resim resim kaydeder. Site resimleri nasıl gösterirse göstersin çalışır.
+     */
+    private void captureFromScreen(final double num) {
+        int i = indexOf(num);
+        if (i < 0 || capturing) return;
+        if (current != num) { Toast.makeText(this, "Önce bu bölümü aç.", Toast.LENGTH_SHORT).show(); return; }
+        capturing = true;
+        trNum = num;
+        trBtn.setText("Kayıt…");
+        capOverlay = new android.widget.TextView(this);
+        capOverlay.setBackgroundColor(0xE6141218);
+        capOverlay.setTextColor(Color.WHITE);
+        capOverlay.setTextSize(16);
+        capOverlay.setGravity(Gravity.CENTER);
+        capOverlay.setPadding(dp(24), dp(24), dp(24), dp(24));
+        capOverlay.setText("Bu site resimlerini indirmeye izin vermiyor.\nBölüm ekrandan kaydediliyor…");
+        capOverlay.setClickable(true);
+        ((FrameLayout) web.getParent()).addView(capOverlay, new FrameLayout.LayoutParams(-1, -1));
+        final String url = urls.get(i);
+        offlineShown = false;
+        web.loadUrl(url);
+        final long start = android.os.SystemClock.uptimeMillis();
+        trH.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (!capturing) return;
+                if (android.os.SystemClock.uptimeMillis() - start > 120000) { captureFail("Sayfa yüklenemedi."); return; }
+                if (web.getProgress() < 100) { trH.postDelayed(this, 700); return; }
+                web.evaluateJavascript(CAP_SCROLL_JS, null);
+                web.evaluateJavascript(CAP_AREA_JS, v -> {
+                    String json;
+                    try { json = new org.json.JSONArray("[" + v + "]").getString(0); } catch (Exception e) { json = ""; }
+                    if (!json.startsWith("{")) { trH.postDelayed(this, 700); return; }
+                    try {
+                        org.json.JSONObject a = new org.json.JSONObject(json);
+                        if (a.optInt("n") < 1 || a.optDouble("b") <= a.optDouble("t")) { captureFail("Sayfada bölüm resmi bulunamadı."); return; }
+                        trH.postDelayed(() -> captureLoop(num, url, a), 1200);
+                    } catch (Exception e) {
+                        captureFail("Sayfa okunamadı.");
+                    }
+                });
+            }
+        }, 1500);
+    }
+
+    private void captureLoop(final double num, final String url, final org.json.JSONObject a) {
+        final float top = (float) a.optDouble("t"), bottom = (float) a.optDouble("b");
+        final float left = (float) a.optDouble("l"), right = (float) a.optDouble("r");
+        final float dpr = (float) a.optDouble("dpr", getResources().getDisplayMetrics().density);
+        final java.io.File tmp = Offline.captureStart(this, seriesUrl, num);
+        final java.util.List<String> names = new java.util.ArrayList<>();
+        final float[] y = {top};
+        final int[] tries = {0};
+        final Runnable[] step = new Runnable[1];
+        step[0] = () -> {
+            if (!capturing) return;
+            web.evaluateJavascript("scrollTo(0," + Math.round(y[0]) + ");", null);
+            trH.postDelayed(new Runnable() {
+                @Override public void run() {
+                    if (!capturing) return;
+                    web.evaluateJavascript(CAP_READY_JS, ready -> {
+                        if (!"1".equals(ready) && tries[0]++ < 8) { trH.postDelayed(this, 500); return; }
+                        tries[0] = 0;
+                        trH.postDelayed(() -> {
+                            if (!capturing) return;
+                            float sy = web.getScrollY() / dpr, vh = web.getHeight() / dpr;
+                            float from = Math.max(y[0], sy), to = Math.min(bottom, sy + vh);
+                            if (to - from < 2) { captureDone(num, url, tmp, names); return; }
+                            try {
+                                android.graphics.Bitmap full = android.graphics.Bitmap.createBitmap(web.getWidth(), web.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+                                android.graphics.Canvas cv = new android.graphics.Canvas(full);
+                                cv.translate(-web.getScrollX(), -web.getScrollY());
+                                web.draw(cv);
+                                int x0 = Math.max(0, Math.round(left * dpr)), x1 = Math.min(full.getWidth(), Math.round(right * dpr));
+                                int y0 = Math.max(0, Math.round((from - sy) * dpr)), y1 = Math.min(full.getHeight(), Math.round((to - sy) * dpr));
+                                if (x1 - x0 > 50 && y1 - y0 > 2) {
+                                    android.graphics.Bitmap crop = android.graphics.Bitmap.createBitmap(full, x0, y0, x1 - x0, y1 - y0);
+                                    String name = String.format(java.util.Locale.ROOT, "%03d.jpg", names.size());
+                                    try (java.io.OutputStream os = new java.io.FileOutputStream(new java.io.File(tmp, name))) {
+                                        crop.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, os);
+                                    }
+                                    names.add(name);
+                                    if (crop != full) crop.recycle();
+                                }
+                                full.recycle();
+                            } catch (Throwable t) {
+                                captureFail("Ekran kaydedilemedi: " + t.getMessage());
+                                return;
+                            }
+                            int pct = Math.round(100 * (to - top) / Math.max(1, bottom - top));
+                            capOverlay.setText("Bu site resimlerini indirmeye izin vermiyor.\nBölüm ekrandan kaydediliyor… %" + Math.min(100, pct));
+                            trBtn.setText("Kayıt %" + Math.min(100, pct));
+                            if (to >= bottom - 1 || to <= y[0]) { captureDone(num, url, tmp, names); return; }
+                            y[0] = to;
+                            step[0].run();
+                        }, 250);
+                    });
+                }
+            }, 450);
+        };
+        step[0].run();
+    }
+
+    private void captureDone(double num, String url, java.io.File tmp, java.util.List<String> names) {
+        if (names.size() < 1) { captureFail("Ekrandan bir şey kaydedilemedi."); return; }
+        try {
+            Offline.captureCommit(this, seriesUrl, num, url, tmp, names);
+        } catch (Exception e) {
+            captureFail("Kaydedilemedi: " + e.getMessage());
+            return;
+        }
+        captureEnd();
+        Kayit.add("Bölüm ekrandan kaydedildi: " + names.size() + " parça");
+        trNum = -1;
+        if (current == num) { savePos(num); open(num); }
+        translateNow(); // artık resimleri var: çeviriye başla
+    }
+
+    private void captureFail(String msg) {
+        captureEnd();
+        trNum = -1;
+        trBtn.setText("Çevir");
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+    }
+
+    private void captureEnd() {
+        capturing = false;
+        if (capOverlay != null) {
+            ((android.view.ViewGroup) capOverlay.getParent()).removeView(capOverlay);
+            capOverlay = null;
+        }
     }
 
     private void updateBar() {
@@ -1645,6 +1812,7 @@ public class ReaderActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (capturing) captureFail("Ekrandan kayıt yarıda kaldı.");
         handler.removeCallbacks(saver);
         handler.removeCallbacks(breakAlert);
         Music.stop(this);

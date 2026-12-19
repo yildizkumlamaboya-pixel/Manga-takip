@@ -908,4 +908,40 @@ final class Offline {
             return "{}";
         }
     }
+
+    /* ---------------- Okuyucudan ekran yakalamayla kaydetme ---------------- */
+
+    /** İnternet var mı? (sayfa kaydı yerine sitenin kendisini açmak için) */
+    static boolean online(Context ctx) {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni = cm == null ? null : cm.getActiveNetworkInfo();
+            return ni != null && ni.isConnected();
+        } catch (Exception e) { return true; }
+    }
+
+    /** Ekrandan kaydedilecek bölüm için boş geçici klasör. */
+    static File captureStart(Context ctx, String series, double num) {
+        File tmp = new File(chapterDir(ctx, series, num).getPath() + ".cap");
+        delete(tmp);
+        tmp.mkdirs();
+        return tmp;
+    }
+
+    /** Ekrandan kaydedilen sayfaları bölüm olarak yerine koyar (sayfa kaydının yerine geçer). */
+    static void captureCommit(Context ctx, String series, double num, String url, File tmp, List<String> names) throws Exception {
+        JSONObject idx = new JSONObject();
+        idx.put("num", num);
+        idx.put("url", url);
+        JSONArray imgs = new JSONArray();
+        for (String n : names) imgs.put(baseUrl(series, num) + n);
+        idx.put("images", imgs);
+        idx.put("captured", true);
+        idx.put("at", System.currentTimeMillis());
+        idx.put("v", 2);
+        writeFile(new File(tmp, "index.json"), idx.toString());
+        File dir = chapterDir(ctx, series, num);
+        delete(dir);
+        if (!tmp.renameTo(dir)) throw new IOException("kaydedilemedi");
+    }
 }
