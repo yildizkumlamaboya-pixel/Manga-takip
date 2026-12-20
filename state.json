@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:42Z",
+  "phoneAt": "2026-12-20T14:50:08Z",
   "news": [
    [
     399,
@@ -2387,7 +2387,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:42Z",
+  "phoneAt": "2026-12-20T14:50:08Z",
   "news": [
    [
     185,
@@ -2753,7 +2753,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:39Z",
+  "phoneAt": "2026-12-20T14:50:04Z",
   "news": [
    [
     78,
@@ -3083,7 +3083,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:39Z",
+  "phoneAt": "2026-12-20T14:50:04Z",
   "news": [
    [
     73,
@@ -3429,7 +3429,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:42Z"
+  "phoneAt": "2026-12-20T14:50:07Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -3801,7 +3801,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:40Z",
+  "phoneAt": "2026-12-20T14:50:03Z",
   "news": [
    [
     90,
@@ -4147,7 +4147,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:45Z"
+  "phoneAt": "2026-12-20T14:50:09Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -4707,7 +4707,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:44Z",
+  "phoneAt": "2026-12-20T14:50:09Z",
   "news": [
    [
     132,
@@ -6153,7 +6153,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:41Z",
+  "phoneAt": "2026-12-20T14:50:05Z",
   "news": [
    [
     348,
@@ -7071,7 +7071,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:42Z"
+  "phoneAt": "2026-12-20T14:50:08Z"
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -9541,7 +9541,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:45Z",
+  "phoneAt": "2026-12-20T14:50:11Z",
   "news": [
    [
     257,
@@ -10523,7 +10523,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:44Z",
+  "phoneAt": "2026-12-20T14:50:10Z",
   "news": [
    [
     232,
@@ -11127,14 +11127,18 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:46Z"
+  "phoneAt": "2026-12-20T14:50:11Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
   "cover": "https:\/\/c3.skycdn.online\/golge\/series-thumbnail\/1791259400_6dc4fd8d94c32bde1371842e50930cf4.webp?w=1024&q=85",
-  "latest": 183,
+  "latest": 184,
   "first": 176,
   "chapters": [
+   [
+    184,
+    "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu\/bolum\/chapter-184"
+   ],
    [
     183,
     "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu\/bolum\/chapter-183"
@@ -11871,8 +11875,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:45Z",
+  "phoneAt": "2026-12-20T14:50:11Z",
   "news": [
+   [
+    184,
+    "2026-12-20T14:50:11Z"
+   ],
    [
     183,
     "2026-12-14T04:34:44Z"
@@ -12933,7 +12941,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:46Z"
+  "phoneAt": "2026-12-20T14:50:12Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -16749,7 +16757,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:45Z",
+  "phoneAt": "2026-12-20T14:50:12Z",
   "news": [
    [
     951,
@@ -18548,7 +18556,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:47Z"
+  "phoneAt": "2026-12-20T14:50:12Z"
  },
  "https:\/\/manhuaplus.com\/manga\/demon-magic-emperor01": {
   "title": "Magic Emperor",
@@ -22372,7 +22380,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T14:30:49Z",
+  "phoneAt": "2026-12-20T14:50:15Z",
   "news": [
    [
     951,
