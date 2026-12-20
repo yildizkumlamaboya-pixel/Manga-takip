@@ -712,6 +712,12 @@ final class Ceviri {
                     if (!miss.isEmpty()) try { translateFree(miss); } catch (Exception ignored) { }
                     Kayit.add("Gemini: " + allAsk.size() + " yazı (" + (SystemClock.uptimeMillis() - t0) + " ms)");
                 } catch (Exception e) {
+                    if (aiOnly) {
+                        Kayit.add("AI çevirisi olmadı: " + e.getMessage());
+                        TrPrefs.p(c).edit().putString("lastErr", new java.text.SimpleDateFormat("dd.MM HH:mm", Locale.ROOT)
+                            .format(new java.util.Date()) + " · " + e.getMessage()).apply();
+                        throw e;
+                    }
                     markDown(e);
                     Kayit.add("Gemini hata: " + e.getMessage() + " → Google Çeviri");
                     for (Block b : allAsk) { b.tr = ""; b.skip = false; b.mergeInto = null; }
@@ -937,7 +943,13 @@ final class Ceviri {
 
     /** previews: her sayfanın küçük JPEG görüntüleri (Gemini okuma hatalarını resme bakıp düzeltsin); null olabilir. */
     static String translateChapterTexts(Context c, List<List<Block>> pages, List<List<byte[]>> previews) throws Exception {
-        String eng = TrPrefs.engine(c);
+        return translateChapterTexts(c, pages, previews, false);
+    }
+
+    /** aiOnly: kullanıcı "AI ile çevir" dedi — sadece Gemini; olmazsa Google'a düşmeden hata verir. */
+    static String translateChapterTexts(Context c, List<List<Block>> pages, List<List<byte[]>> previews, boolean aiOnly) throws Exception {
+        String eng = aiOnly ? "gemini" : TrPrefs.engine(c);
+        if (aiOnly && TrPrefs.key(c).isEmpty()) throw new Exception("Gemini anahtarı girilmemiş");
         boolean gem = "gemini".equals(eng) && !TrPrefs.key(c).isEmpty();
         boolean off = "offline".equals(eng);
         Map<String, String> cache = gem ? GEM_CACHE : (off ? OFF_CACHE : FREE_CACHE);
@@ -960,7 +972,7 @@ final class Ceviri {
         String used = gem ? "gemini" : off ? "offline" : "google";
         if (!ask.isEmpty()) {
             boolean done = false;
-            if (gem && !geminiDown()) {
+            if (gem && (aiOnly || !geminiDown())) {
                 long t0 = SystemClock.uptimeMillis();
                 try {
                     for (int i = 0; i < ask.size(); i += 160) geminiText(c, ask.subList(i, Math.min(ask.size(), i + 160)), pageOf, previews);

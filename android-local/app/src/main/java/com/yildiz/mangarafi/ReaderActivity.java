@@ -78,7 +78,8 @@ public class ReaderActivity extends Activity {
     private boolean pageMode = false, harvested = false;
     private boolean offlineShown = false; // şu an çevrimdışı kopya gösteriliyor
     // "Çevir" düğmesi: bölümü indirip Türkçeye çevirir, çevrilen sayfalar yerinde değişir
-    private Button trBtn;
+    private Button trBtn, aiBtn;
+    private boolean aiMode = false;
     private double trNum = -1;
     private final java.util.Set<String> trSwapped = new java.util.HashSet<>();
     private final android.os.Handler trH = new android.os.Handler(android.os.Looper.getMainLooper());
@@ -177,6 +178,14 @@ public class ReaderActivity extends Activity {
         trBtn.setOnClickListener(v -> translateNow());
         trBtn.setOnLongClickListener(v -> { redoTranslation(); return true; });
         bar.addView(trBtn);
+        // Google ile çevrilmiş bölümde: yapay zekâ (Gemini) ile yeniden çevir
+        aiBtn = barButton("AI");
+        aiBtn.setTextSize(14);
+        aiBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        aiBtn.setTextColor(Color.parseColor("#ffd54a"));
+        aiBtn.setVisibility(View.GONE);
+        aiBtn.setOnClickListener(v -> aiTranslate());
+        bar.addView(aiBtn);
 
         Button refresh = barButton("↻");
         refresh.setTextSize(20);
@@ -1433,6 +1442,31 @@ public class ReaderActivity extends Activity {
         return e.contains("gemini") ? "TR ✓" : e.contains("google") ? "TR · Google" : e.contains("offline") ? "TR · basit" : "TR ✓";
     }
 
+    /** "AI" düğmesi: bölümü sadece Gemini ile yeniden çevirir; olmazsa sebebini söyler, eski çeviri kalır. */
+    private void aiTranslate() {
+        final double num = current;
+        if (trNum >= 0) { Toast.makeText(this, "Bir çeviri sürüyor…", Toast.LENGTH_SHORT).show(); return; }
+        if (TrPrefs.key(this).isEmpty()) {
+            new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("AI çevirisi için Gemini anahtarı gerekli")
+                .setMessage("Google Çeviri cümleleri kelime kelime çeviriyor. Yapay zekâ (Gemini) bütün bölümü anlamıyla çevirir.\n\n"
+                    + "Ücretsiz anahtarı aistudio.google.com/apikey adresinden alıp Türkçe çeviri ayarlarına yapıştır.")
+                .setPositiveButton("Ayarlara git", (d, w) -> startActivity(new android.content.Intent(this, CeviriAyar.class)))
+                .setNegativeButton("Vazgeç", null)
+                .show();
+            return;
+        }
+        java.io.File dir = Offline.chapterDir(this, seriesUrl, num);
+        trNum = num;
+        aiMode = true;
+        aiBtn.setVisibility(View.GONE);
+        trBtn.setText("AI…");
+        Tercume.enqueueAi(this, dir);
+        trH.removeCallbacks(trPoll);
+        trH.postDelayed(trPoll, 800);
+        Toast.makeText(this, "Bölüm yapay zekâ ile çevriliyor; bitince kendiliğinden yenilenir.", Toast.LENGTH_LONG).show();
+    }
+
     /** Uzun basınca: bu bölümün çevirisini silip yeniden çevir. */
     private void redoTranslation() {
         final double num = current;
@@ -1517,6 +1551,32 @@ public class ReaderActivity extends Activity {
                 int[] p = Offline.progress();
                 trBtn.setText(p[1] > 0 ? "İndir " + p[0] + "/" + p[1] : "İndir…");
                 trH.postDelayed(this, 1000);
+                return;
+            }
+            if (aiMode) {
+                String r = Tercume.aiResult(dir);
+                if (r == null) {
+                    int[] p = Tercume.progressOf(dir);
+                    trBtn.setText(p != null && p[1] > 0 ? "AI " + p[0] + "/" + p[1] : "AI sırada…");
+                    trH.postDelayed(this, 1000);
+                    return;
+                }
+                double n = trNum;
+                trNum = -1;
+                aiMode = false;
+                if (r.isEmpty()) {
+                    Toast.makeText(ReaderActivity.this, "Yapay zekâ çevirisi hazır ✓", Toast.LENGTH_SHORT).show();
+                    web.clearCache(false); // aynı adlı resimlerin eskisi görünmesin
+                    if (current == n) { savePos(n); open(n); } else updateBar();
+                } else {
+                    updateBar();
+                    new android.app.AlertDialog.Builder(ReaderActivity.this, android.app.AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                        .setTitle("AI çevirisi yapılamadı")
+                        .setMessage("Gemini: " + r + "\n\nMevcut çeviri olduğu gibi kaldı. Anahtarı Türkçe çeviri ayarlarında \"Dene\" ile kontrol edebilirsin.")
+                        .setPositiveButton("Ayarlar", (d, w) -> startActivity(new android.content.Intent(ReaderActivity.this, CeviriAyar.class)))
+                        .setNegativeButton("Tamam", null)
+                        .show();
+                }
                 return;
             }
             if (current == trNum && offlineShown && web.getProgress() >= 100) swapTranslated(dir); // sayfa yüklendiyse
@@ -1731,6 +1791,8 @@ public class ReaderActivity extends Activity {
                 && Tercume.isDone(Offline.chapterDir(this, seriesUrl, current))
                 && !Tercume.alreadyTurkish(Offline.chapterDir(this, seriesUrl, current));
             trBtn.setText(tr ? trLabel(Offline.chapterDir(this, seriesUrl, current)) : "Çevir");
+            String eng = tr ? Tercume.engineOf(Offline.chapterDir(this, seriesUrl, current)) : "";
+            aiBtn.setVisibility(tr && !eng.contains("gemini") ? View.VISIBLE : View.GONE);
         }
         prevBtn.setEnabled(i > 0);
         prevBtn.setAlpha(i > 0 ? 1f : 0.35f);

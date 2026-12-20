@@ -34,6 +34,26 @@ final class Tercume {
 
     private static boolean allowed(Context c, File dir) { return TrPrefs.on(c) || FORCE.contains(dir); }
 
+    /** Okuyucudaki "AI" düğmesi: sadece Gemini ile yeniden çevrilecek bölümler ve sonuçları ("" = tamam, metin = hata). */
+    private static final Set<File> AI = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static final java.util.Map<File, String> AI_RESULT = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
+
+    /** Bu bölümü hemen, sadece Gemini (AI) ile yeniden çevir. Eski çeviri, yenisi hazır olana kadar durur. */
+    static void enqueueAi(Context c, File dir) {
+        AI.add(dir);
+        AI_RESULT.remove(dir);
+        FORCE.add(dir);
+        synchronized (Q) {
+            Q.remove(dir);
+            Q.addFirst(dir);
+            Q.notifyAll();
+        }
+        ensureWorker(c.getApplicationContext());
+    }
+
+    /** AI çevirisi bitmediyse null; bittiyse "" ya da hata metni. */
+    static String aiResult(File dir) { return AI_RESULT.get(dir); }
+
     /** Okuyucudaki "Çevir" düğmesi: bu bölümü hemen (sıranın başında) çevir. */
     static void enqueueNow(Context c, File dir) {
         if (dir == null || (isDone(dir) && !needsUpgrade(c, dir))) return;
@@ -220,9 +240,10 @@ final class Tercume {
             if (!"latin".equals(sc)) Kayit.add("Bölüm " + dir.getName() + ": " + scriptName(sc) + " ham bölüm");
         }
         String script = tr.optString("script", "latin");
+        boolean ai = AI.remove(dir);
         boolean upgrade = tr.optBoolean("done", false) && needsUpgrade(c, tr);
-        if (tr.optBoolean("done", false) && !upgrade) return;
-        upgrade = upgrade || redo;
+        if (tr.optBoolean("done", false) && !upgrade && !ai) return;
+        upgrade = upgrade || redo || ai;
         if (upgrade) {
             tr.put("upgradeTried", System.currentTimeMillis());
             tr.put("tvTried", TV);
@@ -275,7 +296,7 @@ final class Tercume {
         Kayit.add("Bölüm " + dir.getName() + ": " + imgs.size() + " resim okunuyor");
 
         // 1) yazıları telefonda oku (internet/kota gerekmez)
-        boolean wantPreview = "gemini".equals(TrPrefs.engine(c)) && !TrPrefs.key(c).isEmpty() && !Ceviri.geminiDown();
+        boolean wantPreview = ai || ("gemini".equals(TrPrefs.engine(c)) && !TrPrefs.key(c).isEmpty() && !Ceviri.geminiDown());
         for (Piece p : pieces) {
             if (!dir.isDirectory() || !allowed(c, dir)) return;
             Img im = imgs.get(p.img);
@@ -297,7 +318,17 @@ final class Tercume {
         List<List<Block>> all = new ArrayList<>();
         List<List<byte[]>> pv = new ArrayList<>();
         for (Img im : imgs) { all.add(im.blocks); pv.add(im.previews); }
-        engines.add(Ceviri.translateChapterTexts(c, all, wantPreview ? pv : null));
+        if (ai) {
+            try {
+                engines.clear();
+                engines.add(Ceviri.translateChapterTexts(c, all, pv, true));
+            } catch (Exception e) {
+                AI_RESULT.put(dir, e.getMessage() == null ? "bilinmeyen hata" : e.getMessage());
+                return; // eski çeviri olduğu gibi kalır
+            }
+        } else {
+            engines.add(Ceviri.translateChapterTexts(c, all, wantPreview ? pv : null));
+        }
         for (Img im : imgs) im.previews = null;
 
         // 3) Türkçeyi resimlere çiz ve kaydet
@@ -315,6 +346,7 @@ final class Tercume {
             imgDone++;
         }
         finishChapter(trF, tr, pages, engines);
+        if (ai) AI_RESULT.put(dir, "");
         Kayit.add("Bölüm " + dir.getName() + " çevrildi (" + join(engines) + ")");
     }
 
