@@ -712,12 +712,6 @@ final class Ceviri {
                     if (!miss.isEmpty()) try { translateFree(miss); } catch (Exception ignored) { }
                     Kayit.add("Gemini: " + allAsk.size() + " yazı (" + (SystemClock.uptimeMillis() - t0) + " ms)");
                 } catch (Exception e) {
-                    if (aiOnly) {
-                        Kayit.add("AI çevirisi olmadı: " + e.getMessage());
-                        TrPrefs.p(c).edit().putString("lastErr", new java.text.SimpleDateFormat("dd.MM HH:mm", Locale.ROOT)
-                            .format(new java.util.Date()) + " · " + e.getMessage()).apply();
-                        throw e;
-                    }
                     markDown(e);
                     Kayit.add("Gemini hata: " + e.getMessage() + " → Google Çeviri");
                     for (Block b : allAsk) { b.tr = ""; b.skip = false; b.mergeInto = null; }
@@ -989,6 +983,12 @@ final class Ceviri {
                     done = true;
                     Kayit.add("Gemini: bölümün " + ask.size() + " yazısı tek istekte (" + (SystemClock.uptimeMillis() - t0) + " ms)");
                 } catch (Exception e) {
+                    if (aiOnly) {
+                        Kayit.add("AI çevirisi olmadı: " + e.getMessage());
+                        TrPrefs.p(c).edit().putString("lastErr", new java.text.SimpleDateFormat("dd.MM HH:mm", Locale.ROOT)
+                            .format(new java.util.Date()) + " · " + e.getMessage()).apply();
+                        throw e;
+                    }
                     markDown(e);
                     Kayit.add("Gemini hata: " + e.getMessage() + " → Google Çeviri");
                     TrPrefs.p(c).edit().putString("lastErr", new java.text.SimpleDateFormat("dd.MM HH:mm", Locale.ROOT)
