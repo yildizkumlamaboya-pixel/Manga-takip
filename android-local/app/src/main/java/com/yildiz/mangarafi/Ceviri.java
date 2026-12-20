@@ -406,7 +406,49 @@ final class Ceviri {
 
     private static final Set<String> NO_THINK = new HashSet<>();
 
+    /** Seçili model meşgulse / yoksa / kotası dolduysa sırayla denenecek yedek modeller. */
+    private static final String[] FALLBACK_MODELS = {
+        "gemini-3.5-flash", "gemini-3.6-flash", "gemini-2.5-flash",
+        "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"
+    };
+    /** Bu oturumda en son çalışan model (önce o denenir). */
+    static volatile String goodModel;
+
+    /**
+     * Gemini'yi çağırır; model "yoğun" derse bir kez daha dener, yine olmazsa ya da model yoksa / kotası
+     * dolduysa sıradaki modele geçer. Anahtar hatası ve bağlantı sorunu hemen bildirilir.
+     */
     private static String callFast(String key, String model, JSONObject body, double temp, int timeout) throws Exception {
+        List<String> order = new ArrayList<>();
+        if (goodModel != null) order.add(goodModel);
+        if (!order.contains(model)) order.add(model);
+        for (String m : FALLBACK_MODELS) if (!order.contains(m)) order.add(m);
+        Exception last = null;
+        for (String m : order) {
+            for (int attempt = 0; attempt < 2; attempt++) {
+                try {
+                    String r = callFastOne(key, m, body, temp, timeout);
+                    if (!m.equals(goodModel)) {
+                        goodModel = m;
+                        if (!m.equals(model)) Kayit.add("Gemini: " + model + " kullanılamadı, " + m + " ile devam");
+                    }
+                    return r;
+                } catch (java.io.IOException e) {
+                    throw e; // bağlantı yok / zaman aşımı: başka model de aynı olur
+                } catch (Exception e) {
+                    last = e;
+                    String msg = String.valueOf(e.getMessage());
+                    if (msg.contains("anahtar")) throw e;              // anahtar hatalı: model değiştirmek işe yaramaz
+                    if (msg.contains("yoğun") && attempt == 0) { Thread.sleep(2000); continue; }
+                    if (m.equals(goodModel)) goodModel = null;
+                    break;                                              // yok / kota / yoğun: sıradaki model
+                }
+            }
+        }
+        throw last != null ? last : new Exception("yanıt vermedi");
+    }
+
+    private static String callFastOne(String key, String model, JSONObject body, double temp, int timeout) throws Exception {
         JSONObject gc = new JSONObject().put("responseMimeType", "application/json").put("temperature", temp);
         boolean think;
         synchronized (NO_THINK) { think = !NO_THINK.contains(model); }
@@ -437,7 +479,7 @@ final class Ceviri {
         String r = callFast(key, model, body, 0.2, 30000).trim();
         String tr = r;
         try { tr = new JSONObject(r.substring(r.indexOf('{'), r.lastIndexOf('}') + 1)).optString("tr", r); } catch (Exception ignored) { }
-        return tr + "  (" + (System.currentTimeMillis() - t0) / 100 / 10.0 + " sn)";
+        return tr + "  (" + goodModel + ", " + (System.currentTimeMillis() - t0) / 100 / 10.0 + " sn)";
     }
 
     private static final class BadRequest extends Exception {
