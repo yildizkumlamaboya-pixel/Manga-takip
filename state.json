@@ -1,7 +1,7 @@
 {
  "https:\/\/mangawt.com\/manga\/iskelet-asker": {
   "title": "İskelet Asker",
-  "cover": "https:\/\/mangawt.com\/uploads\/69c0a22420a0291102370a3d\/cover-1783071650300.webp",
+  "cover": null,
   "latest": 399,
   "first": 392,
   "chapters": [
@@ -1605,7 +1605,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:33Z",
+  "phoneAt": "2026-12-20T10:16:10Z",
   "news": [
    [
     399,
@@ -1638,8 +1638,8 @@
   ]
  },
  "https:\/\/mangawt.com\/manga\/kontun-kucuk-oglu-bir-oyuncu": {
-  "title": "Kontun Küçük Oğlu Bir Oyuncu",
-  "cover": "https:\/\/mangawt.com\/uploads\/69c0a3527861a8fbc18521a1\/cover-1783071528238.webp",
+  "title": "Kontun Kucuk Oglu Bir Oyuncu",
+  "cover": null,
   "latest": 185,
   "first": 175,
   "chapters": [
@@ -2387,7 +2387,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:33Z",
+  "phoneAt": "2026-12-20T10:16:10Z",
   "news": [
    [
     185,
@@ -2733,7 +2733,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:32Z",
+  "phoneAt": "2026-12-20T10:16:10Z",
   "news": [
    [
     73,
@@ -3099,7 +3099,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:32Z",
+  "phoneAt": "2026-12-20T10:16:09Z",
   "news": [
    [
     78,
@@ -3429,7 +3429,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:33Z"
+  "phoneAt": "2026-12-20T10:16:11Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -3801,7 +3801,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:32Z",
+  "phoneAt": "2026-12-20T10:16:09Z",
   "news": [
    [
     90,
@@ -4147,7 +4147,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:34Z"
+  "phoneAt": "2026-12-20T10:16:11Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -4707,7 +4707,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:34Z",
+  "phoneAt": "2026-12-20T10:16:11Z",
   "news": [
    [
     132,
@@ -5649,7 +5649,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:33Z"
+  "phoneAt": "2026-12-20T10:16:10Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -7053,7 +7053,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:33Z",
+  "phoneAt": "2026-12-20T10:16:10Z",
   "news": [
    [
     348,
@@ -9541,7 +9541,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:44Z",
+  "phoneAt": "2026-12-20T10:16:24Z",
   "news": [
    [
     257,
@@ -9586,11 +9586,15 @@
   ]
  },
  "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi": {
-  "title": "Gezgin Şövalyenin Hayatta Kalma Hikayesi",
-  "cover": "https:\/\/mangawt.com\/uploads\/69c0a08620a0291102370971\/cover-1783038706926.webp",
-  "latest": 71,
+  "title": "Gezgin Sovalyenin Hayatta Kalma Hikayesi",
+  "cover": null,
+  "latest": 72,
   "first": 66,
   "chapters": [
+   [
+    72,
+    "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi\/chapter\/72"
+   ],
    [
     71,
     "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi\/chapter\/71"
@@ -9879,8 +9883,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:46Z",
+  "phoneAt": "2026-12-20T10:16:25Z",
   "news": [
+   [
+    72,
+    "2026-12-20T10:16:25Z"
+   ],
    [
     71,
     "2026-12-14T09:21:12Z"
@@ -10841,7 +10849,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:44Z",
+  "phoneAt": "2026-12-20T10:16:23Z",
   "news": [
    [
     232,
@@ -11119,7 +11127,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:47Z"
+  "phoneAt": "2026-12-20T10:16:27Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -11863,7 +11871,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:45Z",
+  "phoneAt": "2026-12-20T10:16:24Z",
   "news": [
    [
     183,
@@ -12925,7 +12933,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:48Z"
+  "phoneAt": "2026-12-20T10:16:28Z"
  },
  "https:\/\/mangaruhu.com\/manga\/reloaded-into-the-other-world": {
   "title": "Yeniden Başka Bir Dünyada",
@@ -17374,7 +17382,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:47Z",
+  "phoneAt": "2026-12-20T10:16:28Z",
   "news": [
    [
     951,
@@ -17913,11 +17921,10 @@
     "https:\/\/siyahmelek.help\/manga\/college-grades-skyrocketing\/bolum-1\/"
    ]
   ],
-  "error": "Site bot korumasına takıldı (403); Okuma servisi de bot korumasına takıldı",
-  "errorSince": "2026-12-20T00:12:28.885Z",
+  "error": null,
+  "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-19T22:46:36Z",
-  "phoneError": "bölüm bulunamadı"
+  "phoneAt": "2026-12-20T10:16:43Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/goksel-iblisin-yolculugu": {
   "title": "Göksel İblisin Yolculuğu",
@@ -18541,7 +18548,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:49Z"
+  "phoneAt": "2026-12-20T10:16:29Z"
  },
  "https:\/\/manhuaplus.com\/manga\/demon-magic-emperor01": {
   "title": "Magic Emperor",
@@ -22365,7 +22372,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-20T10:01:49Z",
+  "phoneAt": "2026-12-20T10:16:29Z",
   "news": [
    [
     951,
