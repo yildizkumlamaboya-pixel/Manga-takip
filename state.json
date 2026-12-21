@@ -301,7 +301,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:33Z",
+  "phoneAt": "2026-12-21T09:27:10Z",
   "news": [
    [
     73,
@@ -667,7 +667,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:33Z",
+  "phoneAt": "2026-12-21T09:27:10Z",
   "news": [
    [
     78,
@@ -698,9 +698,13 @@
  "https:\/\/mangawt.com\/manga\/iskelet-asker": {
   "title": "İskelet Asker",
   "cover": null,
-  "latest": 399,
+  "latest": 400,
   "first": 392,
   "chapters": [
+   [
+    400,
+    "https:\/\/mangawt.com\/manga\/iskelet-asker\/chapter\/400"
+   ],
    [
     399,
     "https:\/\/mangawt.com\/manga\/iskelet-asker\/chapter\/399"
@@ -2301,8 +2305,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:35Z",
+  "phoneAt": "2026-12-21T09:27:14Z",
   "news": [
+   [
+    400,
+    "2026-12-21T09:27:14Z"
+   ],
    [
     399,
     "2026-12-13T09:16:06Z"
@@ -2703,7 +2711,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:33Z",
+  "phoneAt": "2026-12-21T09:27:10Z",
   "news": [
    [
     90,
@@ -3497,7 +3505,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:36Z",
+  "phoneAt": "2026-12-21T09:27:14Z",
   "news": [
    [
     185,
@@ -4943,7 +4951,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:34Z",
+  "phoneAt": "2026-12-21T09:27:11Z",
   "news": [
    [
     348,
@@ -5265,7 +5273,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:35Z"
+  "phoneAt": "2026-12-21T09:27:12Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -6165,7 +6173,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:35Z"
+  "phoneAt": "2026-12-21T09:27:13Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -6469,7 +6477,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:36Z"
+  "phoneAt": "2026-12-21T09:27:14Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -7029,7 +7037,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:36Z",
+  "phoneAt": "2026-12-21T09:27:15Z",
   "news": [
    [
     132,
@@ -8622,7 +8630,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:37Z",
+  "phoneAt": "2026-12-21T09:27:15Z",
   "news": [
    [
     232,
@@ -10519,7 +10527,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:37Z",
+  "phoneAt": "2026-12-21T09:27:16Z",
   "news": [
    [
     257,
@@ -10861,7 +10869,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:40Z",
+  "phoneAt": "2026-12-21T09:27:17Z",
   "news": [
    [
     72,
@@ -11127,7 +11135,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:38Z"
+  "phoneAt": "2026-12-21T09:27:17Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -11875,7 +11883,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:37Z",
+  "phoneAt": "2026-12-21T09:27:16Z",
   "news": [
    [
     184,
@@ -13574,7 +13582,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:38Z"
+  "phoneAt": "2026-12-21T09:27:17Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17390,7 +17398,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:38Z",
+  "phoneAt": "2026-12-21T09:27:17Z",
   "news": [
    [
     951,
@@ -18052,7 +18060,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:39Z"
+  "phoneAt": "2026-12-21T09:27:18Z"
  },
  "https:\/\/siyahmelek.help\/manga\/college-grades-skyrocketing": {
   "title": "College Grades Skyrocketing [Böl. 123]",
@@ -22381,7 +22389,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T08:45:40Z",
+  "phoneAt": "2026-12-21T09:27:19Z",
   "news": [
    [
     951,
