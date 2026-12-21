@@ -1609,7 +1609,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:08Z",
+  "phoneAt": "2026-12-21T20:15:00Z",
   "news": [
    [
     400,
@@ -1947,7 +1947,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:03Z",
+  "phoneAt": "2026-12-21T20:14:56Z",
   "news": [
    [
     73,
@@ -2313,7 +2313,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:03Z",
+  "phoneAt": "2026-12-21T20:14:56Z",
   "news": [
    [
     78,
@@ -3091,7 +3091,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:09Z",
+  "phoneAt": "2026-12-21T20:15:00Z",
   "news": [
    [
     185,
@@ -3437,7 +3437,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:06Z"
+  "phoneAt": "2026-12-21T20:14:59Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -3813,7 +3813,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:04Z",
+  "phoneAt": "2026-12-21T20:14:57Z",
   "news": [
    [
     91,
@@ -5263,7 +5263,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:05Z",
+  "phoneAt": "2026-12-21T20:14:58Z",
   "news": [
    [
     348,
@@ -5841,7 +5841,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T19:17:20Z",
+  "phoneAt": "2026-12-21T20:15:01Z",
   "news": [
    [
     132,
@@ -6187,7 +6187,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:09Z"
+  "phoneAt": "2026-12-21T20:15:01Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -7087,7 +7087,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:07Z"
+  "phoneAt": "2026-12-21T20:15:00Z"
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -7698,7 +7698,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "Unable to resolve host \"merlintoon.com\": No address associated with hostname"
+  "phoneError": "Connection reset"
  },
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
@@ -8638,7 +8638,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:25Z",
+  "phoneAt": "2026-12-21T20:15:01Z",
   "news": [
    [
     232,
@@ -9487,7 +9487,7 @@
     "2026-10-15T16:37:07Z"
    ]
   ],
-  "phoneError": "bölüm bulunamadı"
+  "phoneError": "Connection reset"
  },
  "https:\/\/uzaymanga.com\/manga\/kaderin-zirve-noktasi": {
   "title": "Kaderin Zirve Noktası",
@@ -10539,7 +10539,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:25Z",
+  "phoneAt": "2026-12-21T20:15:02Z",
   "news": [
    [
     258,
@@ -10825,7 +10825,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:27Z"
+  "phoneAt": "2026-12-21T20:15:03Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -11573,7 +11573,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:26Z",
+  "phoneAt": "2026-12-21T20:15:02Z",
   "news": [
    [
     184,
@@ -12240,7 +12240,7 @@
   "errorSince": "2026-11-11T18:46:22.756Z",
   "via": "phone",
   "phoneAt": "2026-11-11T15:43:53Z",
-  "phoneError": "Unable to resolve host \"mangaruhu.com\": No address associated with hostname"
+  "phoneError": "Connection reset"
  },
  "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi": {
   "title": "Gezgin Şövalyenin Hayatta Kalma Hikayesi",
@@ -12540,7 +12540,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:30Z",
+  "phoneAt": "2026-12-21T20:15:04Z",
   "news": [
    [
     72,
@@ -16382,7 +16382,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:29Z",
+  "phoneAt": "2026-12-21T20:15:03Z",
   "news": [
    [
     951,
@@ -17452,7 +17452,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:31Z"
+  "phoneAt": "2026-12-21T20:15:04Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/goksel-iblisin-yolculugu": {
   "title": "Göksel İblisin Yolculuğu",
@@ -18076,7 +18076,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:31Z"
+  "phoneAt": "2026-12-21T20:15:04Z"
  },
  "https:\/\/siyahmelek.help\/manga\/college-grades-skyrocketing": {
   "title": "College Grades Skyrocketing [Böl. 123]",
@@ -22405,7 +22405,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-21T20:14:32Z",
+  "phoneAt": "2026-12-21T20:15:05Z",
   "news": [
    [
     951,
