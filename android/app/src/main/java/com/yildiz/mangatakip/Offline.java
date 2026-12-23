@@ -438,6 +438,12 @@ final class Offline {
         if (!viaImages) {
             // Resimler bulunamadı ya da düzgün inmedi: bölümü sayfa olarak kaydet
             if (paused(ctx)) { delete(tmp); throw new IOException("duraklatıldı"); }
+            // Kilitli bölüm (giriş gerekiyor): boş sayfa kaydetme; kullanıcı giriş yapınca tekrar denenir
+            if (lockedPage(ctx, url)) {
+                delete(tmp);
+                Kayit.add("Bölüm " + num + " kilitli: siteye okuyucunun içinden giriş yapılmalı");
+                throw new IOException("giriş gerekli");
+            }
             for (File f : tmp.listFiles() == null ? new File[0] : tmp.listFiles()) delete(f);
             imgDone = 0;
             imgTotal = 0;
@@ -906,6 +912,28 @@ final class Offline {
             return o.toString();
         } catch (Exception e) {
             return "{}";
+        }
+    }
+
+    /** Bölüm sayfası "kilitli / giriş yapın" mı diyor? (oturum çereziyle bakılır) */
+    static boolean lockedPage(Context ctx, String url) {
+        try {
+            HttpURLConnection c = Net.open(ctx, url);
+            try {
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(20000);
+                c.setInstanceFollowRedirects(true);
+                c.setRequestProperty("User-Agent", WebSettings.getDefaultUserAgent(ctx));
+                String cookie = CookieManager.getInstance().getCookie(url);
+                if (cookie != null) c.setRequestProperty("Cookie", cookie);
+                if (c.getResponseCode() != 200) return false;
+                String t = Net.readAll(c.getInputStream()).toLowerCase(Locale.ROOT);
+                return t.matches("(?s).*(kilitli b[öo]l[üu]m|b[öo]l[üu]m[üu] g[öo]r[üu]nt[üu]lemek i[çc]in|login to (read|view|continue)|sign in to (read|view)|log in to (read|view)|this chapter is locked|unlock this chapter).*");
+            } finally {
+                c.disconnect();
+            }
+        } catch (Exception e) {
+            return false;
         }
     }
 

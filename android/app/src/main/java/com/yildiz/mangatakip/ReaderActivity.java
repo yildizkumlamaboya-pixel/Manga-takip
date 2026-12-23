@@ -396,7 +396,10 @@ public class ReaderActivity extends Activity {
                 Uri u = req.getUrl();
                 if (Offline.HOST.equals(u.getHost())) return false;
                 // Sitenin kendi sayfaları okuyucuda kalır; reklam yönlendirmeleri engellenir
-                return u.getHost() == null || !u.getHost().endsWith(host.replaceFirst("^www\\.", ""));
+                if (u.getHost() != null && u.getHost().endsWith(host.replaceFirst("^www\\.", ""))) return false;
+                // Kilitli bölümler için giriş (Discord, Google vb. ile oturum açma) okuyucuda yapılabilsin
+                if (isLoginUrl(u)) return false;
+                return true;
             }
 
             @Override
@@ -1518,6 +1521,12 @@ public class ReaderActivity extends Activity {
             final String fe = err;
             runOnUiThread(() -> {
                 if (isFinishing()) return;
+                if (fe != null && fe.contains("giriş")) {
+                    trNum = -1;
+                    trBtn.setText("Çevir");
+                    showLoginHelp();
+                    return;
+                }
                 if (fe != null || !Offline.has(this, seriesUrl, num)) {
                     trNum = -1;
                     trBtn.setText("Çevir");
@@ -1677,21 +1686,59 @@ public class ReaderActivity extends Activity {
                 if (!capturing) return;
                 if (android.os.SystemClock.uptimeMillis() - start > 120000) { captureFail("Sayfa yüklenemedi."); return; }
                 if (web.getProgress() < 100) { trH.postDelayed(this, 700); return; }
+                web.evaluateJavascript(LOCK_JS, locked -> {
+                    if ("true".equals(locked)) {
+                        captureEnd();
+                        trNum = -1;
+                        trBtn.setText("Çevir");
+                        showLoginHelp();
+                        return;
+                    }
+                    captureMeasure(this, num, url);
+                });
+            }
+        }, 1500);
+    }
+
+    /** Sayfada "kilitli bölüm / giriş yapın" yazıyor mu? */
+    static final String LOCK_JS =
+        "(function(){var t=(document.body?document.body.innerText:'').toLowerCase();"
+        + "return /kilitli b[öo]l[üu]m|b[öo]l[üu]m[üu] g[öo]r[üu]nt[üu]lemek i[çc]in|okumak i[çc]in giri[şs]|login to (read|view|continue)|sign in to (read|view)|"
+        + "log in to (read|view)|this chapter is locked|members only|unlock this chapter/.test(t);})()";
+
+    /** Kilitli bölüm: siteye okuyucunun içinden giriş yapmayı anlatır. */
+    private void showLoginHelp() {
+        new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+            .setTitle("Bu bölüm için giriş gerekiyor")
+            .setMessage("Site bu bölümü sadece giriş yapmış okuyuculara gösteriyor.\n\n"
+                + "Sayfadaki \"Giriş yap\" düğmesine bas ve kendi hesabınla burada, okuyucunun içinde giriş yap. "
+                + "Hesabın yoksa sitede ücretsiz üye olabilirsin.\n\n"
+                + "Bir kez giriş yapman yeter: oturum uygulamada saklanır; bölüm indirme ve çeviri de bu oturumu kullanır. "
+                + "Giriş yaptıktan sonra bölümü yenile (↻) ve tekrar Çevir'e bas.\n\n"
+                + "Not: \"Google ile giriş\" bazı sitelerde uygulama içinde çalışmaz; e-posta/şifre ya da Discord ile girişi dene.")
+            .setPositiveButton("Tamam", null)
+            .show();
+    }
+
+    private void captureMeasure(final Runnable retry, final double num, final String url) {
+        {
+            {
                 web.evaluateJavascript(CAP_SCROLL_JS, null);
                 web.evaluateJavascript(CAP_AREA_JS, v -> {
                     String json;
                     try { json = new org.json.JSONArray("[" + v + "]").getString(0); } catch (Exception e) { json = ""; }
-                    if (!json.startsWith("{")) { trH.postDelayed(this, 700); return; }
+                    if (!json.startsWith("{")) { trH.postDelayed(() -> captureMeasure(retry, num, url), 700); return; }
                     try {
                         org.json.JSONObject a = new org.json.JSONObject(json);
                         if (a.optInt("n") < 1 || a.optDouble("b") <= a.optDouble("t")) { captureFail("Sayfada bölüm resmi bulunamadı."); return; }
+                        if (!capturing) return;
                         trH.postDelayed(() -> captureLoop(num, url, a), 1200);
                     } catch (Exception e) {
                         captureFail("Sayfa okunamadı.");
                     }
                 });
             }
-        }, 1500);
+        }
     }
 
     private void captureLoop(final double num, final String url, final org.json.JSONObject a) {
@@ -1896,8 +1943,20 @@ public class ReaderActivity extends Activity {
         applyMusic();
     }
 
+    /** Giriş/oturum açma sayfası mı? (başka siteden giriş: Discord, Google, Facebook…) */
+    static boolean isLoginUrl(Uri u) {
+        String h = u.getHost() == null ? "" : u.getHost().toLowerCase(java.util.Locale.ROOT);
+        String p = (u.getPath() == null ? "" : u.getPath()).toLowerCase(java.util.Locale.ROOT) + "?" + String.valueOf(u.getQuery()).toLowerCase(java.util.Locale.ROOT);
+        if (h.endsWith("discord.com") || h.endsWith("discordapp.com") || h.equals("accounts.google.com") || h.endsWith("facebook.com")
+            || h.equals("appleid.apple.com") || h.endsWith("twitter.com") || h.equals("x.com") || h.endsWith("patreon.com")) return true;
+        return p.contains("login") || p.contains("signin") || p.contains("sign-in") || p.contains("oauth") || p.contains("auth")
+            || p.contains("giris") || p.contains("register") || p.contains("uye") || p.contains("account") || p.contains("hesap");
+    }
+
     @Override
     protected void onPause() {
+        // Siteye yapılan giriş (oturum çerezi) kaybolmasın; indirici de aynı oturumu kullanır
+        try { CookieManager.getInstance().flush(); } catch (Exception ignored) { }
         if (capturing) captureFail("Ekrandan kayıt yarıda kaldı.");
         handler.removeCallbacks(saver);
         handler.removeCallbacks(breakAlert);
