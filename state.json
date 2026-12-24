@@ -321,7 +321,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:31:57Z",
+  "phoneAt": "2026-12-24T16:45:46Z",
   "news": [
    [
     78,
@@ -651,7 +651,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:31:58Z",
+  "phoneAt": "2026-12-24T16:45:46Z",
   "news": [
    [
     73,
@@ -2305,7 +2305,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:00Z",
+  "phoneAt": "2026-12-24T16:45:49Z",
   "news": [
    [
     400,
@@ -2715,7 +2715,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:31:58Z",
+  "phoneAt": "2026-12-24T16:45:46Z",
   "news": [
    [
     91,
@@ -3517,7 +3517,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:00Z",
+  "phoneAt": "2026-12-24T16:45:49Z",
   "news": [
    [
     186,
@@ -4967,7 +4967,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:31:59Z",
+  "phoneAt": "2026-12-24T16:45:47Z",
   "news": [
    [
     348,
@@ -5289,7 +5289,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:00Z"
+  "phoneAt": "2026-12-24T16:45:48Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -6189,7 +6189,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:00Z"
+  "phoneAt": "2026-12-24T16:45:49Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -6493,7 +6493,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:01Z"
+  "phoneAt": "2026-12-24T16:45:50Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -7057,7 +7057,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:01Z",
+  "phoneAt": "2026-12-24T16:45:53Z",
   "news": [
    [
     133,
@@ -8043,7 +8043,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:02Z",
+  "phoneAt": "2026-12-24T16:45:52Z",
   "news": [
    [
     232,
@@ -9508,9 +9508,13 @@
  "https:\/\/uzaymanga.com\/manga\/kaderin-zirve-noktasi": {
   "title": "Kaderin Zirve Noktası",
   "cover": "https:\/\/uzaymanga.com\/upload\/thumbnail\/21\/3221f2b4-d542-459a-9c5c-0efab4bee967.avif?w=512",
-  "latest": 258,
+  "latest": 259,
   "first": 247,
   "chapters": [
+   [
+    259,
+    "https:\/\/uzaymanga.com\/manga\/kaderin-zirve-noktasi\/259-bolum-oku"
+   ],
    [
     258,
     "https:\/\/uzaymanga.com\/manga\/kaderin-zirve-noktasi\/258-bolum-oku"
@@ -10555,8 +10559,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:02Z",
+  "phoneAt": "2026-12-24T16:45:53Z",
   "news": [
+   [
+    259,
+    "2026-12-24T16:45:53Z"
+   ],
    [
     258,
     "2026-12-21T18:19:49Z"
@@ -10841,7 +10849,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:03Z"
+  "phoneAt": "2026-12-24T16:45:54Z"
  },
  "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi": {
   "title": "Gezgin Sovalyenin Hayatta Kalma Hikayesi",
@@ -11141,7 +11149,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:07Z",
+  "phoneAt": "2026-12-24T16:45:55Z",
   "news": [
    [
     72,
@@ -12548,7 +12556,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:02Z",
+  "phoneAt": "2026-12-24T16:45:53Z",
   "news": [
    [
     184,
@@ -13614,7 +13622,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:05Z"
+  "phoneAt": "2026-12-24T16:45:55Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -17430,7 +17438,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:05Z",
+  "phoneAt": "2026-12-24T16:45:54Z",
   "news": [
    [
     951,
@@ -18096,7 +18104,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:06Z",
+  "phoneAt": "2026-12-24T16:45:55Z",
   "news": [
    [
     152,
@@ -18606,7 +18614,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:07Z"
+  "phoneAt": "2026-12-24T16:46:05Z"
  },
  "https:\/\/manhuaplus.com\/manga\/demon-magic-emperor01": {
   "title": "Magic Emperor",
@@ -22430,7 +22438,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-24T16:32:07Z",
+  "phoneAt": "2026-12-24T16:45:57Z",
   "news": [
    [
     951,
