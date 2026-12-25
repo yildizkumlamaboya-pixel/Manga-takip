@@ -1609,7 +1609,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:03Z",
+  "phoneAt": "2026-12-25T09:15:34Z",
   "news": [
    [
     400,
@@ -1971,7 +1971,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:00:58Z",
+  "phoneAt": "2026-12-25T09:15:31Z",
   "news": [
    [
     79,
@@ -2305,7 +2305,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:00:58Z",
+  "phoneAt": "2026-12-25T09:15:32Z",
   "news": [
    [
     73,
@@ -2352,9 +2352,13 @@
  "https:\/\/mangawt.com\/manga\/kontun-kucuk-oglu-bir-oyuncu": {
   "title": "Kontun Kucuk Oglu Bir Oyuncu",
   "cover": null,
-  "latest": 186,
+  "latest": 187,
   "first": 175,
   "chapters": [
+   [
+    187,
+    "https:\/\/mangawt.com\/manga\/kontun-kucuk-oglu-bir-oyuncu\/chapter\/187"
+   ],
    [
     186,
     "https:\/\/mangawt.com\/manga\/kontun-kucuk-oglu-bir-oyuncu\/chapter\/186"
@@ -3103,8 +3107,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:03Z",
+  "phoneAt": "2026-12-25T09:15:34Z",
   "news": [
+   [
+    187,
+    "2026-12-25T09:15:34Z"
+   ],
    [
     186,
     "2026-12-24T09:15:42Z"
@@ -3525,7 +3533,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:00:59Z",
+  "phoneAt": "2026-12-25T09:15:31Z",
   "news": [
    [
     91,
@@ -3875,7 +3883,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:01Z"
+  "phoneAt": "2026-12-25T09:15:33Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -5279,7 +5287,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:00Z",
+  "phoneAt": "2026-12-25T09:15:32Z",
   "news": [
    [
     348,
@@ -6197,7 +6205,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:02Z"
+  "phoneAt": "2026-12-25T09:15:34Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -6501,7 +6509,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:02Z"
+  "phoneAt": "2026-12-25T09:15:35Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -7065,7 +7073,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:03Z",
+  "phoneAt": "2026-12-25T09:15:36Z",
   "news": [
    [
     133,
@@ -8051,7 +8059,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:03Z",
+  "phoneAt": "2026-12-25T09:15:36Z",
   "news": [
    [
     232,
@@ -10567,7 +10575,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:04Z",
+  "phoneAt": "2026-12-25T09:15:37Z",
   "news": [
    [
     259,
@@ -10857,7 +10865,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:05Z"
+  "phoneAt": "2026-12-25T09:15:38Z"
  },
  "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi": {
   "title": "Gezgin Sovalyenin Hayatta Kalma Hikayesi",
@@ -11157,7 +11165,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:07Z",
+  "phoneAt": "2026-12-25T09:15:39Z",
   "news": [
    [
     72,
@@ -11931,7 +11939,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:04Z",
+  "phoneAt": "2026-12-25T09:15:37Z",
   "news": [
    [
     184,
@@ -12997,7 +13005,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:05Z"
+  "phoneAt": "2026-12-25T09:15:39Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -16817,7 +16825,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:05Z",
+  "phoneAt": "2026-12-25T09:15:39Z",
   "news": [
    [
     952,
@@ -18120,7 +18128,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:05Z",
+  "phoneAt": "2026-12-25T09:15:39Z",
   "news": [
    [
     152,
@@ -21954,7 +21962,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:07Z",
+  "phoneAt": "2026-12-25T09:15:41Z",
   "news": [
    [
     952,
@@ -22476,6 +22484,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T09:01:10Z"
+  "phoneAt": "2026-12-25T09:15:40Z"
  }
 }
