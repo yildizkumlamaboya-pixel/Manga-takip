@@ -1609,7 +1609,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:11Z",
+  "phoneAt": "2026-12-25T17:15:39Z",
   "news": [
    [
     400,
@@ -1971,7 +1971,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:08Z",
+  "phoneAt": "2026-12-25T17:15:36Z",
   "news": [
    [
     79,
@@ -2305,7 +2305,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:08Z",
+  "phoneAt": "2026-12-25T17:15:36Z",
   "news": [
    [
     73,
@@ -3107,7 +3107,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:11Z",
+  "phoneAt": "2026-12-25T17:15:39Z",
   "news": [
    [
     187,
@@ -3533,7 +3533,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:08Z",
+  "phoneAt": "2026-12-25T17:15:37Z",
   "news": [
    [
     91,
@@ -3883,7 +3883,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:10Z"
+  "phoneAt": "2026-12-25T17:15:38Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4187,7 +4187,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:11Z"
+  "phoneAt": "2026-12-25T17:15:40Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -5591,7 +5591,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:09Z",
+  "phoneAt": "2026-12-25T17:15:37Z",
   "news": [
    [
     348,
@@ -6509,7 +6509,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:10Z"
+  "phoneAt": "2026-12-25T17:15:39Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -7073,7 +7073,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:12Z",
+  "phoneAt": "2026-12-25T17:15:40Z",
   "news": [
    [
     133,
@@ -7730,7 +7730,7 @@
     "2026-10-12T21:17:55Z"
    ]
   ],
-  "phoneError": "bölüm bulunamadı"
+  "phoneError": "Connection reset"
  },
  "https:\/\/merlintoon.com\/seri\/reenkarne-olcunu": {
   "title": "Reenkarne Ölçünü - Standard of Reincarnation",
@@ -8541,7 +8541,7 @@
     "2026-10-15T16:37:07Z"
    ]
   ],
-  "phoneError": "bölüm bulunamadı"
+  "phoneError": "Connection reset"
  },
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
@@ -9481,7 +9481,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:22Z",
+  "phoneAt": "2026-12-25T17:15:40Z",
   "news": [
    [
     232,
@@ -10575,7 +10575,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:23Z",
+  "phoneAt": "2026-12-25T17:15:41Z",
   "news": [
    [
     259,
@@ -10925,7 +10925,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:26Z",
+  "phoneAt": "2026-12-25T17:15:43Z",
   "news": [
    [
     72,
@@ -11191,7 +11191,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:27Z"
+  "phoneAt": "2026-12-25T17:15:42Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/kahramanin-donusu": {
   "title": "Kahramanın Dönüşü",
@@ -11939,7 +11939,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:23Z",
+  "phoneAt": "2026-12-25T17:15:41Z",
   "news": [
    [
     184,
@@ -13005,7 +13005,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:28Z"
+  "phoneAt": "2026-12-25T17:15:42Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
@@ -16825,7 +16825,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:28Z",
+  "phoneAt": "2026-12-25T17:15:42Z",
   "news": [
    [
     952,
@@ -17500,7 +17500,7 @@
   "errorSince": "2026-11-11T18:46:22.756Z",
   "via": "phone",
   "phoneAt": "2026-11-11T15:43:53Z",
-  "phoneError": "bölüm bulunamadı"
+  "phoneError": "Connection reset"
  },
  "https:\/\/golgebahcesi.com\/manga\/goksel-iblisin-yolculugu": {
   "title": "Göksel İblisin Yolculuğu",
@@ -18128,7 +18128,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:30Z",
+  "phoneAt": "2026-12-25T17:15:43Z",
   "news": [
    [
     152,
@@ -21962,7 +21962,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:30Z",
+  "phoneAt": "2026-12-25T17:15:44Z",
   "news": [
    [
     952,
@@ -22484,6 +22484,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-25T17:04:31Z"
+  "phoneAt": "2026-12-25T17:15:44Z"
  }
 }
