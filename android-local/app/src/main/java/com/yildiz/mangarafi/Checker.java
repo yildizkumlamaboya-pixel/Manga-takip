@@ -132,7 +132,7 @@ public final class Checker {
         synchronized (Store.LOCK) {
             try {
                 // Kontrol sürerken seri listeden çıkarıldıysa yazma
-                boolean still = false, dropped = false;
+                boolean still = false, dropped = false, secret = false;
                 JSONArray list = Store.list(ctx);
                 for (int i = 0; i < list.length(); i++) {
                     JSONObject it = list.getJSONObject(i);
@@ -140,6 +140,7 @@ public final class Checker {
                     still = true;
                     String shelf = it.optString("shelf");
                     dropped = "dropped".equals(shelf) || "inbox".equals(shelf); // Arkadaştan rafı: bildirim yok
+                    secret = "gizli".equals(shelf); // Gizli raf: bildirimde ad görünmesin
                 }
                 if (!still) return 0;
 
@@ -171,7 +172,7 @@ public final class Checker {
                 Store.write(ctx, "state.json", state.toString());
 
                 if (!freshNums.isEmpty() && !dropped) {
-                    notify(url, entry, freshNums);
+                    notify(url, entry, freshNums, secret);
                     notified = freshNums.size();
                 }
             } catch (Exception ignored) { }
@@ -396,7 +397,7 @@ public final class Checker {
         }
     }
 
-    private void notify(String url, JSONObject entry, List<double[]> fresh) throws Exception {
+    private void notify(String url, JSONObject entry, List<double[]> fresh, boolean secret) throws Exception {
         if (Build.VERSION.SDK_INT >= 33
             && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         ensureChannel(ctx);
@@ -408,6 +409,8 @@ public final class Checker {
         String text = fresh.size() <= 1
             ? "Bölüm " + Parser.fmt(latest) + " çıktı"
             : fresh.size() + " yeni bölüm (" + Parser.fmt(oldest) + "–" + Parser.fmt(latest) + ")";
+        String shown = secret ? "🔒 Gizli raf" : title;
+        if (secret) text = "Yeni bölüm var";
         int id = url.hashCode();
         // Bildirime dokununca ilk okunmamış yeni bölüm uygulama içi okuyucuda açılır
         Intent open = ReaderActivity.intent(ctx, url, title, chs.toString(), oldest);
@@ -415,7 +418,7 @@ public final class Checker {
         PendingIntent pi = PendingIntent.getActivity(ctx, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, channelNow(ctx)) : new Notification.Builder(ctx);
         b.setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(title)
+            .setContentTitle(shown)
             .setContentText(text)
             .setContentIntent(pi)
             .setAutoCancel(true);

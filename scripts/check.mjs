@@ -52,7 +52,8 @@ await pool(list, 4, async (item) => {
     if (prev && prev.latest != null) {
       const fresh = d.chapters.filter((c) => c.num > prev.latest);
       if (fresh.length) {
-        if (item.shelf !== 'dropped' && item.shelf !== 'inbox') news.push({ url: item.url, title: state[item.url].title, fresh });
+        // Gizli raf: bildirimde ve özet kaydında serinin adı görünmesin
+        if (item.shelf !== 'dropped' && item.shelf !== 'inbox') news.push({ url: item.url, title: item.shelf === 'gizli' ? '🔒 Gizli raf' : state[item.url].title, secret: item.shelf === 'gizli', fresh });
         const now = new Date().toISOString();
         log = [...fresh.map((c) => [c.num, now]), ...log].slice(0, NEWS_KEEP);
       }
@@ -82,7 +83,7 @@ if (news.length && subs.length && process.env.VAPID_PRIVATE_KEY) {
   for (const n of news) {
     const newest = n.fresh[0];
     const oldest = n.fresh[n.fresh.length - 1];
-    const body = n.fresh.length === 1
+    const body = n.secret ? 'Yeni bölüm var' : n.fresh.length === 1
       ? `Bölüm ${newest.num} çıktı`
       : `${n.fresh.length} yeni bölüm (${oldest.num}–${newest.num})`;
     const payload = JSON.stringify({ title: n.title, body, url: oldest.url, tag: n.url });

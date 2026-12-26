@@ -151,20 +151,22 @@ function view(item) {
 function render() {
   const recent = recentMap();
   // Son okunanlar üstte (en yeni en üstte), hiç okunmamışlar altta yeni bölüm sayısına göre
-  const rows = list.map(view).sort((a, b) =>
+  const rows = visList().map(view).sort((a, b) =>
     (recent[b.url] || '').localeCompare(recent[a.url] || '') || b.unread - a.unread || a.title.localeCompare(b.title, 'tr'));
   const q = searchText();
-  const shelfOf = (r) => (r.shelf === 'done' || r.shelf === 'inbox' || r.shelf === 'yabanci' ? r.shelf : '');
+  const shelfOf = (r) => (r.shelf === 'done' || r.shelf === 'inbox' || r.shelf === 'yabanci' || r.shelf === 'gizli' ? r.shelf : '');
   // Arama yazılıysa tüm raflarda arar; değilse seçili rafı gösterir
   const shown = q ? rows.filter((r) => r.title.toLocaleLowerCase('tr').includes(q) || r.url.includes(q))
     : filter === 'done' ? rows.filter((r) => shelfOf(r) === 'done')
     : filter === 'inbox' ? rows.filter((r) => shelfOf(r) === 'inbox')
     : filter === 'yabanci' ? rows.filter((r) => shelfOf(r) === 'yabanci')
+    : filter === 'gizli' ? rows.filter((r) => shelfOf(r) === 'gizli')
     // Yeni bölümü olanlar: Okuyorum + Yabancı mangalar
     : filter === 'unread' ? rows.filter((r) => (!shelfOf(r) || shelfOf(r) === 'yabanci') && r.unread > 0)
     : rows.filter((r) => !shelfOf(r));
   $('#nDone').textContent = rows.filter((r) => shelfOf(r) === 'done').length || '';
   $('#nYab').textContent = rows.filter((r) => shelfOf(r) === 'yabanci').length || '';
+  if ($('#nGizli')) $('#nGizli').textContent = rows.filter((r) => shelfOf(r) === 'gizli').length || '';
   const nInbox = rows.filter((r) => shelfOf(r) === 'inbox').length;
   $('#nInbox').textContent = nInbox || '';
   $('#chipInbox').hidden = !nInbox && filter !== 'inbox';
@@ -220,9 +222,9 @@ function render() {
   $('#empty').hidden = list.length > 0 || filter === 'news';
   const none = $('#none');
   none.hidden = !(list.length > 0 && filter !== 'news' && shown.length === 0);
-  none.textContent = q ? 'Aramana uyan seri yok.' : filter === 'yabanci' ? 'Yabancı (İngilizce, Japonca, Korece…) mangaların burada durur. Seri sayfasından "🌍 Yabancı" seç.' : filter === 'done' ? 'Bitirdiğin seriler burada durur. Seri sayfasından "Bitti" seç.' : filter === 'unread' ? 'Yeni bölümü olan seri yok, güncelsin ✓'
+  none.textContent = q ? 'Aramana uyan seri yok.' : filter === 'gizli' ? 'Gizli rafın boş. Bir seriyi açıp rafından "🔒 Gizli"yi seç. Kilitlemek için başlığa tekrar uzun bas; uygulamadan çıkınca kendiliğinden kilitlenir.' : filter === 'yabanci' ? 'Yabancı (İngilizce, Japonca, Korece…) mangaların burada durur. Seri sayfasından "🌍 Yabancı" seç.' : filter === 'done' ? 'Bitirdiğin seriler burada durur. Seri sayfasından "Bitti" seç.' : filter === 'unread' ? 'Yeni bölümü olan seri yok, güncelsin ✓'
     : filter === 'inbox' ? 'Arkadaşından liste eklediğinde seriler burada durur.' : '';
-  const total = rows.filter((r) => r.shelf !== 'inbox').reduce((a, r) => a + r.unread, 0);
+  const total = rows.filter((r) => r.shelf !== 'inbox' && r.shelf !== 'gizli').reduce((a, r) => a + r.unread, 0);
   document.title = total ? `(${total}) Manga Takip` : 'Manga Takip';
   if ('setAppBadge' in navigator) (total ? navigator.setAppBadge(total) : navigator.clearAppBadge()).catch(() => {});
 }
@@ -390,7 +392,7 @@ function renderDetail(reset = true) {
   $('#dInbox').hidden = !inbox;
   $('#dShelf').hidden = inbox;
   if (inbox) $('#dInboxFrom').textContent = (item.from ? `${item.from} önerdi` : 'Arkadaştan geldi') + ' · bildirim gelmez';
-  document.querySelectorAll('#dShelf button').forEach((b) => b.classList.toggle('active', b.dataset.shelf === (item.shelf === 'done' || item.shelf === 'yabanci' ? item.shelf : '')));
+  document.querySelectorAll('#dShelf button').forEach((b) => b.classList.toggle('active', b.dataset.shelf === (item.shelf === 'done' || item.shelf === 'yabanci' || item.shelf === 'gizli' ? item.shelf : '')));
   $('#dStatus').textContent = v.pending
     ? 'Bölümler henüz okunmadı, kontrol bitince gelecek.'
     : `Son bölüm ${fmt(v.st.latest)} · Okuduğun ${fmt(v.base)}` + '';
@@ -701,7 +703,7 @@ function newsEntries() {
   const out = [];
   for (const item of list) {
     const st = state[item.url];
-    if (!st?.news || item.shelf === 'inbox') continue;
+    if (!st?.news || item.shelf === 'inbox' || item.shelf === 'gizli') continue;
     const v = view(item);
     const urls = new Map((st.chapters || []).map(([n, u]) => [n, u]));
     for (const [num, at] of st.news) {
@@ -815,7 +817,88 @@ function touchRecent(url) {
 function searchText() { return ($('#search').value || '').trim().toLocaleLowerCase('tr'); }
 $('#search').addEventListener('input', () => render());
 
-const SHELF_NAMES = { '': 'Okuyorum', done: 'Bitti', yabanci: 'Yabancı mangalar' };
+const SHELF_NAMES = { '': 'Okuyorum', done: 'Bitti', yabanci: 'Yabancı mangalar', gizli: 'Gizli' };
+/* ---------- Gizli raf: başlığa uzun bas + PIN; uygulamadan çıkınca kilitlenir ---------- */
+const PIN_KEY = 'mt-gizli-pin';
+var secretOpen = false; // var: açılışta liste erkenden çizilirse de hata vermesin
+/** Kilitliyken gizli raftaki seriler hiçbir yerde görünmez. */
+function isSecret(url) {
+  if (secretOpen) return false;
+  const it = list.find((i) => i.url === url);
+  return !!it && it.shelf === 'gizli';
+}
+function visList() { return list.filter((i) => !(i.shelf === 'gizli' && !secretOpen)); }
+async function pinHash(p) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mt-gizli:' + p));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+function askPin(message) {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.className = 'sheet';
+    d.innerHTML = '<p class="ask-msg"></p><input type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="font-size:22px;letter-spacing:6px;text-align:center;width:100%;box-sizing:border-box;margin:8px 0 14px"><div class="row"><button type="button" class="ghost">Vazgeç</button><button type="button" class="primary">Tamam</button></div>';
+    d.querySelector('.ask-msg').textContent = message;
+    const inp = d.querySelector('input');
+    const [no, yes] = d.querySelectorAll('button');
+    let answered = false;
+    const done = (v) => { if (answered) return; answered = true; d.close(); d.remove(); resolve(v); };
+    no.onclick = () => done(null);
+    yes.onclick = () => done(inp.value.trim());
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') done(inp.value.trim()); });
+    d.addEventListener('close', () => done(null));
+    document.body.append(d);
+    d.showModal();
+    setTimeout(() => inp.focus(), 50);
+  });
+}
+function setSecret(open) {
+  secretOpen = open;
+  const chip = $('#chipGizli');
+  if (chip) chip.hidden = !open;
+  document.querySelectorAll('#dShelf [data-shelf="gizli"]').forEach((b) => (b.hidden = !open));
+  if (!open) {
+    if ($('#dlgSeries').open && current && (list.find((i) => i.url === current) || {}).shelf === 'gizli') $('#dlgSeries').close();
+    if (filter === 'gizli') { setFilter('all'); return; }
+  }
+  render();
+}
+async function openSecret() {
+  if (secretOpen) { setSecret(false); toast('Gizli raf kilitlendi'); return; }
+  const saved = store.get(PIN_KEY);
+  if (!saved) {
+    const a = await askPin('Gizli raf için bir PIN belirle (en az 4 rakam). Gizli mangaları görmek için başlığa uzun basıp bu PIN\'i gireceksin.');
+    if (!a) return;
+    if (a.length < 4) { toast('PIN en az 4 haneli olmalı'); return; }
+    const b = await askPin('PIN\'i tekrar gir');
+    if (a !== b) { toast('PIN\'ler aynı değil'); return; }
+    store.set(PIN_KEY, await pinHash(a));
+    toast('PIN kaydedildi');
+  } else {
+    const p = await askPin('PIN');
+    if (!p) return;
+    if ((await pinHash(p)) !== saved) { toast('PIN yanlış'); return; }
+  }
+  setSecret(true);
+  setFilter('gizli');
+}
+(function setupSecret() {
+  const h = document.querySelector('header h1') || document.querySelector('h1');
+  if (!h) return;
+  let t = null;
+  const start = () => { clearTimeout(t); t = setTimeout(() => { t = null; if (navigator.vibrate) navigator.vibrate(30); openSecret(); }, 700); };
+  const stop = () => { clearTimeout(t); t = null; };
+  h.addEventListener('touchstart', start, { passive: true });
+  h.addEventListener('touchend', stop);
+  h.addEventListener('touchmove', stop, { passive: true });
+  h.addEventListener('mousedown', start);
+  h.addEventListener('mouseup', stop);
+  h.addEventListener('contextmenu', (e) => e.preventDefault());
+  h.style.userSelect = 'none';
+  h.style.webkitUserSelect = 'none';
+  // Uygulamadan çıkınca kilitle
+  document.addEventListener('visibilitychange', () => { if (document.hidden && secretOpen) setSecret(false); });
+})();
+
 document.querySelectorAll('#dShelf button').forEach((b) => (b.onclick = async () => {
   const url = current;
   const shelf = b.dataset.shelf || null;
@@ -999,7 +1082,7 @@ const NAME_KEY = 'mt-name';
 
 function shareText() {
   const name = ($('#shareName').value || '').trim();
-  const rows = list.filter((i) => i.shelf !== 'inbox').map(view)
+  const rows = list.filter((i) => i.shelf !== 'inbox' && i.shelf !== 'gizli').map(view)
     .sort((a, b) => a.title.localeCompare(b.title, 'tr'));
   const head = `📚 Manga listem (${rows.length} seri)` + (name ? ` — ${name}` : '');
   const how = 'Eklemek için: Manga Takip / Manga Rafı → Ayarlar → Liste ekle → bu mesajı yapıştır.';
@@ -1183,6 +1266,7 @@ function renderOffDetails() {
   const urls = list.map((i) => i.url);
   let rows = [];
   try { rows = JSON.parse(NATIVE.offlineDetails(JSON.stringify(urls)) || '[]'); } catch {}
+  rows = rows.filter((r) => !r.url || !isSecret(r.url)); // gizli raf kilitliyken görünmesin
   const total = rows.reduce((a, r) => a + (r.size || 0), 0);
   const count = rows.reduce((a, r) => a + (r.nums ? r.nums.length : 0), 0);
   $('#offSum').textContent = rows.length ? `${count} bölüm · ${mb(total)} yer kaplıyor. Okuduğun bölümler 7 gün sonra silinir, son okuduğun 3 bölüm hep kalır.`

@@ -1,5 +1,5 @@
 // Service worker: uygulama kabuğunu önbellekler, bildirimleri gösterir.
-const CACHE = 'mt-v31';
+const CACHE = 'mt-v32';
 const SHELL = ['./', './index.html', './style.css', './app.js', './config.js', './url.js', './manifest.webmanifest', './icons/icon-192.png', './bangers.ttf'];
 
 self.addEventListener('install', (e) => {

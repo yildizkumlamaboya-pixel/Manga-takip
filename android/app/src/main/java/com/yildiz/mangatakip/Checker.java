@@ -479,6 +479,11 @@ public final class Checker {
             String text = n <= 1
                 ? "Bölüm " + Parser.fmt(latest) + " çıktı"
                 : n + " yeni bölüm (" + Parser.fmt(oldest) + "–" + Parser.fmt(latest) + ")";
+            if ("gizli".equals(shelf)) {
+                // Gizli raf: bildirimde serinin adı görünmesin
+                title = "🔒 Gizli raf";
+                text = "Yeni bölüm var";
+            }
             show(url.hashCode(), title, text, url, chs == null ? "[]" : chs.toString(), oldest);
             seen.put(url, latest);
             count++;
