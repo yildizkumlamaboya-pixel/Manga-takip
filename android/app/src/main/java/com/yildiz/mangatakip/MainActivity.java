@@ -139,6 +139,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isApp() { return true; }
 
+        /** Manga önerileri: siteleri tara, yapay zekâ seçsin (arka planda). */
+        @JavascriptInterface
+        public void oneriStart(String seriesJson, String dismissedJson) { Oneri.start(MainActivity.this, seriesJson, dismissedJson); }
+
+        @JavascriptInterface
+        public String oneriStatus() { return Oneri.status(MainActivity.this); }
+
         /** Türkçe çeviri ayarları ekranı. */
         @JavascriptInterface
         public void openCeviri() { main.post(() -> startActivity(new Intent(MainActivity.this, CeviriAyar.class))); }

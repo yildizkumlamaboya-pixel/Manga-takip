@@ -1,0 +1,429 @@
+package com.yildiz.mangatakip;
+
+import android.content.Context;
+import android.webkit.CookieManager;
+import android.webkit.WebSettings;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Manga önerileri: okuduğun sitelerin ana sayfa / popüler / güncel listelerini tarar, aday serileri toplar,
+ * yapay zekâ (Gemini) okuduklarına göre seçer; her öneri için özet, türler, kapak ve bölüm listesi alır.
+ * Sonuç oneri.json'a yazılır, arayüz oneriStatus() ile okur.
+ */
+final class Oneri {
+    private Oneri() { }
+
+    static volatile boolean busy = false;
+    static volatile String step = "";
+    private static volatile String error = null;
+
+    private static final int PICKS = 15;
+
+    static File file(Context c) { return new File(c.getFilesDir(), "oneri.json"); }
+
+    /** {"busy":..,"step":"..","error":..,"at":..,"items":[...]} */
+    static String status(Context c) {
+        JSONObject o = new JSONObject();
+        try {
+            File f = file(c);
+            if (f.isFile()) o = new JSONObject(Offline.readFile(f));
+            o.put("busy", busy);
+            o.put("step", step);
+            if (error != null) o.put("error", error);
+        } catch (Exception ignored) { }
+        return o.toString();
+    }
+
+    /** series: [{url,title,shelf}] (okuduğun seriler), dismissed: gizlenen adresler */
+    static synchronized void start(Context ctx, String seriesJson, String dismissedJson) {
+        if (busy) return;
+        busy = true;
+        error = null;
+        step = "Başlıyor…";
+        final Context c = ctx.getApplicationContext();
+        new Thread(() -> {
+            try {
+                run(c, new JSONArray(seriesJson), dismissedJson == null || dismissedJson.isEmpty() ? new JSONArray() : new JSONArray(dismissedJson));
+            } catch (Throwable t) {
+                error = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+                Kayit.add("Öneri hatası: " + error);
+            } finally {
+                busy = false;
+                step = "";
+            }
+        }, "oneri").start();
+    }
+
+    // ------------------------------------------------------------------ yardımcılar
+
+    static String norm(String u) {
+        try {
+            URL x = new URL(u.trim());
+            String host = x.getHost().toLowerCase(Locale.ROOT).replaceFirst("^www\\.", "");
+            String path = x.getPath().replaceAll("/+$", "");
+            return host + path.toLowerCase(Locale.ROOT);
+        } catch (Exception e) {
+            return u.trim().toLowerCase(Locale.ROOT).replaceAll("/+$", "");
+        }
+    }
+
+    private static String get(Context c, String url) {
+        try {
+            HttpURLConnection h = Net.open(c, url);
+            try {
+                h.setConnectTimeout(12000);
+                h.setReadTimeout(15000);
+                h.setInstanceFollowRedirects(true);
+                h.setRequestProperty("User-Agent", WebSettings.getDefaultUserAgent(c));
+                h.setRequestProperty("Accept", "text/html,application/xhtml+xml,*/*;q=0.8");
+                String ck = null;
+                try { ck = CookieManager.getInstance().getCookie(url); } catch (Exception ignored) { }
+                if (ck != null) h.setRequestProperty("Cookie", ck);
+                if (h.getResponseCode() != 200) return null;
+                String t = Net.readAll(h.getInputStream());
+                // bot koruması sayfası
+                if (t.contains("cf-browser-verification") || t.contains("challenge-platform") || t.contains("Just a moment")) return null;
+                return t;
+            } finally {
+                h.disconnect();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Önce düz indirme, olmazsa görünmez tarayıcı (bot korumalı siteler). */
+    private static String fetch(Context c, String url, boolean allowWeb) {
+        String t = get(c, url);
+        if ((t == null || t.length() < 2000) && allowWeb) {
+            try { t = WebFetcher.fetch(c, url, 25000); } catch (Exception ignored) { }
+        }
+        return t;
+    }
+
+    private static String strip(String html) {
+        if (html == null) return "";
+        String t = html.replaceAll("(?is)<(script|style)[^>]*>.*?</\\1>", " ")
+            .replaceAll("(?is)<br\\s*/?>", "\n").replaceAll("(?is)</p>", "\n").replaceAll("(?s)<[^>]+>", " ");
+        t = t.replace("&nbsp;", " ").replace("&amp;", "&").replace("&quot;", "\"").replace("&#039;", "'").replace("&#39;", "'")
+            .replace("&lt;", "<").replace("&gt;", ">").replace("&rsquo;", "'").replace("&lsquo;", "'").replace("&hellip;", "…")
+            .replace("&ldquo;", "\"").replace("&rdquo;", "\"").replace("&#8217;", "'").replace("&#8230;", "…");
+        return t.replaceAll("[ \\t\\x0B\\f\\r]+", " ").replaceAll("\\s*\\n\\s*", "\n").trim();
+    }
+
+    private static final Pattern A = Pattern.compile("<a\\s[^>]*?href\\s*=\\s*[\"']([^\"'#]+)[\"'][^>]*>(.*?)</a>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern TITLE_ATTR = Pattern.compile("\\btitle\\s*=\\s*[\"']([^\"']{2,150})[\"']", Pattern.CASE_INSENSITIVE);
+    private static final Pattern IMG = Pattern.compile("<img\\s[^>]*>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern IMG_SRC = Pattern.compile("\\b(?:data-src|data-lazy-src|data-original|src)\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE);
+    private static final Pattern IMG_ALT = Pattern.compile("\\balt\\s*=\\s*[\"']([^\"']{2,150})[\"']", Pattern.CASE_INSENSITIVE);
+    private static final Set<String> BAD_SLUGS = new HashSet<>(java.util.Arrays.asList(
+        "page", "feed", "genre", "genres", "tag", "tags", "author", "artist", "list", "az-list", "a-z", "category", "kategori",
+        "tur", "turler", "type", "status", "search", "arama", "latest", "popular", "new", "random", "rss", "bookmark", "bookmarks"));
+
+    private static final class Cand {
+        String url, title, cover, site;
+        int hits;
+        String reason = "";
+    }
+
+    /** Bir sayfadaki seri bağlantılarını çıkarır (aynı site, aynı klasör yapısı: /manga/slug/). */
+    private static void extract(String html, String pageUrl, String host, String prefix, Map<String, Cand> out, Set<String> skip) {
+        URL base;
+        try { base = new URL(pageUrl); } catch (Exception e) { return; }
+        Matcher m = A.matcher(html);
+        while (m.find()) {
+            String href = m.group(1).trim();
+            URL u;
+            try { u = new URL(base, href); } catch (Exception e) { continue; }
+            String h = u.getHost().toLowerCase(Locale.ROOT).replaceFirst("^www\\.", "");
+            if (!h.equals(host)) continue;
+            String[] seg = u.getPath().replaceAll("^/+|/+$", "").split("/");
+            if (seg.length != 2 || !seg[0].equalsIgnoreCase(prefix)) continue;
+            String slug = seg[1].toLowerCase(Locale.ROOT);
+            if (slug.isEmpty() || BAD_SLUGS.contains(slug) || slug.matches("\\d+")) continue;
+            if (slug.contains("bolum") || slug.contains("chapter") || slug.contains("episode")) continue;
+            String full = u.getProtocol() + "://" + u.getHost() + "/" + seg[0] + "/" + seg[1] + "/";
+            String key = norm(full);
+            if (skip.contains(key)) continue;
+            String inner = m.group(2);
+            String title = null;
+            Matcher ta = TITLE_ATTR.matcher(m.group(0).substring(0, Math.min(m.group(0).length(), m.group(0).indexOf('>') + 1)));
+            if (ta.find()) title = ta.group(1);
+            String txt = strip(inner).replace('\n', ' ').trim();
+            if ((title == null || title.isEmpty()) && txt.length() >= 2 && txt.length() <= 120) title = txt;
+            String cover = null;
+            Matcher im = IMG.matcher(inner);
+            if (im.find()) {
+                Matcher s = IMG_SRC.matcher(im.group(0));
+                while (s.find()) { String v = s.group(1); if (!v.startsWith("data:")) { cover = v; break; } }
+                if (title == null) { Matcher al = IMG_ALT.matcher(im.group(0)); if (al.find()) title = al.group(1); }
+            }
+            Cand cd = out.get(key);
+            if (cd == null) {
+                cd = new Cand();
+                cd.url = full;
+                cd.site = host;
+                out.put(key, cd);
+            }
+            cd.hits++;
+            if (title != null) {
+                title = strip(title).trim();
+                boolean generic = title.matches("(?i).*(b[öo]l[üu]m|chapter|ch\\.|oku|read|devam|more|daha).*") && title.length() < 25;
+                if (!generic && (cd.title == null || cd.title.length() < 3)) cd.title = title;
+            }
+            if (cd.cover == null && cover != null) {
+                try { cd.cover = new URL(base, cover).toString(); } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ ana iş
+
+    private static void run(Context c, JSONArray series, JSONArray dismissed) throws Exception {
+        // okuduğun seriler, siteler
+        Set<String> skip = new HashSet<>();
+        for (int i = 0; i < dismissed.length(); i++) skip.add(norm(dismissed.optString(i)));
+        List<String> liked = new ArrayList<>();
+        Map<String, String> sites = new LinkedHashMap<>(); // host → klasör (manga, series, seri…)
+        Map<String, String> roots = new HashMap<>();
+        Map<String, Integer> siteCount = new HashMap<>();
+        for (int i = 0; i < series.length(); i++) {
+            JSONObject s = series.getJSONObject(i);
+            String url = s.optString("url");
+            skip.add(norm(url));
+            String t = s.optString("title", "");
+            if (!t.isEmpty() && !t.startsWith("http")) liked.add(t + (s.optString("shelf").equals("done") ? " (bitirdi)" : ""));
+            try {
+                URL u = new URL(url);
+                String host = u.getHost().toLowerCase(Locale.ROOT).replaceFirst("^www\\.", "");
+                String[] seg = u.getPath().replaceAll("^/+|/+$", "").split("/");
+                if (seg.length < 2) continue;
+                sites.put(host, seg[0]);
+                roots.put(host, u.getProtocol() + "://" + u.getHost());
+                siteCount.put(host, siteCount.getOrDefault(host, 0) + 1);
+            } catch (Exception ignored) { }
+        }
+        if (sites.isEmpty()) throw new Exception("Önce listene birkaç manga ekle");
+        // en çok okuduğun siteler önce (en fazla 12)
+        List<String> hosts = new ArrayList<>(sites.keySet());
+        hosts.sort((a, b) -> siteCount.getOrDefault(b, 0) - siteCount.getOrDefault(a, 0));
+        if (hosts.size() > 12) hosts = hosts.subList(0, 12);
+
+        // 1) siteleri tara
+        Map<String, Cand> all = java.util.Collections.synchronizedMap(new LinkedHashMap<>());
+        final int[] done = {0};
+        final int total = hosts.size();
+        step = "Siteler taranıyor 0/" + total;
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        List<Future<?>> fs = new ArrayList<>();
+        for (String host : hosts) {
+            final String prefix = sites.get(host), root = roots.get(host);
+            fs.add(pool.submit(() -> {
+                Map<String, Cand> mine = new LinkedHashMap<>();
+                String[] pages = {
+                    root + "/", root + "/" + prefix + "/", root + "/" + prefix + "/?order=popular",
+                    root + "/" + prefix + "/?m_orderby=views", root + "/" + prefix + "/?order=update"
+                };
+                for (int k = 0; k < pages.length; k++) {
+                    String html = fetch(c, pages[k], k == 0); // görünmez tarayıcı sadece ana sayfa için (yavaş)
+                    if (html != null) extract(html, pages[k], host, prefix, mine, skip);
+                }
+                // her siteden en çok görünen 40 aday
+                List<Cand> l = new ArrayList<>(mine.values());
+                l.sort((a, b) -> b.hits - a.hits);
+                for (int k = 0; k < l.size() && k < 40; k++) {
+                    Cand cd = l.get(k);
+                    if (cd.title == null || cd.title.length() < 2) continue;
+                    all.put(norm(cd.url), cd);
+                }
+                synchronized (done) { done[0]++; step = "Siteler taranıyor " + done[0] + "/" + total; }
+            }));
+        }
+        pool.shutdown();
+        for (Future<?> f : fs) { try { f.get(90, TimeUnit.SECONDS); } catch (Exception ignored) { } }
+        pool.shutdownNow();
+        List<Cand> cands = new ArrayList<>(all.values());
+        Kayit.add("Öneri: " + hosts.size() + " site tarandı, " + cands.size() + " aday");
+        if (cands.isEmpty()) throw new Exception("Sitelerde yeni seri bulunamadı (siteler engelliyor olabilir)");
+        cands.sort((a, b) -> b.hits - a.hits);
+        if (cands.size() > 260) cands = new ArrayList<>(cands.subList(0, 260));
+
+        // 2) yapay zekâ seçsin (okuduklarına göre)
+        List<Cand> picks = new ArrayList<>();
+        boolean ai = !TrPrefs.key(c).isEmpty();
+        if (ai) {
+            step = "Yapay zekâ senin için seçiyor…";
+            try {
+                StringBuilder p = new StringBuilder();
+                p.append("You are a manga/manhwa/manhua recommendation expert. The user reads Turkish manga sites.\n")
+                 .append("Series the user follows (their taste):\n");
+                for (int i = 0; i < liked.size() && i < 120; i++) p.append("- ").append(liked.get(i)).append('\n');
+                p.append("\nCandidate series found on the sites the user reads (index. title [site]):\n");
+                for (int i = 0; i < cands.size(); i++) p.append(i).append(". ").append(cands.get(i).title).append(" [").append(cands.get(i).site).append("]\n");
+                p.append("\nPick the ").append(PICKS).append(" candidates this user will most likely enjoy, based on genre, tone and themes of what they follow ")
+                 .append("(use your knowledge of these titles). Prefer variety; avoid near-duplicates of the same series. ")
+                 .append("For each pick write ONE short reason in natural TURKISH (max 20 words), mentioning a similar series they follow when possible, ")
+                 .append("e.g. \"Magic Emperor'u sevdiysen: intikam ve güç kazanma hikâyesi.\"\n")
+                 .append("Answer ONLY with JSON: {\"picks\":[{\"i\":0,\"reason\":\"...\"}]}");
+                String txt = Ceviri.askGemini(c, p.toString(), 90000);
+                int s = txt.indexOf('{'), e = txt.lastIndexOf('}');
+                JSONArray arr = new JSONObject(txt.substring(s, e + 1)).optJSONArray("picks");
+                Set<Integer> used = new HashSet<>();
+                if (arr != null) for (int k = 0; k < arr.length() && picks.size() < PICKS; k++) {
+                    JSONObject it = arr.optJSONObject(k);
+                    if (it == null) continue;
+                    int i = it.optInt("i", -1);
+                    if (i < 0 || i >= cands.size() || !used.add(i)) continue;
+                    Cand cd = cands.get(i);
+                    cd.reason = it.optString("reason", "");
+                    picks.add(cd);
+                }
+            } catch (Exception e) {
+                Kayit.add("Öneri: yapay zekâ seçemedi (" + e.getMessage() + "), popüler olanlar gösteriliyor");
+                ai = false;
+            }
+        }
+        if (picks.isEmpty()) {
+            for (Cand cd : cands) {
+                if (picks.size() >= PICKS) break;
+                cd.reason = "Okuduğun sitede (" + cd.site + ") şu an popüler.";
+                picks.add(cd);
+            }
+        }
+
+        // 3) her öneri için özet, türler, bölümler
+        step = "Özetler alınıyor 0/" + picks.size();
+        final JSONObject[] items = new JSONObject[picks.size()];
+        final int[] got = {0};
+        ExecutorService pool2 = Executors.newFixedThreadPool(4);
+        List<Future<?>> fs2 = new ArrayList<>();
+        for (int k = 0; k < picks.size(); k++) {
+            final int idx = k;
+            final Cand cd = picks.get(k);
+            fs2.add(pool2.submit(() -> {
+                try { items[idx] = details(c, cd); } catch (Exception ignored) { }
+                synchronized (got) { got[0]++; step = "Özetler alınıyor " + got[0] + "/" + items.length; }
+            }));
+        }
+        pool2.shutdown();
+        for (Future<?> f : fs2) { try { f.get(90, TimeUnit.SECONDS); } catch (Exception ignored) { } }
+        pool2.shutdownNow();
+
+        // 4) yabancı dildeki özetleri Türkçeye çevir
+        List<JSONObject> res = new ArrayList<>();
+        for (JSONObject o : items) if (o != null) res.add(o);
+        List<String> foreign = new ArrayList<>();
+        List<JSONObject> fItems = new ArrayList<>();
+        for (JSONObject o : res) {
+            String sum = o.optString("summary", "");
+            if (sum.length() > 20 && !Ceviri.turkish(sum)) { foreign.add(sum); fItems.add(o); }
+        }
+        if (!foreign.isEmpty()) {
+            step = "Özetler Türkçeye çevriliyor…";
+            List<String> tr = Ceviri.translatePlain(c, foreign);
+            for (int k = 0; k < fItems.size() && k < tr.size(); k++) if (tr.get(k) != null && !tr.get(k).isEmpty()) fItems.get(k).put("summary", tr.get(k));
+        }
+
+        JSONObject out = new JSONObject();
+        out.put("at", System.currentTimeMillis());
+        out.put("ai", ai);
+        JSONArray arr = new JSONArray();
+        for (JSONObject o : res) arr.put(o);
+        out.put("items", arr);
+        File f = file(c);
+        File tmp = new File(f.getPath() + ".tmp");
+        Offline.writeFile(tmp, out.toString());
+        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f); }
+        Kayit.add("Öneri: " + res.size() + " seri hazır" + (ai ? " (yapay zekâ)" : ""));
+    }
+
+    private static final Pattern SUMMARY = Pattern.compile(
+        "<(div|p|section)[^>]*(?:class|id)\\s*=\\s*[\"'][^\"']*(summary__content|description-summary|entry-content|synopsis|summary|desc|sinopsis|ozet|aciklama)[^\"']*[\"'][^>]*>(.*?)</\\1>",
+        Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern GENRE = Pattern.compile("<a\\s[^>]*href\\s*=\\s*[\"'][^\"']*/(?:manga-genre|genres?|tur|turler|kategori|category)/[^\"']*[\"'][^>]*>(.*?)</a>",
+        Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
+    private static JSONObject details(Context c, Cand cd) throws Exception {
+        Parser.Series s = null;
+        String html = null;
+        try {
+            if (SiteApi.supports(cd.url)) s = SiteApi.series(c, cd.url);
+        } catch (Exception ignored) { }
+        html = fetch(c, cd.url, true);
+        if (s == null && html != null) {
+            try { s = Parser.parseSeriesPage(html, cd.url); } catch (Exception ignored) { }
+        }
+        JSONObject o = new JSONObject();
+        o.put("url", cd.url);
+        o.put("site", cd.site);
+        o.put("reason", cd.reason);
+        String title = s != null && s.title != null && s.title.length() > 1 ? s.title : cd.title;
+        o.put("title", title);
+        String cover = s != null && s.cover != null ? s.cover : cd.cover;
+        if (cover != null) o.put("cover", cover);
+        // özet
+        String sum = "";
+        if (html != null) {
+            Matcher m = SUMMARY.matcher(html);
+            while (m.find()) {
+                String t = strip(m.group(3));
+                if (t.length() > 40) { sum = t; break; }
+            }
+            if (sum.isEmpty()) {
+                String d = Parser.meta(html, "og:description");
+                if (d == null || d.length() < 30) d = Parser.meta(html, "description");
+                if (d != null) sum = strip(d);
+            }
+        }
+        if (sum.length() > 900) sum = sum.substring(0, 900).replaceAll("\\s+\\S*$", "") + "…";
+        o.put("summary", sum);
+        // türler
+        JSONArray genres = new JSONArray();
+        if (html != null) {
+            Set<String> seen = new HashSet<>();
+            Matcher g = GENRE.matcher(html);
+            while (g.find() && genres.length() < 6) {
+                String t = strip(g.group(1)).replace('\n', ' ').trim();
+                if (t.length() < 2 || t.length() > 25 || !seen.add(t.toLowerCase(Locale.ROOT))) continue;
+                genres.put(t);
+            }
+        }
+        o.put("genres", genres);
+        // bölümler (1. bölümü okuyucuda açmak için)
+        JSONArray chs = new JSONArray();
+        double first = Double.MAX_VALUE;
+        if (s != null) {
+            for (Parser.Chapter ch : s.chapters) {
+                JSONArray pair = new JSONArray();
+                pair.put(ch.num);
+                pair.put(ch.url);
+                chs.put(pair);
+                if (ch.num < first) first = ch.num;
+            }
+        }
+        o.put("chapters", chs);
+        o.put("count", chs.length());
+        if (first != Double.MAX_VALUE) o.put("first", first);
+        return o;
+    }
+}

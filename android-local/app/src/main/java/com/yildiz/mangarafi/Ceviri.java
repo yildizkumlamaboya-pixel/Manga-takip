@@ -1117,4 +1117,39 @@ final class Ceviri {
             b.tr = it.optString("tr", "").trim();
         }
     }
+
+    // ------------------------------------------------------------------ genel yardımcılar (öneriler)
+
+    /** Gemini'ye serbest soru (JSON cevap beklenir). Yedek modeller ve hata yönetimi callFast'ta. */
+    static String askGemini(Context c, String prompt, int timeout) throws Exception {
+        if (TrPrefs.key(c).isEmpty()) throw new Exception("Gemini anahtarı girilmemiş");
+        JSONObject body = new JSONObject()
+            .put("contents", new JSONArray().put(new JSONObject().put("role", "user")
+                .put("parts", new JSONArray().put(new JSONObject().put("text", prompt)))));
+        return callFast(TrPrefs.key(c), TrPrefs.model(c), body, 0.6, timeout);
+    }
+
+    /** Düz metinleri Türkçeye çevirir: Gemini (tek istek) → olmazsa Google Çeviri. Sıra korunur. */
+    static List<String> translatePlain(Context c, List<String> texts) {
+        List<String> out = new ArrayList<>();
+        if (!TrPrefs.key(c).isEmpty() && !geminiDown()) {
+            try {
+                StringBuilder p = new StringBuilder("Translate each text into natural, fluent TURKISH (keep names). "
+                    + "Answer ONLY with JSON: {\"tr\":[\"...\", ...]} in the same order and count.\n\n");
+                JSONArray in = new JSONArray();
+                for (String t : texts) in.put(t);
+                p.append(in.toString());
+                String txt = askGemini(c, p.toString(), 60000);
+                JSONArray arr = new JSONObject(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1)).getJSONArray("tr");
+                if (arr.length() == texts.size()) {
+                    for (int i = 0; i < arr.length(); i++) out.add(arr.optString(i, texts.get(i)));
+                    return out;
+                }
+            } catch (Exception ignored) { }
+        }
+        for (String t : texts) {
+            try { out.add(google(t)); } catch (Exception e) { out.add(t); }
+        }
+        return out;
+    }
 }

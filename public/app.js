@@ -173,7 +173,8 @@ function render() {
   $('#search').hidden = list.length < 6 && !q;
   renderNews();
   renderHero(q || filter !== 'all' ? null : rows.find((r) => r.unread > 0 && !shelfOf(r) && !r.pending));
-  $('#list').hidden = filter === 'news';
+  $('#list').hidden = filter === 'news' || filter === 'oneri';
+  if ($('#oneri')) { $('#oneri').hidden = filter !== 'oneri'; if (filter === 'oneri') renderOneri(); }
   $('#news').hidden = filter !== 'news';
   $('#list').replaceChildren(
     ...shown.map((r) => {
@@ -219,9 +220,9 @@ function render() {
       return li;
     }),
   );
-  $('#empty').hidden = list.length > 0 || filter === 'news';
+  $('#empty').hidden = list.length > 0 || filter === 'news' || filter === 'oneri';
   const none = $('#none');
-  none.hidden = !(list.length > 0 && filter !== 'news' && shown.length === 0);
+  none.hidden = !(list.length > 0 && filter !== 'news' && filter !== 'oneri' && shown.length === 0);
   none.textContent = q ? 'Aramana uyan seri yok.' : filter === 'gizli' ? 'Gizli rafın boş. Bir seriyi açıp rafından "🔒 Gizli"yi seç. Kilitlemek için başlığa tekrar uzun bas; uygulamadan çıkınca kendiliğinden kilitlenir.' : filter === 'yabanci' ? 'Yabancı (İngilizce, Japonca, Korece…) mangaların burada durur. Seri sayfasından "🌍 Yabancı" seç.' : filter === 'done' ? 'Bitirdiğin seriler burada durur. Seri sayfasından "Bitti" seç.' : filter === 'unread' ? 'Yeni bölümü olan seri yok, güncelsin ✓'
     : filter === 'inbox' ? 'Arkadaşından liste eklediğinde seriler burada durur.' : '';
   const total = rows.filter((r) => r.shelf !== 'inbox' && r.shelf !== 'gizli').reduce((a, r) => a + r.unread, 0);
@@ -816,6 +817,105 @@ function touchRecent(url) {
 /* ---------- Arama ve raflar ---------- */
 function searchText() { return ($('#search').value || '').trim().toLocaleLowerCase('tr'); }
 $('#search').addEventListener('input', () => render());
+
+
+/* ---------- Manga önerileri: okuduklarına göre, okuduğun sitelerden ---------- */
+const ONERI_HIDE = 'mt-oneri-gizle';
+let oneriTimer = null;
+function oneriHidden() { try { return JSON.parse(store.get(ONERI_HIDE) || '[]'); } catch { return []; } }
+function oneriKey(u) {
+  try { const x = new URL(u); return x.host.replace(/^www\./, '').toLowerCase() + x.pathname.replace(/\/+$/, '').toLowerCase(); } catch { return String(u).toLowerCase(); }
+}
+function oneriData() {
+  if (!NATIVE || !NATIVE.oneriStatus) return {};
+  try { return JSON.parse(NATIVE.oneriStatus() || '{}'); } catch { return {}; }
+}
+function oneriStart() {
+  if (!NATIVE || !NATIVE.oneriStart) return;
+  // Gizli raf ve "Arkadaştan" rafı zevk olarak kullanılmaz
+  const series = list.filter((i) => i.shelf !== 'inbox' && i.shelf !== 'gizli')
+    .map((i) => ({ url: i.url, title: view(i).title, shelf: i.shelf || '' }));
+  NATIVE.oneriStart(JSON.stringify(series), JSON.stringify(oneriHidden()));
+  setTimeout(oneriPoll, 300);
+}
+function oneriPoll() {
+  clearTimeout(oneriTimer);
+  if (filter === 'oneri') renderOneri();
+  if (oneriData().busy) oneriTimer = setTimeout(oneriPoll, 1500);
+}
+function renderOneri() {
+  const d = oneriData();
+  const btn = $('#oneriRun');
+  btn.disabled = !!d.busy;
+  btn.textContent = d.busy ? 'Taranıyor…' : (d.items && d.items.length ? '✨ Yeni öneriler bul' : '✨ Öneri bul');
+  $('#oneriStep').textContent = d.busy ? (d.step || 'Taranıyor…')
+    : d.error ? 'Olmadı: ' + d.error
+    : d.at ? `${new Date(d.at).toLocaleDateString('tr-TR')} · ${d.ai ? 'yapay zekâ okuduklarına göre seçti' : 'Gemini anahtarı yok: sitelerde popüler olanlar'}`
+    : 'Okuduğun mangalara bakıp okuduğun sitelerden sana uygun seriler bulur.';
+  const hidden = new Set(oneriHidden().map(oneriKey));
+  const mine = new Set(list.map((i) => oneriKey(i.url)));
+  const items = (d.items || []).filter((it) => !hidden.has(oneriKey(it.url)));
+  $('#oneriList').replaceChildren(...items.map((it) => {
+    const li = document.createElement('li');
+    li.className = 'oneri-card';
+    li.innerHTML = '<div class="oc-top"><div class="cover"><span></span><img alt="" referrerpolicy="no-referrer" loading="lazy"></div>'
+      + '<div class="oc-info"><b class="oc-title"></b><small class="oc-site"></small><div class="oc-tags"></div></div></div>'
+      + '<p class="oc-reason"></p><p class="oc-sum"></p>'
+      + '<div class="oc-btns"><button type="button" class="ghost oc-read"></button><button type="button" class="primary oc-add"></button><button type="button" class="ghost oc-hide">Gizle</button></div>';
+    li.querySelector('.cover span').textContent = (it.title || '?').slice(0, 2).toUpperCase();
+    const img = li.querySelector('img');
+    if (it.cover) { img.src = it.cover; img.onerror = () => { img.hidden = true; }; } else img.hidden = true;
+    li.querySelector('.oc-title').textContent = it.title || it.url;
+    li.querySelector('.oc-site').textContent = it.site + (it.count ? ` · ${it.count} bölüm` : '');
+    const tags = li.querySelector('.oc-tags');
+    (it.genres || []).forEach((g) => { const t = document.createElement('span'); t.textContent = g; tags.append(t); });
+    const reason = li.querySelector('.oc-reason');
+    reason.textContent = it.reason || '';
+    reason.hidden = !it.reason;
+    const sum = li.querySelector('.oc-sum');
+    sum.textContent = it.summary || 'Özet bulunamadı.';
+    sum.onclick = () => sum.classList.toggle('open');
+    const read = li.querySelector('.oc-read');
+    const canRead = it.chapters && it.chapters.length && it.first != null;
+    read.textContent = canRead ? `📖 ${fmt(it.first)}. bölüm` : 'Bölüm yok';
+    read.disabled = !canRead;
+    read.onclick = () => NATIVE.openReader(it.url, it.title || '', JSON.stringify(it.chapters), it.first);
+    const add = li.querySelector('.oc-add');
+    const inList = mine.has(oneriKey(it.url));
+    add.textContent = inList ? 'Listende ✓' : '➕ Listeme ekle';
+    add.disabled = inList;
+    add.onclick = () => {
+      // Var olan "Ekle" formunu kullan: kontrol ve bölüm okuma aynı şekilde çalışır
+      const f = $('#formAdd');
+      f.reset();
+      f.url.value = it.url;
+      add.disabled = true;
+      add.textContent = 'Ekleniyor…';
+      f.requestSubmit();
+      setTimeout(() => { if (filter === 'oneri') renderOneri(); }, 2500);
+    };
+    li.querySelector('.oc-hide').onclick = () => {
+      const h = oneriHidden();
+      h.push(it.url);
+      store.set(ONERI_HIDE, JSON.stringify(h.slice(-500)));
+      renderOneri();
+    };
+    return li;
+  }));
+  $('#oneriEmpty').hidden = !!d.busy || items.length > 0;
+}
+(function setupOneri() {
+  const chip = $('#chipOneri');
+  if (!chip || !NATIVE || !NATIVE.oneriStart) return;
+  chip.hidden = false;
+  chip.addEventListener('click', () => {
+    const d = oneriData();
+    // Hiç öneri yoksa ya da 3 günden eskiyse kendiliğinden tara
+    if (!d.busy && (!d.items || !d.items.length || Date.now() - (d.at || 0) > 3 * 86400000)) oneriStart();
+    else oneriPoll();
+  });
+  $('#oneriRun').onclick = () => oneriStart();
+})();
 
 const SHELF_NAMES = { '': 'Okuyorum', done: 'Bitti', yabanci: 'Yabancı mangalar', gizli: 'Gizli' };
 /* ---------- Gizli raf: başlığa uzun bas + PIN; uygulamadan çıkınca kilitlenir ---------- */

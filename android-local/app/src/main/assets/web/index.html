@@ -31,6 +31,7 @@
   <div class="filters" role="tablist">
     <button class="chip active" data-filter="all">Okuyorum</button>
     <button class="chip" data-filter="yabanci">🌍 Yabancı mangalar <span class="n" id="nYab"></span></button>
+    <button class="chip" data-filter="oneri" id="chipOneri" hidden>✨ Öneriler</button>
     <button class="chip" data-filter="unread">Yeni bölümü olanlar</button>
     <button class="chip" data-filter="news">🔔 Bildirimler <span id="newsCount" class="count" hidden></span></button>
     <button class="chip" data-filter="done">Bitti <span class="n" id="nDone"></span></button>
@@ -41,6 +42,11 @@
   <section id="hero" class="hero" hidden></section>
   <ul id="list" class="list"></ul>
   <p id="none" class="empty" hidden></p>
+  <div id="oneri" hidden>
+    <div class="oneri-head"><button type="button" class="primary" id="oneriRun">✨ Öneri bul</button><small id="oneriStep"></small></div>
+    <ul id="oneriList" class="oneri-list"></ul>
+    <p id="oneriEmpty" class="muted" hidden>Henüz öneri yok. "Öneri bul"a bas.</p>
+  </div>
   <div id="news" hidden>
     <div class="news-head"><span class="muted small"><b>Yeni bölüm bildirimleri</b> · son 30 gün</span></div>
     <div class="news-actions" id="newsActions" hidden>
