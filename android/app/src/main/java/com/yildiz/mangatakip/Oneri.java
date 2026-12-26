@@ -38,6 +38,8 @@ final class Oneri {
     private static volatile String error = null;
 
     private static final int PICKS = 15;
+    private static final int ASK = 32;       // yapay zekâdan fazlasını iste, kısa seriler elenecek
+    private static final int MIN_CH = 45;    // en az bölüm sayısı
 
     static File file(Context c) { return new File(c.getFilesDir(), "oneri.json"); }
 
@@ -280,8 +282,9 @@ final class Oneri {
                 for (int i = 0; i < liked.size() && i < 120; i++) p.append("- ").append(liked.get(i)).append('\n');
                 p.append("\nCandidate series found on the sites the user reads (index. title [site]):\n");
                 for (int i = 0; i < cands.size(); i++) p.append(i).append(". ").append(cands.get(i).title).append(" [").append(cands.get(i).site).append("]\n");
-                p.append("\nPick the ").append(PICKS).append(" candidates this user will most likely enjoy, based on genre, tone and themes of what they follow ")
+                p.append("\nPick the ").append(ASK).append(" candidates this user will most likely enjoy, based on genre, tone and themes of what they follow ")
                  .append("(use your knowledge of these titles). Prefer variety; avoid near-duplicates of the same series. ")
+                 .append("Only pick long-running series with at least ").append(MIN_CH).append(" chapters; order picks from best to worst match. ")
                  .append("For each pick write ONE short reason in natural TURKISH (max 20 words), mentioning a similar series they follow when possible, ")
                  .append("e.g. \"Magic Emperor'u sevdiysen: intikam ve güç kazanma hikâyesi.\"\n")
                  .append("Answer ONLY with JSON: {\"picks\":[{\"i\":0,\"reason\":\"...\"}]}");
@@ -289,7 +292,7 @@ final class Oneri {
                 int s = txt.indexOf('{'), e = txt.lastIndexOf('}');
                 JSONArray arr = new JSONObject(txt.substring(s, e + 1)).optJSONArray("picks");
                 Set<Integer> used = new HashSet<>();
-                if (arr != null) for (int k = 0; k < arr.length() && picks.size() < PICKS; k++) {
+                if (arr != null) for (int k = 0; k < arr.length() && picks.size() < ASK; k++) {
                     JSONObject it = arr.optJSONObject(k);
                     if (it == null) continue;
                     int i = it.optInt("i", -1);
@@ -305,7 +308,7 @@ final class Oneri {
         }
         if (picks.isEmpty()) {
             for (Cand cd : cands) {
-                if (picks.size() >= PICKS) break;
+                if (picks.size() >= ASK) break;
                 cd.reason = "Okuduğun sitede (" + cd.site + ") şu an popüler.";
                 picks.add(cd);
             }
@@ -331,7 +334,15 @@ final class Oneri {
 
         // 4) yabancı dildeki özetleri Türkçeye çevir
         List<JSONObject> res = new ArrayList<>();
-        for (JSONObject o : items) if (o != null) res.add(o);
+        int kisa = 0;
+        for (JSONObject o : items) {
+            if (o == null) continue;
+            // en az 45 bölüm: kısa ya da bölümü okunamayan seriler önerilmez
+            if (o.optInt("count", 0) < MIN_CH) { kisa++; continue; }
+            if (res.size() < PICKS) res.add(o);
+        }
+        Kayit.add("Öneri: " + kisa + " seri " + MIN_CH + " bölümden kısa diye elendi");
+        if (res.isEmpty()) throw new Exception("En az " + MIN_CH + " bölümlü öneri bulunamadı, tekrar dene");
         List<String> foreign = new ArrayList<>();
         List<JSONObject> fItems = new ArrayList<>();
         for (JSONObject o : res) {
@@ -347,6 +358,7 @@ final class Oneri {
         JSONObject out = new JSONObject();
         out.put("at", System.currentTimeMillis());
         out.put("ai", ai);
+        out.put("v", 2);
         JSONArray arr = new JSONArray();
         for (JSONObject o : res) arr.put(o);
         out.put("items", arr);
@@ -362,6 +374,21 @@ final class Oneri {
         Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern GENRE = Pattern.compile("<a\\s[^>]*href\\s*=\\s*[\"'][^\"']*/(?:manga-genre|genres?|tur|turler|kategori|category)/[^\"']*[\"'][^>]*>(.*?)</a>",
         Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
+    /** start konumundaki <tag ...> ile eşleşen kapanış etiketine kadar olan HTML. */
+    private static String block(String html, int start, String tag) {
+        Pattern p = Pattern.compile("<(/?)" + tag + "\\b[^>]*>", Pattern.CASE_INSENSITIVE);
+        Matcher m = p.matcher(html);
+        int depth = 0;
+        int pos = start;
+        while (m.find(pos)) {
+            if (m.group(1).isEmpty()) depth++; else depth--;
+            pos = m.end();
+            if (depth <= 0) return html.substring(start, m.end());
+            if (pos - start > 60000) break;
+        }
+        return html.substring(start, Math.min(html.length(), start + 8000));
+    }
 
     private static JSONObject details(Context c, Cand cd) throws Exception {
         Parser.Series s = null;
@@ -386,16 +413,21 @@ final class Oneri {
         if (html != null) {
             Matcher m = SUMMARY.matcher(html);
             while (m.find()) {
-                String t = strip(m.group(3));
-                if (t.length() > 40) { sum = t; break; }
+                // iç içe etiketleri sayarak bloğun tamamını al (yalnızca ilk paragraf değil)
+                String t = strip(block(html, m.start(), m.group(1)));
+                t = t.replaceAll("(?i)\\s*(devamını oku|daha fazla göster|daha fazla|show more|read more|devamı)\\s*$", "").trim();
+                if (t.length() > 40 && t.length() < 6000) { sum = t; break; }
             }
-            if (sum.isEmpty()) {
-                String d = Parser.meta(html, "og:description");
-                if (d == null || d.length() < 30) d = Parser.meta(html, "description");
-                if (d != null) sum = strip(d);
+            String d = Parser.meta(html, "og:description");
+            String d2 = Parser.meta(html, "description");
+            if (d2 != null && (d == null || d2.length() > d.length())) d = d2;
+            if (d != null) {
+                d = strip(d);
+                // meta açıklama daha uzunsa (blok kısaltılmışsa) onu kullan
+                if (sum.isEmpty() || (d.length() > sum.length() + 20 && !d.endsWith("...") && !d.endsWith("…"))) sum = d;
             }
         }
-        if (sum.length() > 900) sum = sum.substring(0, 900).replaceAll("\\s+\\S*$", "") + "…";
+        if (sum.length() > 4000) sum = sum.substring(0, 4000).replaceAll("\\s+\\S*$", "") + "…";
         o.put("summary", sum);
         // türler
         JSONArray genres = new JSONArray();

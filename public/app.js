@@ -874,7 +874,6 @@ function renderOneri() {
     reason.hidden = !it.reason;
     const sum = li.querySelector('.oc-sum');
     sum.textContent = it.summary || 'Özet bulunamadı.';
-    sum.onclick = () => sum.classList.toggle('open');
     const read = li.querySelector('.oc-read');
     const canRead = it.chapters && it.chapters.length && it.first != null;
     read.textContent = canRead ? `📖 ${fmt(it.first)}. bölüm` : 'Bölüm yok';
@@ -911,7 +910,7 @@ function renderOneri() {
   chip.addEventListener('click', () => {
     const d = oneriData();
     // Hiç öneri yoksa ya da 3 günden eskiyse kendiliğinden tara
-    if (!d.busy && (!d.items || !d.items.length || Date.now() - (d.at || 0) > 3 * 86400000)) oneriStart();
+    if (!d.busy && (!d.items || !d.items.length || d.v !== 2 || Date.now() - (d.at || 0) > 3 * 86400000)) oneriStart();
     else oneriPoll();
   });
   $('#oneriRun').onclick = () => oneriStart();
