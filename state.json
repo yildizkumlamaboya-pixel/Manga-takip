@@ -1609,7 +1609,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:17Z",
+  "phoneAt": "2026-12-26T10:30:38Z",
   "news": [
    [
     400,
@@ -1947,7 +1947,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:15Z",
+  "phoneAt": "2026-12-26T10:30:37Z",
   "news": [
    [
     73,
@@ -2317,7 +2317,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:14Z",
+  "phoneAt": "2026-12-26T10:30:37Z",
   "news": [
    [
     79,
@@ -3107,7 +3107,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:18Z",
+  "phoneAt": "2026-12-26T10:30:38Z",
   "news": [
    [
     187,
@@ -3533,7 +3533,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:15Z",
+  "phoneAt": "2026-12-26T10:30:37Z",
   "news": [
    [
     91,
@@ -3883,7 +3883,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:17Z"
+  "phoneAt": "2026-12-26T10:30:38Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -4187,7 +4187,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:18Z"
+  "phoneAt": "2026-12-26T10:30:39Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -5087,7 +5087,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:17Z"
+  "phoneAt": "2026-12-26T10:30:38Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
@@ -6491,7 +6491,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:16Z",
+  "phoneAt": "2026-12-26T10:30:38Z",
   "news": [
    [
     348,
@@ -7073,7 +7073,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:19Z",
+  "phoneAt": "2026-12-26T10:30:39Z",
   "news": [
    [
     133,
@@ -9481,7 +9481,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:19Z",
+  "phoneAt": "2026-12-26T10:30:39Z",
   "news": [
    [
     232,
@@ -10575,7 +10575,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:19Z",
+  "phoneAt": "2026-12-26T10:30:40Z",
   "news": [
    [
     259,
@@ -10865,7 +10865,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:20Z"
+  "phoneAt": "2026-12-26T10:30:40Z"
  },
  "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi": {
   "title": "Gezgin Sovalyenin Hayatta Kalma Hikayesi",
@@ -11165,7 +11165,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:22Z",
+  "phoneAt": "2026-12-26T10:30:40Z",
   "news": [
    [
     72,
@@ -11939,7 +11939,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:19Z",
+  "phoneAt": "2026-12-26T10:30:39Z",
   "news": [
    [
     184,
@@ -13005,14 +13005,18 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:20Z"
+  "phoneAt": "2026-12-26T10:30:40Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
   "cover": "https:\/\/c3.skycdn.online\/golge\/series-thumbnail\/1788292588_52b05ba8efce33f664ecef2264c150bc.webp?w=1024&q=85",
-  "latest": 952,
+  "latest": 953,
   "first": 942,
   "chapters": [
+   [
+    953,
+    "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru\/bolum\/chapter-953"
+   ],
    [
     952,
     "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru\/bolum\/chapter-952"
@@ -16825,8 +16829,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:20Z",
+  "phoneAt": "2026-12-26T10:30:40Z",
   "news": [
+   [
+    953,
+    "2026-12-26T10:30:40Z"
+   ],
    [
     952,
     "2026-12-25T07:15:43Z"
@@ -18128,7 +18136,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:21Z",
+  "phoneAt": "2026-12-26T10:30:41Z",
   "news": [
    [
     152,
@@ -21966,7 +21974,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:22Z",
+  "phoneAt": "2026-12-26T10:30:42Z",
   "news": [
    [
     953,
@@ -22492,7 +22500,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:23Z"
+  "phoneAt": "2026-12-26T10:30:41Z"
  },
  "https:\/\/siyahmelek.help\/manga\/keep-it-a-secret-from-your-mother-2": {
   "title": "Keep it a secret from your mother! [Final]",
@@ -22904,7 +22912,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:23Z"
+  "phoneAt": "2026-12-26T10:30:41Z"
  },
  "https:\/\/siyahmelek.help\/manga\/sextudy-group": {
   "title": "S**tudy Group [Final]",
@@ -23356,6 +23364,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-26T10:16:24Z"
+  "phoneAt": "2026-12-26T10:30:42Z"
  }
 }
