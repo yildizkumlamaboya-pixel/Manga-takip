@@ -592,3 +592,8 @@ input:focus, .list-text:focus, textarea:focus { outline: none; border-color: var
 .oc-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .oc-btns button { flex: 1 1 auto; min-width: 0; }
 .oc-btns .oc-hide { flex: 0 0 auto; }
+
+/* Sekmeler: yana kaydırma yok, hepsi alt alta sarılarak görünür */
+.filters { flex-wrap: wrap; overflow: visible; gap: 7px; padding: 4px 0 12px; margin: 0; }
+.filters .chip { flex: 1 1 auto; text-align: center; font-size: 15px; padding: 8px 10px 7px; min-height: 40px; }
+.filters .chip[hidden] { display: none; }
