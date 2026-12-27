@@ -856,7 +856,7 @@ function oneriCard(it, mine, onHide, rerender) {
     const img = li.querySelector('img');
     if (it.cover) { img.src = it.cover; img.onerror = () => { img.hidden = true; }; } else img.hidden = true;
     li.querySelector('.oc-title').textContent = it.title || it.url;
-    const kind = { manhwa: 'Manhwa · renkli', manhua: 'Manhua · renkli', manga: 'Manga · siyah-beyaz' }[it.kind] || '';
+    const kind = [{ manhwa: 'Manhwa', manhua: 'Manhua', manga: 'Manga' }[it.kind] || '', it.color === true ? '🎨 Renkli' : it.color === false ? 'Siyah-beyaz' : ''].filter(Boolean).join(' · ');
     li.querySelector('.oc-site').textContent = it.site + (it.count ? ` · ${it.count} bölüm` : '') + (kind ? ` · ${kind}` : '');
     const tags = li.querySelector('.oc-tags');
     (it.genres || []).forEach((g) => { const t = document.createElement('span'); t.textContent = g; tags.append(t); });
@@ -961,7 +961,7 @@ function renderOneri() {
   chip.addEventListener('click', () => {
     const d = oneriData();
     // Hiç öneri yoksa ya da 3 günden eskiyse kendiliğinden tara
-    if (!d.busy && (!d.items || !d.items.length || d.v !== 3 || Date.now() - (d.at || 0) > 3 * 86400000)) oneriStart();
+    if (!d.busy && (!d.items || !d.items.length || d.v !== 4 || Date.now() - (d.at || 0) > 3 * 86400000)) oneriStart();
     else oneriPoll();
   });
   $('#oneriRun').onclick = () => oneriStart();

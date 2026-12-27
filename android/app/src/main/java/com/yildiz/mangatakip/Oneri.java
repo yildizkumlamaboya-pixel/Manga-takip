@@ -147,6 +147,7 @@ final class Oneri {
         int hits;
         String reason = "";
         String kind = "";   // yapay zekânın bildiği tür: manhwa / manhua / manga
+        Boolean color = null; // yapay zekâya göre renkli mi
     }
 
     /** Bir sayfadaki seri bağlantılarını çıkarır (aynı site, aynı klasör yapısı: /manga/slug/). */
@@ -286,11 +287,11 @@ final class Oneri {
                 p.append("\nPick the ").append(ASK).append(" candidates this user will most likely enjoy, based on genre, tone and themes of what they follow ")
                  .append("(use your knowledge of these titles). Prefer variety; avoid near-duplicates of the same series. ")
                  .append("IMPORTANT STYLE: the user reads FULL-COLOR vertical webtoons (Korean manhwa and Chinese manhua) with high-quality, modern, ")
-                 .append("detailed art like the series they follow. NEVER pick black-and-white Japanese manga. Prefer polished, good-looking art. ")
+                 .append("detailed art like the series they follow. NEVER pick black-and-white series; colored Japanese manga is fine. Prefer polished, good-looking art. ")
                  .append("Only pick long-running series with at least ").append(MIN_CH).append(" chapters; order picks from best to worst match. ")
-                 .append("For each pick give \"kind\" (manhwa, manhua or manga) and write ONE short reason in natural TURKISH (max 20 words), mentioning a similar series they follow when possible, ")
+                 .append("For each pick give \"kind\" (manhwa, manhua or manga), \"color\" (true if the series is published in full color) and write ONE short reason in natural TURKISH (max 20 words), mentioning a similar series they follow when possible, ")
                  .append("e.g. \"Magic Emperor'u sevdiysen: intikam ve güç kazanma hikâyesi.\"\n")
-                 .append("Answer ONLY with JSON: {\"picks\":[{\"i\":0,\"kind\":\"manhwa\",\"reason\":\"...\"}]}");
+                 .append("Answer ONLY with JSON: {\"picks\":[{\"i\":0,\"kind\":\"manhwa\",\"color\":true,\"reason\":\"...\"}]}");
                 String txt = Ceviri.askGemini(c, p.toString(), 90000);
                 int s = txt.indexOf('{'), e = txt.lastIndexOf('}');
                 JSONArray arr = new JSONObject(txt.substring(s, e + 1)).optJSONArray("picks");
@@ -303,7 +304,8 @@ final class Oneri {
                     Cand cd = cands.get(i);
                     cd.reason = it.optString("reason", "");
                     cd.kind = it.optString("kind", "").toLowerCase(Locale.ROOT);
-                    if (cd.kind.equals("manga")) continue;   // siyah-beyaz Japon mangası değil
+                    if (it.has("color")) cd.color = it.optBoolean("color", true);
+                    if (Boolean.FALSE.equals(cd.color)) continue;   // siyah-beyaz değil
                     picks.add(cd);
                 }
             } catch (Exception e) {
@@ -364,7 +366,7 @@ final class Oneri {
         JSONObject out = new JSONObject();
         out.put("at", System.currentTimeMillis());
         out.put("ai", ai);
-        out.put("v", 3);
+        out.put("v", 4);
         JSONArray arr = new JSONArray();
         for (JSONObject o : res) arr.put(o);
         out.put("items", arr);
@@ -402,7 +404,78 @@ final class Oneri {
         return "";
     }
 
-    static boolean bw(JSONObject o) { return "manga".equals(o.optString("kind")); }
+    /** Siyah-beyaz mı: önce bölümün gerçek sayfa resimlerine bakılır; bakılamadıysa yapay zekânın dediği. */
+    static boolean bw(JSONObject o) { return o.has("color") && !o.optBoolean("color", true); }
+
+    /** Bölümün ortadaki birkaç sayfasını küçültüp renkli piksel oranına bakar. null: bakılamadı. */
+    static Boolean colorCheck(Context c, String chapterUrl) {
+        List<String> imgs = null;
+        try { if (SiteApi.supports(chapterUrl)) imgs = SiteApi.pages(c, chapterUrl); } catch (Exception ignored) { }
+        try { if (imgs == null || imgs.size() < 3) imgs = Offline.grabFast(c, chapterUrl); } catch (Exception ignored) { }
+        if (imgs == null || imgs.size() < 2) return null;
+        int n = imgs.size();
+        // kapak ve emeği geçenler sayfası renkli olabilir: baştan ve sondan uzak sayfalar
+        int[] at = n >= 6 ? new int[]{n / 4, n / 2, (3 * n) / 4} : new int[]{n / 2, Math.max(0, n / 2 - 1)};
+        int ok = 0, colored = 0;
+        for (int i : at) {
+            Double f = colorFraction(c, imgs.get(i), chapterUrl);
+            if (f == null) continue;
+            ok++;
+            if (f > 0.08) colored++;
+        }
+        if (ok == 0) return null;
+        return colored * 2 >= ok;
+    }
+
+    private static Double colorFraction(Context c, String img, String referer) {
+        try {
+            HttpURLConnection h = Net.open(c, img);
+            try {
+                h.setConnectTimeout(12000);
+                h.setReadTimeout(20000);
+                h.setInstanceFollowRedirects(true);
+                h.setRequestProperty("User-Agent", WebSettings.getDefaultUserAgent(c));
+                h.setRequestProperty("Referer", referer);
+                h.setRequestProperty("Accept", "image/avif,image/webp,image/*,*/*;q=0.8");
+                if (h.getResponseCode() != 200) return null;
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                java.io.InputStream in = h.getInputStream();
+                byte[] buf = new byte[16384];
+                int r0;
+                while ((r0 = in.read(buf)) > 0) { bo.write(buf, 0, r0); if (bo.size() > 15_000_000) return null; }
+                byte[] b = bo.toByteArray();
+                android.graphics.BitmapFactory.Options op = new android.graphics.BitmapFactory.Options();
+                op.inJustDecodeBounds = true;
+                android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length, op);
+                if (op.outWidth <= 0 || op.outHeight <= 0) return null;
+                int ss = 1;
+                while (op.outWidth / (ss * 2) >= 160 || op.outHeight / (ss * 2) >= 2000) ss *= 2;
+                op.inJustDecodeBounds = false;
+                op.inSampleSize = ss;
+                android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length, op);
+                if (bm == null) return null;
+                int w = bm.getWidth(), hh = bm.getHeight(), tot = 0, col = 0;
+                int[] px = new int[w * hh];
+                bm.getPixels(px, 0, w, 0, 0, w, hh);
+                bm.recycle();
+                int step = Math.max(1, px.length / 20000);
+                for (int k = 0; k < px.length; k += step) {
+                    int p = px[k];
+                    int r = (p >> 16) & 255, g = (p >> 8) & 255, bl = p & 255;
+                    int mx = Math.max(r, Math.max(g, bl)), mn = Math.min(r, Math.min(g, bl));
+                    tot++;
+                    // belirgin renk: koyu değil ve kanallar arası fark büyük (gri/sepya değil)
+                    if (mx > 40 && mx - mn > 45 && (mx - mn) * 100 / mx > 25) col++;
+                }
+                return tot == 0 ? null : (double) col / tot;
+            } finally {
+                h.disconnect();
+            }
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
 
     /** start konumundaki <tag ...> ile eşleşen kapanış etiketine kadar olan HTML. */
     private static String block(String html, int start, String tag) {
@@ -489,6 +562,16 @@ final class Oneri {
         o.put("chapters", chs);
         o.put("count", chs.length());
         if (first != Double.MAX_VALUE) o.put("first", first);
+        // renkli mi? "Manga" yazan renkli seriler de var: sayfaların kendisine bak
+        Boolean col = null;
+        if (s != null && !s.chapters.isEmpty()) {
+            // ilk bölüm bazen tanıtım için renkli basılır: 3. bölüme bak
+            List<Parser.Chapter> asc = new ArrayList<>(s.chapters);
+            asc.sort((a, b) -> Double.compare(a.num, b.num));
+            col = colorCheck(c, asc.get(Math.min(asc.size() - 1, 2)).url);
+        }
+        if (col == null) col = cd.color;
+        if (col != null) o.put("color", col.booleanValue());
         return o;
     }
 
@@ -716,7 +799,7 @@ final class Oneri {
                 }
                 p.append("\nSearch results (index. title):\n");
                 for (int i = 0; i < res.size(); i++) p.append(i).append(". ").append(res.get(i).optString("title")).append('\n');
-                p.append("\nUsing your knowledge of these titles, REMOVE black-and-white Japanese manga")
+                p.append("\nUsing your knowledge of these titles, REMOVE black-and-white series (colored Japanese manga is fine)")
                  .append(q.isEmpty() ? " and series with weak/old-looking art" : "")
                  .append(", and order the rest from best to worst match for this user's taste and art-quality preference. ")
                  .append("Keep unknown titles near the end. Answer ONLY JSON: {\"order\":[3,0,5]}");
