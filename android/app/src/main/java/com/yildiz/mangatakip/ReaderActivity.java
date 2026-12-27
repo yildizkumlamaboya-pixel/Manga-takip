@@ -1864,6 +1864,7 @@ public class ReaderActivity extends Activity {
 
     private void markRead(double num) {
         if (num < 0) return;
+        SonActivity.kaydet(getSharedPreferences(Checker.PREFS, MODE_PRIVATE), seriesUrl, seriesTitle, bolumlerJson(), num);
         final String series = seriesUrl;
         final Context ctx = getApplicationContext();
         new Thread(() -> {
@@ -1891,6 +1892,38 @@ public class ReaderActivity extends Activity {
                 }
             }
         }).start();
+    }
+
+    /* ---------- Asistan uygulamasından gelen komutlar ---------- */
+
+    private String bolumlerJson() {
+        JSONArray a = new JSONArray();
+        try { for (int i = 0; i < nums.size(); i++) a.put(new JSONArray().put(nums.get(i)[0]).put(urls.get(i))); } catch (Exception ignored) { }
+        return a.toString();
+    }
+
+    private final android.content.BroadcastReceiver asistan = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            String is = String.valueOf(i.getStringExtra("is"));
+            boolean oldu = true;
+            switch (is) {
+                case "sonraki": step(1); break;
+                case "onceki": step(-1); break;
+                case "kaydir": startAutoScroll(); break;
+                case "dur": oldu = autoScroll; stopAutoScroll(); break;
+                default: oldu = false;
+            }
+            if (isOrderedBroadcast()) setResultCode(oldu ? 1 : 0);
+        }
+    };
+
+    private void asistanDinle(boolean ac) {
+        try {
+            if (!ac) { unregisterReceiver(asistan); return; }
+            android.content.IntentFilter f = new android.content.IntentFilter("com.yildiz.manga.KOMUT");
+            if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(asistan, f, Context.RECEIVER_EXPORTED);
+            else registerReceiver(asistan, f);
+        } catch (Exception ignored) { }
     }
 
     /* ---------- Kaldığın satır ---------- */
@@ -1938,6 +1971,7 @@ public class ReaderActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        asistanDinle(true);
         handler.postDelayed(saver, 4000);
         scheduleBreak();
         applyMusic();
@@ -1957,6 +1991,7 @@ public class ReaderActivity extends Activity {
     protected void onPause() {
         // Siteye yapılan giriş (oturum çerezi) kaybolmasın; indirici de aynı oturumu kullanır
         try { CookieManager.getInstance().flush(); } catch (Exception ignored) { }
+        asistanDinle(false);
         if (capturing) captureFail("Ekrandan kayıt yarıda kaldı.");
         handler.removeCallbacks(saver);
         handler.removeCallbacks(breakAlert);
