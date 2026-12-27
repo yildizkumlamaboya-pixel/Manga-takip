@@ -458,4 +458,241 @@ final class Oneri {
         if (first != Double.MAX_VALUE) o.put("first", first);
         return o;
     }
+
+    // ------------------------------------------------------------------ arama (isim ve/veya tür)
+
+    static volatile boolean aBusy = false;
+    static volatile String aStep = "";
+    private static volatile String aError = null;
+
+    static File aFile(Context c) { return new File(c.getFilesDir(), "arama.json"); }
+
+    static String searchStatus(Context c) {
+        JSONObject o = new JSONObject();
+        try {
+            File f = aFile(c);
+            if (f.isFile()) o = new JSONObject(Offline.readFile(f));
+            o.put("busy", aBusy);
+            o.put("step", aStep);
+            if (aError != null) o.put("error", aError);
+        } catch (Exception ignored) { }
+        return o.toString();
+    }
+
+    /** query: aranan isim (boş olabilir), genre: "Aksiyon|Action" gibi eş adlar (boş olabilir). */
+    static synchronized void searchStart(Context ctx, String seriesJson, String query, String genre) {
+        if (aBusy) return;
+        aBusy = true;
+        aError = null;
+        aStep = "Başlıyor…";
+        final Context c = ctx.getApplicationContext();
+        final String q = query == null ? "" : query.trim();
+        final String g = genre == null ? "" : genre.trim();
+        new Thread(() -> {
+            try {
+                search(c, new JSONArray(seriesJson), q, g);
+            } catch (Throwable t) {
+                aError = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+                Kayit.add("Arama hatası: " + aError);
+            } finally {
+                aBusy = false;
+                aStep = "";
+            }
+        }, "arama").start();
+    }
+
+    /** Türkçe harfleri sadeleştir, küçült, harf/rakam dışını at. */
+    static String fold(String t) {
+        if (t == null) return "";
+        String x = t.replace('İ', 'i').replace('I', 'ı').toLowerCase(new Locale("tr"))
+            .replace('ı', 'i').replace('ğ', 'g').replace('ü', 'u').replace('ş', 's').replace('ö', 'o').replace('ç', 'c')
+            .replace('â', 'a').replace('î', 'i').replace('û', 'u');
+        return x.replaceAll("[^a-z0-9]+", " ").trim();
+    }
+
+    private static boolean titleMatches(String title, String q) {
+        String t = " " + fold(title) + " ";
+        String f = fold(q);
+        if (f.isEmpty()) return true;
+        if (t.replace(" ", "").contains(f.replace(" ", ""))) return true;
+        for (String w : f.split(" ")) if (!w.isEmpty() && !t.contains(w)) return false;
+        return true;
+    }
+
+    private static final Pattern GENRE_LINK = Pattern.compile("<a\\s[^>]*href\\s*=\\s*[\"']([^\"']*/(?:manga-genre|genres?|tur|turler|kategori|category|tags?)/[^\"']+)[\"'][^>]*>(.*?)</a>",
+        Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
+    /** Sitede seçilen türün sayfa adresini bul (önce sitedeki tür bağlantıları, sonra tahmin). */
+    private static List<String> genrePages(Context c, String root, String prefix, String[] aliases) {
+        Set<String> want = new HashSet<>();
+        for (String a : aliases) { String f = fold(a); if (!f.isEmpty()) { want.add(f); want.add(f.replace(" ", "")); } }
+        List<String> out = new ArrayList<>();
+        for (String page : new String[]{root + "/" + prefix + "/", root + "/"}) {
+            String html = fetch(c, page, page.equals(root + "/"));
+            if (html == null) continue;
+            Matcher m = GENRE_LINK.matcher(html);
+            while (m.find()) {
+                String name = fold(strip(m.group(2)).replaceAll("\\(?\\d[\\d.,]*\\)?\\s*$", ""));
+                String slug = fold(m.group(1).replaceAll("/+$", "").replaceAll(".*/", "").replace('-', ' '));
+                if (want.contains(name) || want.contains(name.replace(" ", "")) || want.contains(slug) || want.contains(slug.replace(" ", ""))) {
+                    try {
+                        String u = new URL(new URL(page), m.group(1)).toString();
+                        if (!out.contains(u)) out.add(u);
+                    } catch (Exception ignored) { }
+                }
+            }
+            if (!out.isEmpty()) break;
+        }
+        if (out.isEmpty()) {
+            String slug = fold(aliases[0]).replace(' ', '-');
+            for (String d : new String[]{"manga-genre", "genres", "tur", "kategori"}) out.add(root + "/" + d + "/" + slug + "/");
+        }
+        return out;
+    }
+
+    private static void search(Context c, JSONArray series, String q, String genre) throws Exception {
+        if (q.isEmpty() && genre.isEmpty()) throw new Exception("Bir isim yaz ya da tür seç");
+        final String[] aliases = genre.isEmpty() ? new String[0] : genre.split("\\|");
+        Map<String, String> sites = new LinkedHashMap<>();
+        Map<String, String> roots = new HashMap<>();
+        Map<String, Integer> siteCount = new HashMap<>();
+        Set<String> mineSet = new HashSet<>();
+        for (int i = 0; i < series.length(); i++) {
+            String url = series.getJSONObject(i).optString("url");
+            mineSet.add(norm(url));
+            try {
+                URL u = new URL(url);
+                String host = u.getHost().toLowerCase(Locale.ROOT).replaceFirst("^www\\.", "");
+                String[] seg = u.getPath().replaceAll("^/+|/+$", "").split("/");
+                if (seg.length < 2) continue;
+                sites.put(host, seg[0]);
+                roots.put(host, u.getProtocol() + "://" + u.getHost());
+                siteCount.put(host, siteCount.getOrDefault(host, 0) + 1);
+            } catch (Exception ignored) { }
+        }
+        if (sites.isEmpty()) throw new Exception("Önce listene birkaç manga ekle");
+        // en çok kullandığın siteler önce
+        List<String> hosts = new ArrayList<>(sites.keySet());
+        hosts.sort((a, b) -> siteCount.getOrDefault(b, 0) - siteCount.getOrDefault(a, 0));
+        if (hosts.size() > 15) hosts = hosts.subList(0, 15);
+
+        final Map<String, List<Cand>> perSite = new java.util.concurrent.ConcurrentHashMap<>();
+        final int[] done = {0};
+        final int total = hosts.size();
+        aStep = "Siteler aranıyor 0/" + total;
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        List<Future<?>> fs = new ArrayList<>();
+        final Set<String> noSkip = new HashSet<>();
+        for (String host : hosts) {
+            final String prefix = sites.get(host), root = roots.get(host);
+            fs.add(pool.submit(() -> {
+                Map<String, Cand> found = new LinkedHashMap<>();
+                try {
+                    if (!q.isEmpty()) {
+                        String enc = java.net.URLEncoder.encode(q, "UTF-8");
+                        String[] pages = { root + "/?s=" + enc + "&post_type=wp-manga", root + "/?s=" + enc };
+                        for (int k = 0; k < pages.length; k++) {
+                            String html = fetch(c, pages[k], k == 0);
+                            if (html == null) continue;
+                            Map<String, Cand> tmp = new LinkedHashMap<>();
+                            extract(html, pages[k], host, prefix, tmp, noSkip);
+                            // sayfanın kenarındaki popüler listeleri ele: isim aramayla uyuşmalı
+                            for (Map.Entry<String, Cand> e : tmp.entrySet())
+                                if (e.getValue().title != null && titleMatches(e.getValue().title, q)) found.putIfAbsent(e.getKey(), e.getValue());
+                            if (!found.isEmpty()) break;
+                        }
+                    } else {
+                        for (String gp : genrePages(c, root, prefix, aliases)) {
+                            String html = fetch(c, gp, false);
+                            if (html == null) continue;
+                            extract(html, gp, host, prefix, found, noSkip);
+                            String p2 = gp.replaceAll("/?$", "/") + "page/2/";
+                            String h2 = fetch(c, p2, false);
+                            if (h2 != null) extract(h2, p2, host, prefix, found, noSkip);
+                            if (found.size() >= 5) break;
+                        }
+                    }
+                } catch (Exception ignored) { }
+                List<Cand> l = new ArrayList<>();
+                for (Cand cd : found.values()) if (cd.title != null && cd.title.length() >= 2) l.add(cd);
+                if (q.isEmpty()) l.sort((a, b) -> b.hits - a.hits);
+                perSite.put(host, l);
+                synchronized (done) { done[0]++; aStep = "Siteler aranıyor " + done[0] + "/" + total; }
+            }));
+        }
+        pool.shutdown();
+        for (Future<?> f : fs) { try { f.get(120, TimeUnit.SECONDS); } catch (Exception ignored) { } }
+        pool.shutdownNow();
+
+        // en çok kullandığın siteden başlayarak sırayla birleştir
+        List<Cand> picks = new ArrayList<>();
+        int cap = q.isEmpty() ? 30 : 24, perCap = q.isEmpty() ? 10 : 6;
+        for (String host : hosts) {
+            List<Cand> l = perSite.get(host);
+            if (l == null) continue;
+            for (int k = 0; k < l.size() && k < perCap && picks.size() < cap; k++) picks.add(l.get(k));
+        }
+        Kayit.add("Arama: \"" + q + "\" " + genre + " → " + picks.size() + " sonuç");
+        if (picks.isEmpty()) throw new Exception(q.isEmpty() ? "Bu türde seri bulunamadı" : "\"" + q + "\" bulunamadı");
+
+        aStep = "Ayrıntılar alınıyor 0/" + picks.size();
+        final JSONObject[] items = new JSONObject[picks.size()];
+        final int[] got = {0};
+        ExecutorService pool2 = Executors.newFixedThreadPool(4);
+        List<Future<?>> fs2 = new ArrayList<>();
+        for (int k = 0; k < picks.size(); k++) {
+            final int idx = k;
+            final Cand cd = picks.get(k);
+            cd.reason = "";
+            fs2.add(pool2.submit(() -> {
+                try { items[idx] = details(c, cd); } catch (Exception ignored) { }
+                synchronized (got) { got[0]++; aStep = "Ayrıntılar alınıyor " + got[0] + "/" + items.length; }
+            }));
+        }
+        pool2.shutdown();
+        for (Future<?> f : fs2) { try { f.get(90, TimeUnit.SECONDS); } catch (Exception ignored) { } }
+        pool2.shutdownNow();
+
+        Set<String> want = new HashSet<>();
+        for (String a : aliases) want.add(fold(a));
+        List<JSONObject> res = new ArrayList<>();
+        for (JSONObject o : items) {
+            if (o == null) continue;
+            // isim + tür birlikte seçildiyse: türü tutmayanları ele (türü okunamayanlar kalır)
+            if (!q.isEmpty() && !want.isEmpty()) {
+                JSONArray gs = o.optJSONArray("genres");
+                if (gs != null && gs.length() > 0) {
+                    boolean ok = false;
+                    for (int i = 0; i < gs.length(); i++) if (want.contains(fold(gs.optString(i)))) ok = true;
+                    if (!ok) continue;
+                }
+            }
+            res.add(o);
+        }
+        List<String> foreign = new ArrayList<>();
+        List<JSONObject> fItems = new ArrayList<>();
+        for (JSONObject o : res) {
+            String sum = o.optString("summary", "");
+            if (sum.length() > 20 && !Ceviri.turkish(sum)) { foreign.add(sum); fItems.add(o); }
+        }
+        if (!foreign.isEmpty()) {
+            aStep = "Özetler Türkçeye çevriliyor…";
+            try {
+                List<String> tr = Ceviri.translatePlain(c, foreign);
+                for (int k = 0; k < fItems.size() && k < tr.size(); k++) if (tr.get(k) != null && !tr.get(k).isEmpty()) fItems.get(k).put("summary", tr.get(k));
+            } catch (Exception ignored) { }
+        }
+        JSONObject out = new JSONObject();
+        out.put("at", System.currentTimeMillis());
+        out.put("q", q);
+        out.put("genre", aliases.length > 0 ? aliases[0] : "");
+        JSONArray arr = new JSONArray();
+        for (JSONObject o : res) arr.put(o);
+        out.put("items", arr);
+        File f = aFile(c);
+        File tmp = new File(f.getPath() + ".tmp");
+        Offline.writeFile(tmp, out.toString());
+        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f); }
+        if (res.isEmpty()) throw new Exception("Bu türde eşleşen sonuç yok");
+    }
 }

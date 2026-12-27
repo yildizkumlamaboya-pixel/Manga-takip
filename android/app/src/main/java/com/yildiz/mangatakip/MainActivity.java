@@ -146,6 +146,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String oneriStatus() { return Oneri.status(MainActivity.this); }
 
+        @JavascriptInterface
+        public void aramaStart(String seriesJson, String query, String genre) { Oneri.searchStart(MainActivity.this, seriesJson, query, genre); }
+
+        @JavascriptInterface
+        public String aramaStatus() { return Oneri.searchStatus(MainActivity.this); }
+
         /** Türkçe çeviri ayarları ekranı. */
         @JavascriptInterface
         public void openCeviri() { main.post(() -> startActivity(new Intent(MainActivity.this, CeviriAyar.class))); }

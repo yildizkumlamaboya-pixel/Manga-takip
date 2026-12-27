@@ -174,7 +174,7 @@ function render() {
   renderNews();
   renderHero(q || filter !== 'all' ? null : rows.find((r) => r.unread > 0 && !shelfOf(r) && !r.pending));
   $('#list').hidden = filter === 'news' || filter === 'oneri';
-  if ($('#oneri')) { $('#oneri').hidden = filter !== 'oneri'; if (filter === 'oneri') renderOneri(); }
+  if ($('#oneri')) { $('#oneri').hidden = filter !== 'oneri'; if (filter === 'oneri') { renderOneri(); renderArama(); } }
   $('#news').hidden = filter !== 'news';
   $('#list').replaceChildren(
     ...shown.map((r) => {
@@ -843,19 +843,9 @@ function oneriPoll() {
   if (filter === 'oneri') renderOneri();
   if (oneriData().busy) oneriTimer = setTimeout(oneriPoll, 1500);
 }
-function renderOneri() {
-  const d = oneriData();
-  const btn = $('#oneriRun');
-  btn.disabled = !!d.busy;
-  btn.textContent = d.busy ? 'Taranıyor…' : (d.items && d.items.length ? '✨ Yeni öneriler bul' : '✨ Öneri bul');
-  $('#oneriStep').textContent = d.busy ? (d.step || 'Taranıyor…')
-    : d.error ? 'Olmadı: ' + d.error
-    : d.at ? `${new Date(d.at).toLocaleDateString('tr-TR')} · ${d.ai ? 'yapay zekâ okuduklarına göre seçti' : 'Gemini anahtarı yok: sitelerde popüler olanlar'}`
-    : 'Okuduğun mangalara bakıp okuduğun sitelerden sana uygun seriler bulur.';
-  const hidden = new Set(oneriHidden().map(oneriKey));
-  const mine = new Set(list.map((i) => oneriKey(i.url)));
-  const items = (d.items || []).filter((it) => !hidden.has(oneriKey(it.url)));
-  $('#oneriList').replaceChildren(...items.map((it) => {
+
+/* Tek öneri / arama kartı */
+function oneriCard(it, mine, onHide, rerender) {
     const li = document.createElement('li');
     li.className = 'oneri-card';
     li.innerHTML = '<div class="oc-top"><div class="cover"><span></span><img alt="" referrerpolicy="no-referrer" loading="lazy"></div>'
@@ -872,8 +862,7 @@ function renderOneri() {
     const reason = li.querySelector('.oc-reason');
     reason.textContent = it.reason || '';
     reason.hidden = !it.reason;
-    const sum = li.querySelector('.oc-sum');
-    sum.textContent = it.summary || 'Özet bulunamadı.';
+    li.querySelector('.oc-sum').textContent = it.summary || 'Özet bulunamadı.';
     const read = li.querySelector('.oc-read');
     const canRead = it.chapters && it.chapters.length && it.first != null;
     read.textContent = canRead ? `📖 ${fmt(it.first)}. bölüm` : 'Bölüm yok';
@@ -891,16 +880,77 @@ function renderOneri() {
       add.disabled = true;
       add.textContent = 'Ekleniyor…';
       f.requestSubmit();
-      setTimeout(() => { if (filter === 'oneri') renderOneri(); }, 2500);
+      setTimeout(() => { if (filter === 'oneri') rerender(); }, 2500);
     };
-    li.querySelector('.oc-hide').onclick = () => {
-      const h = oneriHidden();
-      h.push(it.url);
-      store.set(ONERI_HIDE, JSON.stringify(h.slice(-500)));
-      renderOneri();
-    };
+    const hide = li.querySelector('.oc-hide');
+    if (onHide) hide.onclick = () => onHide(it); else hide.hidden = true;
     return li;
-  }));
+}
+
+/* ---------- Manga arama: en çok kullandığın sitelerde, isim ve/veya tür ---------- */
+let aramaOpen = false;
+let aramaTimer = null;
+function aramaData() {
+  if (!NATIVE || !NATIVE.aramaStatus) return {};
+  try { return JSON.parse(NATIVE.aramaStatus() || '{}'); } catch { return {}; }
+}
+function aramaPoll() {
+  clearTimeout(aramaTimer);
+  if (filter === 'oneri') renderArama();
+  if (aramaData().busy) aramaTimer = setTimeout(aramaPoll, 1200);
+}
+function renderArama() {
+  $('#aramaBox').hidden = !aramaOpen;
+  $('#oneriBox').hidden = aramaOpen;
+  if (!aramaOpen) return;
+  const d = aramaData();
+  $('#aramaGo').disabled = !!d.busy;
+  $('#aramaGo').textContent = d.busy ? 'Aranıyor…' : 'Ara';
+  const what = [d.q ? `"${d.q}"` : '', d.genre || ''].filter(Boolean).join(' · ');
+  $('#aramaStep').textContent = d.busy ? (d.step || 'Aranıyor…')
+    : d.error ? 'Olmadı: ' + d.error
+    : d.items ? `${what}: ${d.items.length} sonuç (en çok kullandığın siteler önce)` : '';
+  const mine = new Set(list.map((i) => oneriKey(i.url)));
+  $('#aramaList').replaceChildren(...(d.busy ? [] : (d.items || []).map((it) => oneriCard(it, mine, null, renderArama))));
+}
+(function setupArama() {
+  const form = $('#aramaForm');
+  if (!form) return;
+  if (!NATIVE || !NATIVE.aramaStart) { form.hidden = true; return; }
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = $('#aramaQ').value.trim();
+    const g = $('#aramaTur').value;
+    if (!q && !g) { toast('Bir isim yaz ya da tür seç'); return; }
+    if (aramaData().busy) return;
+    $('#aramaQ').blur();
+    const series = list.filter((i) => i.shelf !== 'inbox' && (i.shelf !== 'gizli' || secretOpen)).map((i) => ({ url: i.url, title: view(i).title, shelf: i.shelf || '' }));
+    NATIVE.aramaStart(JSON.stringify(series), q, g);
+    aramaOpen = true;
+    setTimeout(aramaPoll, 300);
+  });
+  $('#aramaKapat').onclick = () => { aramaOpen = false; renderArama(); renderOneri(); };
+})();
+
+function renderOneri() {
+  const d = oneriData();
+  const btn = $('#oneriRun');
+  btn.disabled = !!d.busy;
+  btn.textContent = d.busy ? 'Taranıyor…' : (d.items && d.items.length ? '✨ Yeni öneriler bul' : '✨ Öneri bul');
+  $('#oneriStep').textContent = d.busy ? (d.step || 'Taranıyor…')
+    : d.error ? 'Olmadı: ' + d.error
+    : d.at ? `${new Date(d.at).toLocaleDateString('tr-TR')} · ${d.ai ? 'yapay zekâ okuduklarına göre seçti' : 'Gemini anahtarı yok: sitelerde popüler olanlar'}`
+    : 'Okuduğun mangalara bakıp okuduğun sitelerden sana uygun seriler bulur.';
+  const hidden = new Set(oneriHidden().map(oneriKey));
+  const mine = new Set(list.map((i) => oneriKey(i.url)));
+  const items = (d.items || []).filter((it) => !hidden.has(oneriKey(it.url)));
+  const onHide = (it) => {
+    const h = oneriHidden();
+    h.push(it.url);
+    store.set(ONERI_HIDE, JSON.stringify(h.slice(-500)));
+    renderOneri();
+  };
+  $('#oneriList').replaceChildren(...items.map((it) => oneriCard(it, mine, onHide, renderOneri)));
   $('#oneriEmpty').hidden = !!d.busy || items.length > 0;
 }
 (function setupOneri() {

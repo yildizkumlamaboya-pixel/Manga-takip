@@ -46,9 +46,19 @@
   <ul id="list" class="list"></ul>
   <p id="none" class="empty" hidden></p>
   <div id="oneri" hidden>
+    <form id="aramaForm" class="arama-form" autocomplete="off">
+      <input id="aramaQ" type="search" placeholder="🔍 Manga ara (isim)…" enterkeyhint="search">
+      <div class="arama-row"><select id="aramaTur"><option value="">Tür: hepsi</option><option value="Aksiyon|Action">Aksiyon</option><option value="Macera|Adventure">Macera</option><option value="Fantastik|Fantasy|Fantezi">Fantastik</option><option value="Dövüş Sanatları|Martial Arts|Dövüş">Dövüş Sanatları</option><option value="Murim">Murim</option><option value="Sistem|System">Sistem</option><option value="Reenkarnasyon|Reincarnation|Yeniden Doğuş">Reenkarnasyon</option><option value="Isekai|Başka Dünya">Isekai</option><option value="Romantizm|Romance|Romantik">Romantizm</option><option value="Komedi|Comedy">Komedi</option><option value="Dram|Drama">Dram</option><option value="Okul|School Life|Okul Hayatı">Okul</option><option value="Doğaüstü|Supernatural">Doğaüstü</option><option value="Büyü|Magic|Sihir">Büyü</option><option value="Gizem|Mystery">Gizem</option><option value="Gerilim|Thriller">Gerilim</option><option value="Korku|Horror">Korku</option><option value="Psikolojik|Psychological">Psikolojik</option><option value="Bilim Kurgu|Sci-fi|Science Fiction|Bilimkurgu">Bilim Kurgu</option><option value="Tarihi|Historical|Tarih">Tarihi</option><option value="Kıyamet|Apocalypse|Post-Apocalyptic">Kıyamet</option><option value="Oyun|Game|Video Games">Oyun</option><option value="Spor|Sports">Spor</option><option value="Yaşamdan Kesitler|Slice of Life|Günlük Yaşam">Yaşamdan Kesitler</option><option value="Shounen|Shonen">Shounen</option><option value="Seinen">Seinen</option><option value="Harem">Harem</option><option value="Webtoon|Manhwa">Webtoon</option></select><button type="submit" class="primary" id="aramaGo">Ara</button></div>
+    </form>
+    <div id="aramaBox" hidden>
+      <div class="oneri-head"><small id="aramaStep"></small><button type="button" class="ghost" id="aramaKapat">✕ Aramayı kapat, önerilere dön</button></div>
+      <ul id="aramaList" class="oneri-list"></ul>
+    </div>
+    <div id="oneriBox">
     <div class="oneri-head"><button type="button" class="primary" id="oneriRun">✨ Öneri bul</button><small id="oneriStep"></small></div>
     <ul id="oneriList" class="oneri-list"></ul>
     <p id="oneriEmpty" class="muted" hidden>Henüz öneri yok. "Öneri bul"a bas.</p>
+    </div>
   </div>
   <div id="news" hidden>
     <div class="news-head"><span class="muted small"><b>Yeni bölüm bildirimleri</b> · son 30 gün</span></div>

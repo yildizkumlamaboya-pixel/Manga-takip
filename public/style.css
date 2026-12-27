@@ -594,3 +594,11 @@ input:focus, .list-text:focus, textarea:focus { outline: none; border-color: var
 .filters { flex-wrap: wrap; overflow: visible; gap: 7px; padding: 4px 0 12px; margin: 0; }
 .filters .chip { flex: 1 1 auto; text-align: center; font-size: 15px; padding: 8px 10px 7px; min-height: 40px; }
 .filters .chip[hidden] { display: none; }
+
+/* Manga arama */
+.arama-form { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 14px; }
+.arama-form input, .arama-form select { width: 100%; min-height: 44px; font-size: 16px; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel-2); color: var(--text); box-sizing: border-box; }
+.arama-row { display: flex; gap: 8px; }
+.arama-row select { flex: 1; }
+.arama-row button { flex: 0 0 auto; min-width: 90px; }
+#aramaBox .oneri-head small { font-size: 13.5px; }
