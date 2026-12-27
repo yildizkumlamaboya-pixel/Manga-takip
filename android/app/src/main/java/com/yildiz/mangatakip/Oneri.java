@@ -38,7 +38,7 @@ final class Oneri {
     private static volatile String error = null;
 
     private static final int PICKS = 15;
-    private static final int ASK = 32;       // yapay zekâdan fazlasını iste, kısa seriler elenecek
+    private static final int ASK = 40;       // yapay zekâdan fazlasını iste, kısa seriler elenecek
     private static final int MIN_CH = 45;    // en az bölüm sayısı
 
     static File file(Context c) { return new File(c.getFilesDir(), "oneri.json"); }
@@ -146,6 +146,7 @@ final class Oneri {
         String url, title, cover, site;
         int hits;
         String reason = "";
+        String kind = "";   // yapay zekânın bildiği tür: manhwa / manhua / manga
     }
 
     /** Bir sayfadaki seri bağlantılarını çıkarır (aynı site, aynı klasör yapısı: /manga/slug/). */
@@ -284,10 +285,12 @@ final class Oneri {
                 for (int i = 0; i < cands.size(); i++) p.append(i).append(". ").append(cands.get(i).title).append(" [").append(cands.get(i).site).append("]\n");
                 p.append("\nPick the ").append(ASK).append(" candidates this user will most likely enjoy, based on genre, tone and themes of what they follow ")
                  .append("(use your knowledge of these titles). Prefer variety; avoid near-duplicates of the same series. ")
+                 .append("IMPORTANT STYLE: the user reads FULL-COLOR vertical webtoons (Korean manhwa and Chinese manhua) with high-quality, modern, ")
+                 .append("detailed art like the series they follow. NEVER pick black-and-white Japanese manga. Prefer polished, good-looking art. ")
                  .append("Only pick long-running series with at least ").append(MIN_CH).append(" chapters; order picks from best to worst match. ")
-                 .append("For each pick write ONE short reason in natural TURKISH (max 20 words), mentioning a similar series they follow when possible, ")
+                 .append("For each pick give \"kind\" (manhwa, manhua or manga) and write ONE short reason in natural TURKISH (max 20 words), mentioning a similar series they follow when possible, ")
                  .append("e.g. \"Magic Emperor'u sevdiysen: intikam ve güç kazanma hikâyesi.\"\n")
-                 .append("Answer ONLY with JSON: {\"picks\":[{\"i\":0,\"reason\":\"...\"}]}");
+                 .append("Answer ONLY with JSON: {\"picks\":[{\"i\":0,\"kind\":\"manhwa\",\"reason\":\"...\"}]}");
                 String txt = Ceviri.askGemini(c, p.toString(), 90000);
                 int s = txt.indexOf('{'), e = txt.lastIndexOf('}');
                 JSONArray arr = new JSONObject(txt.substring(s, e + 1)).optJSONArray("picks");
@@ -299,6 +302,8 @@ final class Oneri {
                     if (i < 0 || i >= cands.size() || !used.add(i)) continue;
                     Cand cd = cands.get(i);
                     cd.reason = it.optString("reason", "");
+                    cd.kind = it.optString("kind", "").toLowerCase(Locale.ROOT);
+                    if (cd.kind.equals("manga")) continue;   // siyah-beyaz Japon mangası değil
                     picks.add(cd);
                 }
             } catch (Exception e) {
@@ -339,9 +344,10 @@ final class Oneri {
             if (o == null) continue;
             // en az 45 bölüm: kısa ya da bölümü okunamayan seriler önerilmez
             if (o.optInt("count", 0) < MIN_CH) { kisa++; continue; }
+            if (bw(o)) { kisa++; continue; }   // siyah-beyaz manga önerilmez
             if (res.size() < PICKS) res.add(o);
         }
-        Kayit.add("Öneri: " + kisa + " seri " + MIN_CH + " bölümden kısa diye elendi");
+        Kayit.add("Öneri: " + kisa + " seri elendi (kısa ya da siyah-beyaz manga)");
         if (res.isEmpty()) throw new Exception("En az " + MIN_CH + " bölümlü öneri bulunamadı, tekrar dene");
         List<String> foreign = new ArrayList<>();
         List<JSONObject> fItems = new ArrayList<>();
@@ -358,7 +364,7 @@ final class Oneri {
         JSONObject out = new JSONObject();
         out.put("at", System.currentTimeMillis());
         out.put("ai", ai);
-        out.put("v", 2);
+        out.put("v", 3);
         JSONArray arr = new JSONArray();
         for (JSONObject o : res) arr.put(o);
         out.put("items", arr);
@@ -374,6 +380,29 @@ final class Oneri {
         Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern GENRE = Pattern.compile("<a\\s[^>]*href\\s*=\\s*[\"'][^\"']*/(?:manga-genre|genres?|tur|turler|kategori|category)/[^\"']*[\"'][^>]*>(.*?)</a>",
         Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+
+    private static final Pattern TYPE_LABEL = Pattern.compile(
+        "(?:type|tip|tipi|türü|format)\\s*:?\\s*(?:</[a-z0-9]+>\\s*|<[a-z0-9]+[^>]*>\\s*){0,6}:?\\s*(manhwa|manhua|manga|webtoon|comic)\\b",
+        Pattern.CASE_INSENSITIVE);
+
+    /** "manhwa", "manhua", "manga" (siyah-beyaz Japon) ya da "" (bilinmiyor). */
+    static String kindOf(String html, JSONArray genres) {
+        for (int i = 0; i < genres.length(); i++) {
+            String g = fold(genres.optString(i));
+            if (g.equals("manhwa") || g.equals("webtoon") || g.contains("renkli") || g.contains("full color")) return "manhwa";
+            if (g.equals("manhua")) return "manhua";
+        }
+        Matcher m = TYPE_LABEL.matcher(html);
+        if (m.find()) {
+            String k = m.group(1).toLowerCase(Locale.ROOT);
+            if (k.equals("webtoon") || k.equals("comic")) return "manhwa";
+            return k;
+        }
+        for (int i = 0; i < genres.length(); i++) if (fold(genres.optString(i)).equals("manga")) return "manga";
+        return "";
+    }
+
+    static boolean bw(JSONObject o) { return "manga".equals(o.optString("kind")); }
 
     /** start konumundaki <tag ...> ile eşleşen kapanış etiketine kadar olan HTML. */
     private static String block(String html, int start, String tag) {
@@ -441,6 +470,10 @@ final class Oneri {
             }
         }
         o.put("genres", genres);
+        // tür: sayfadaki Tip/Type bilgisi ya da etiketlerden; bilinmiyorsa yapay zekânın dediği
+        String kind = html == null ? "" : kindOf(html, genres);
+        if (kind.isEmpty() && cd.kind != null) kind = cd.kind;
+        o.put("kind", kind);
         // bölümler (1. bölümü okuyucuda açmak için)
         JSONArray chs = new JSONArray();
         double first = Double.MAX_VALUE;
@@ -667,7 +700,43 @@ final class Oneri {
                     if (!ok) continue;
                 }
             }
+            // senin tarzın: siyah-beyaz Japon mangası gösterilmez
+            if (q.isEmpty() && bw(o)) continue;
             res.add(o);
+        }
+        // yapay zekâ: senin okuduklarına göre sırala, siyah-beyaz / çizimi zayıf olanları ele
+        if (res.size() > 1 && !TrPrefs.key(c).isEmpty()) {
+            aStep = "Senin tarzına göre sıralanıyor…";
+            try {
+                StringBuilder p = new StringBuilder();
+                p.append("The user reads FULL-COLOR webtoons (Korean manhwa / Chinese manhua) with high-quality modern art. Series they follow:\n");
+                for (int i = 0; i < series.length() && i < 100; i++) {
+                    String t = series.getJSONObject(i).optString("title", "");
+                    if (!t.isEmpty() && !t.startsWith("http")) p.append("- ").append(t).append('\n');
+                }
+                p.append("\nSearch results (index. title):\n");
+                for (int i = 0; i < res.size(); i++) p.append(i).append(". ").append(res.get(i).optString("title")).append('\n');
+                p.append("\nUsing your knowledge of these titles, REMOVE black-and-white Japanese manga")
+                 .append(q.isEmpty() ? " and series with weak/old-looking art" : "")
+                 .append(", and order the rest from best to worst match for this user's taste and art-quality preference. ")
+                 .append("Keep unknown titles near the end. Answer ONLY JSON: {\"order\":[3,0,5]}");
+                String txt = Ceviri.askGemini(c, p.toString(), 60000);
+                int s0 = txt.indexOf('{'), e0 = txt.lastIndexOf('}');
+                JSONArray ord = new JSONObject(txt.substring(s0, e0 + 1)).optJSONArray("order");
+                if (ord != null && ord.length() > 0) {
+                    List<JSONObject> sorted = new ArrayList<>();
+                    Set<Integer> used = new HashSet<>();
+                    for (int k = 0; k < ord.length(); k++) {
+                        int i = ord.optInt(k, -1);
+                        if (i >= 0 && i < res.size() && used.add(i)) sorted.add(res.get(i));
+                    }
+                    // isimle aramada aranan seri yapay zekâ yüzünden kaybolmasın
+                    if (!q.isEmpty()) for (int i = 0; i < res.size(); i++) if (!used.contains(i) && titleMatches(res.get(i).optString("title"), q)) sorted.add(res.get(i));
+                    if (!sorted.isEmpty()) res = sorted;
+                }
+            } catch (Exception e) {
+                Kayit.add("Arama: yapay zekâ sıralayamadı (" + e.getMessage() + ")");
+            }
         }
         List<String> foreign = new ArrayList<>();
         List<JSONObject> fItems = new ArrayList<>();
