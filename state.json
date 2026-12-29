@@ -1613,7 +1613,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:54Z",
+  "phoneAt": "2026-12-29T15:36:34Z",
   "news": [
    [
     401,
@@ -1979,7 +1979,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:51Z",
+  "phoneAt": "2026-12-29T15:36:32Z",
   "news": [
    [
     79,
@@ -2773,7 +2773,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:54Z",
+  "phoneAt": "2026-12-29T15:36:35Z",
   "news": [
    [
     188,
@@ -3131,7 +3131,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:51Z",
+  "phoneAt": "2026-12-29T15:36:32Z",
   "news": [
    [
     73,
@@ -3477,14 +3477,30 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:53Z"
+  "phoneAt": "2026-12-29T15:36:35Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/olumun-oglu": {
   "title": "Ölümün Oğlu",
   "cover": "https:\/\/c3.skycdn.online\/golge\/series\/olumun-oglu\/cover.webp?w=1024&q=85",
-  "latest": 349,
+  "latest": 353,
   "first": 344,
   "chapters": [
+   [
+    353,
+    "https:\/\/golgebahcesi.com\/manga\/olumun-oglu\/bolum\/chapter-353"
+   ],
+   [
+    352,
+    "https:\/\/golgebahcesi.com\/manga\/olumun-oglu\/bolum\/chapter-352"
+   ],
+   [
+    351,
+    "https:\/\/golgebahcesi.com\/manga\/olumun-oglu\/bolum\/chapter-351"
+   ],
+   [
+    350,
+    "https:\/\/golgebahcesi.com\/manga\/olumun-oglu\/bolum\/chapter-350"
+   ],
    [
     349,
     "https:\/\/golgebahcesi.com\/manga\/olumun-oglu\/bolum\/chapter-349"
@@ -4885,8 +4901,24 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:52Z",
+  "phoneAt": "2026-12-29T15:36:33Z",
   "news": [
+   [
+    353,
+    "2026-12-29T15:36:33Z"
+   ],
+   [
+    352,
+    "2026-12-29T15:36:33Z"
+   ],
+   [
+    351,
+    "2026-12-29T15:36:33Z"
+   ],
+   [
+    350,
+    "2026-12-29T15:36:33Z"
+   ],
    [
     349,
     "2026-12-29T15:13:50Z"
@@ -5211,7 +5243,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:54Z"
+  "phoneAt": "2026-12-29T15:36:37Z"
  },
  "https:\/\/toontaku.com\/seri\/eunhae-ticaret-hanesinin-genc-varisi": {
   "title": "Tüccar Grubunun En Genç Oğlu",
@@ -5587,7 +5619,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:52Z",
+  "phoneAt": "2026-12-29T15:36:32Z",
   "news": [
    [
     91,
@@ -6201,7 +6233,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:55Z",
+  "phoneAt": "2026-12-29T15:36:38Z",
   "news": [
    [
     134,
@@ -7151,7 +7183,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:53Z"
+  "phoneAt": "2026-12-29T15:36:35Z"
  },
  "https:\/\/merlintoon.com\/seri\/ragnarin-donusu": {
   "title": "Ragnar",
@@ -9629,7 +9661,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:55Z",
+  "phoneAt": "2026-12-29T15:36:38Z",
   "news": [
    [
     259,
@@ -9983,7 +10015,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:57Z",
+  "phoneAt": "2026-12-29T15:36:40Z",
   "news": [
    [
     73,
@@ -10765,7 +10797,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:55Z",
+  "phoneAt": "2026-12-29T15:36:38Z",
   "news": [
    [
     185,
@@ -11043,7 +11075,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:56Z"
+  "phoneAt": "2026-12-29T15:36:40Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/gel-beni-al": {
   "title": "Gel Beni Al",
@@ -11987,7 +12019,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:55Z",
+  "phoneAt": "2026-12-29T15:36:37Z",
   "news": [
    [
     233,
@@ -15865,7 +15897,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:58Z",
+  "phoneAt": "2026-12-29T15:36:41Z",
   "news": [
    [
     954,
@@ -16923,7 +16955,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:56Z"
+  "phoneAt": "2026-12-29T15:36:40Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/goksel-iblisin-yolculugu": {
   "title": "Göksel İblisin Yolculuğu",
@@ -17551,7 +17583,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:56Z",
+  "phoneAt": "2026-12-29T15:36:40Z",
   "news": [
    [
     152,
@@ -21385,7 +21417,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:56Z",
+  "phoneAt": "2026-12-29T15:36:39Z",
   "news": [
    [
     954,
@@ -21939,7 +21971,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:59Z"
+  "phoneAt": "2026-12-29T15:36:42Z"
  },
  "https:\/\/mangaruhu.com\/manga\/reloaded-into-the-other-world": {
   "title": "Yeniden Başka Bir Dünyada",
@@ -22856,7 +22888,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:59Z"
+  "phoneAt": "2026-12-29T15:36:42Z"
  },
  "https:\/\/tenshimanga.com\/manga\/modern-bir-adamin-murim-hayati": {
   "title": "Modern Bir Adamın Murim Hayatı",
@@ -23380,7 +23412,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:22:00Z"
+  "phoneAt": "2026-12-29T15:36:43Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/tembel-hukumdarin-gunceleri": {
   "title": "Tembel Hükümdarın Günceleri",
@@ -23700,7 +23732,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:59Z"
+  "phoneAt": "2026-12-29T15:36:43Z"
  },
  "https:\/\/siyahmelek.help\/manga\/no-mans-land": {
   "title": "No Man’s Land [Böl. 100]",
@@ -24124,7 +24156,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:22:00Z"
+  "phoneAt": "2026-12-29T15:36:43Z"
  },
  "https:\/\/siyahmelek.help\/manga\/sextudy-group": {
   "title": "S**tudy Group [Final]",
@@ -24576,7 +24608,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:22:04Z"
+  "phoneAt": "2026-12-29T15:36:42Z"
  },
  "https:\/\/siyahmelek.help\/manga\/keep-it-a-secret-from-your-mother-2": {
   "title": "Keep it a secret from your mother! [Final]",
@@ -24988,7 +25020,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:21:58Z"
+  "phoneAt": "2026-12-29T15:36:42Z"
  },
  "https:\/\/siyahmelek.help\/manga\/the-female-delinquent-set-her-eyes-on-me-44220326": {
   "title": "The Female Delinquent Set Her Eyes On Me! [Böl. 69]",
@@ -25276,6 +25308,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-29T15:22:01Z"
+  "phoneAt": "2026-12-29T15:36:53Z"
  }
 }
