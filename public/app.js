@@ -148,7 +148,33 @@ function view(item) {
 }
 
 /* ---------- Liste ---------- */
+/* Daha önce öneriden eklenip "hepsi okunmuş" görünen serileri 1. bölüme geri al (bir kez) */
+let oneriFixDone = false;
+async function fixOneriAdded() {
+  if (oneriFixDone || !list.length || !NATIVE || !NATIVE.oneriStatus) return;
+  oneriFixDone = true;
+  if (store.get('mt-oneri-fix1')) return;
+  const firsts = new Map();
+  for (const d of [oneriData(), aramaData()]) for (const it of d.items || []) firsts.set(oneriKey(it.url), it.first);
+  const need = list.filter((i) => i.lastRead == null && firsts.has(oneriKey(i.url)) && (i.added || '') >= '2026-12-26');
+  if (need.length) {
+    try {
+      list = await mutate('list.json', [], (l) => {
+        for (const i of l) {
+          if (i.lastRead != null || !firsts.has(oneriKey(i.url)) || (i.added || '') < '2026-12-26') continue;
+          const f = firsts.get(oneriKey(i.url));
+          i.lastRead = f != null ? Number(f) - 1 : 0;
+        }
+        return l;
+      }, 'Öneriden eklenenler 1. bölümden başlasın');
+      render();
+    } catch { oneriFixDone = false; return; }
+  }
+  store.set('mt-oneri-fix1', '1');
+}
+
 function render() {
+  setTimeout(fixOneriAdded, 0);
   const recent = recentMap();
   // Son okunanlar üstte (en yeni en üstte), hiç okunmamışlar altta yeni bölüm sayısına göre
   const rows = visList().map(view).sort((a, b) =>
@@ -878,6 +904,8 @@ function oneriCard(it, mine, onHide, rerender) {
       const f = $('#formAdd');
       f.reset();
       f.url.value = it.url;
+      // öneriden eklenen seri baştan başlasın: hiçbir bölüm okunmuş sayılmasın
+      f.lastRead.value = it.first != null ? String(Number(it.first) - 1) : '0';
       add.disabled = true;
       add.textContent = 'Ekleniyor…';
       f.requestSubmit();
