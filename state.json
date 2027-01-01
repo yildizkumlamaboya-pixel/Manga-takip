@@ -1613,7 +1613,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:45Z",
+  "phoneAt": "2027-01-01T00:05:46Z",
   "news": [
    [
     401,
@@ -1955,7 +1955,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:43Z",
+  "phoneAt": "2027-01-01T00:05:44Z",
   "news": [
    [
     73,
@@ -2325,7 +2325,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:42Z",
+  "phoneAt": "2027-01-01T00:05:43Z",
   "news": [
    [
     79,
@@ -2735,7 +2735,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:43Z",
+  "phoneAt": "2027-01-01T00:05:43Z",
   "news": [
    [
     92,
@@ -3549,7 +3549,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:45Z",
+  "phoneAt": "2027-01-01T00:05:47Z",
   "news": [
    [
     188,
@@ -5035,7 +5035,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:43Z",
+  "phoneAt": "2027-01-01T00:05:45Z",
   "news": [
    [
     355,
@@ -5385,7 +5385,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:44Z"
+  "phoneAt": "2027-01-01T00:05:45Z"
  },
  "https:\/\/tenshimanga.com\/manga\/tanri-arenasinda-bir-oyuncu": {
   "title": "Tanrı Arenasında Bir Oyuncu",
@@ -5689,7 +5689,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:46Z"
+  "phoneAt": "2027-01-01T00:05:47Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/yildirim-bicagi-ustasi": {
   "title": "Yıldırım Bıçağı Ustası",
@@ -6589,7 +6589,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:45Z"
+  "phoneAt": "2027-01-01T00:05:47Z"
  },
  "https:\/\/uzaymanga.com\/manga\/mutlak-geri-donen": {
   "title": "Mutlak Geri Dönüş",
@@ -7157,7 +7157,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:46Z",
+  "phoneAt": "2027-01-01T00:05:48Z",
   "news": [
    [
     134,
@@ -9577,7 +9577,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:57Z",
+  "phoneAt": "2027-01-01T00:05:58Z",
   "news": [
    [
     234,
@@ -10679,7 +10679,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:58Z",
+  "phoneAt": "2027-01-01T00:05:59Z",
   "news": [
    [
     259,
@@ -10969,7 +10969,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:03Z"
+  "phoneAt": "2027-01-01T00:06:04Z"
  },
  "https:\/\/mangawt.com\/manga\/gezgin-sovalyenin-hayatta-kalma-hikayesi": {
   "title": "Gezgin Sovalyenin Hayatta Kalma Hikayesi",
@@ -11273,7 +11273,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:01Z",
+  "phoneAt": "2027-01-01T00:06:02Z",
   "news": [
    [
     73,
@@ -12055,7 +12055,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:33:58Z",
+  "phoneAt": "2027-01-01T00:06:00Z",
   "news": [
    [
     185,
@@ -13758,14 +13758,18 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:04Z"
+  "phoneAt": "2027-01-01T00:06:05Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru": {
   "title": "Büyü İmparatoru",
   "cover": "https:\/\/c3.skycdn.online\/golge\/series-thumbnail\/1788292588_52b05ba8efce33f664ecef2264c150bc.webp?w=1024&q=85",
-  "latest": 954,
+  "latest": 955,
   "first": 942,
   "chapters": [
+   [
+    955,
+    "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru\/bolum\/chapter-955"
+   ],
    [
     954,
     "https:\/\/golgebahcesi.com\/manga\/buyu-imparatoru\/bolum\/chapter-954"
@@ -17586,8 +17590,12 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:04Z",
+  "phoneAt": "2027-01-01T00:06:05Z",
   "news": [
+   [
+    955,
+    "2027-01-01T00:06:05Z"
+   ],
    [
     954,
     "2026-12-27T01:43:43.782Z"
@@ -18264,7 +18272,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:05Z",
+  "phoneAt": "2027-01-01T00:06:06Z",
   "news": [
    [
     152,
@@ -18774,7 +18782,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:15Z"
+  "phoneAt": "2027-01-01T00:06:19Z"
  },
  "https:\/\/manhuaplus.com\/manga\/demon-magic-emperor01": {
   "title": "Magic Emperor",
@@ -22610,7 +22618,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:06Z",
+  "phoneAt": "2027-01-01T00:06:07Z",
   "news": [
    [
     954,
@@ -22920,7 +22928,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:08Z"
+  "phoneAt": "2027-01-01T00:06:14Z"
  },
  "https:\/\/tenshimanga.com\/manga\/modern-bir-adamin-murim-hayati": {
   "title": "Modern Bir Adamın Murim Hayatı",
@@ -23444,7 +23452,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:09Z"
+  "phoneAt": "2027-01-01T00:06:15Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/tembel-hukumdarin-gunceleri": {
   "title": "Tembel Hükümdarın Günceleri",
@@ -23764,7 +23772,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:09Z"
+  "phoneAt": "2027-01-01T00:06:16Z"
  },
  "https:\/\/siyahmelek.help\/manga\/no-mans-land": {
   "title": "No Man’s Land [Böl. 100]",
@@ -24188,7 +24196,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:10Z"
+  "phoneAt": "2027-01-01T00:06:17Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/doktorun-yeniden-dogusu": {
   "title": "Doktorun Yeniden Doğuşu",
@@ -25228,7 +25236,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:11Z"
+  "phoneAt": "2027-01-01T00:06:20Z"
  },
  "https:\/\/golgebahcesi.com\/manga\/tanrilarla-yukselis": {
   "title": "Tanrılarla Yükseliş",
@@ -25928,7 +25936,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:11Z"
+  "phoneAt": "2027-01-01T00:06:20Z"
  },
  "https:\/\/siyahmelek.help\/manga\/the-female-delinquent-set-her-eyes-on-me-44220326": {
   "title": "The Female Delinquent Set Her Eyes On Me! [Böl. 69]",
@@ -26216,7 +26224,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:10Z"
+  "phoneAt": "2027-01-01T00:06:37Z"
  },
  "https:\/\/siyahmelek.help\/manga\/keep-it-a-secret-from-your-mother-2": {
   "title": "Keep it a secret from your mother! [Final]",
@@ -26628,7 +26636,7 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:07Z"
+  "phoneAt": "2027-01-01T00:06:08Z"
  },
  "https:\/\/siyahmelek.help\/manga\/sextudy-group": {
   "title": "S**tudy Group [Final]",
@@ -27080,6 +27088,6 @@
   "error": null,
   "errorSince": null,
   "via": "phone",
-  "phoneAt": "2026-12-31T23:34:07Z"
+  "phoneAt": "2027-01-01T00:06:19Z"
  }
 }
